@@ -1,0 +1,150 @@
+// ══════════════════════════════════════════════════════════════
+//  ELEMENTAL · admin-shell.component.scss
+//  Layout: sidebar 240px fijo | main ocupa el resto
+// ══════════════════════════════════════════════════════════════
+
+$sidebar-w: 240px;
+$font:       'Helvetica Neue', Helvetica, Arial, sans-serif;
+$black:      #000;
+$white:      #fff;
+$bg-sidebar: #0a0a0a;
+$bg-main:    #f7f7f7;
+$accent:     #fff;
+$gray-dim:   rgba(255,255,255,0.35);
+$gray-hover: rgba(255,255,255,0.08);
+$active-bg:  rgba(255,255,255,0.12);
+
+.as {
+  display: flex;
+  min-height: 100vh;
+  font-family: $font;
+
+  // ── SIDEBAR ────────────────────────────────────────────────
+  &__sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: $sidebar-w;
+    background: $bg-sidebar;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 0;
+    z-index: 200;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px 32px;
+    text-decoration: none;
+  }
+
+  &__logo-img {
+    height: 24px;
+    width: auto;
+    filter: invert(1);  // logo negro → blanco sobre fondo oscuro
+  }
+
+  &__label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: $gray-dim;
+    text-transform: uppercase;
+    padding: 0 24px 16px;
+    margin: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  // ── Nav ────────────────────────────────────────────────────
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-top: 16px;
+  }
+
+  &__nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $gray-dim;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+
+    &:hover {
+      background: $gray-hover;
+      color: $white;
+    }
+
+    &--active {
+      background: $active-bg;
+      color: $white;
+      border-left-color: $white;
+    }
+  }
+
+  &__nav-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  &__nav-label {
+    line-height: 1;
+  }
+
+  // ── Sidebar footer ─────────────────────────────────────────
+  &__sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 24px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  &__user-name {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: $gray-dim;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__logout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    font-family: $font;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $gray-dim;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+
+    &:hover { color: $white; }
+  }
+
+  // ── MAIN ───────────────────────────────────────────────────
+  &__main {
+    margin-left: $sidebar-w;
+    flex: 1;
+    background: $bg-main;
+    min-height: 100vh;
+    padding: 40px;
+  }
+}

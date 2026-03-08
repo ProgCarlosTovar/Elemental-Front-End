@@ -1,3 +1,125 @@
 import { Routes } from '@angular/router';
+import { ShellComponent }      from './layouts/shell/shell.component';
+import { AdminShellComponent } from './layouts/admin-shell/admin-shell.component';
+import { authGuard }           from './core/auth/auth.guard';
+import { adminGuard }          from './core/auth/admin.guard';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+
+  // ════════════════════════════════════════════════
+  //  SHELL CLIENTE
+  // ════════════════════════════════════════════════
+  {
+    path: '',
+    component: ShellComponent,
+    children: [
+
+      // Público
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/catalog/pages/catalog/catalog.page')
+            .then(m => m.CatalogPage),
+      },
+      {
+        path: 'products/:id',
+        loadComponent: () =>
+          import('./features/catalog/pages/product-detail/product-detail.page')
+            .then(m => m.ProductDetailPage),
+      },
+      {
+        path: 'login',
+        loadComponent: () =>
+          import('./features/auth/login/login.page')
+            .then(m => m.LoginPage),
+      },
+      {
+        path: 'register',
+        loadComponent: () =>
+          import('./features/auth/register/register.page')
+            .then(m => m.RegisterPage),
+      },
+
+      // Protegido USER
+      {
+        path: 'my',
+        canMatch: [authGuard],
+        children: [
+          {
+            path: 'cart',
+            loadComponent: () =>
+              import('./features/cart/pages/cart.page')
+                .then(m => m.CartPage),
+          },
+          {
+            path: 'checkout',
+            loadComponent: () =>
+              import('./features/checkout/pages/checkout.page')
+                .then(m => m.CheckoutPage),
+          },
+          {
+            path: 'checkout/confirm/:id',
+            loadComponent: () =>
+              import('./features/checkout/pages/checkout-confirm.page')
+                .then(m => m.CheckoutConfirmPage),
+          },
+          {
+            path: 'orders',
+            loadComponent: () =>
+              import('./features/orders/pages/orders.page')
+                .then(m => m.OrdersPage),
+          },
+          {
+            path: 'orders/:id',
+            loadComponent: () =>
+              import('./features/orders/pages/order-detail.page')
+                .then(m => m.OrderDetailPage),
+          },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('./features/profile/pages/profile.page')
+                .then(m => m.ProfilePage),
+          },
+        ],
+      },
+    ],
+  },
+
+  // ════════════════════════════════════════════════
+  //  SHELL ADMIN  (sidebar oscuro, sin header cliente)
+  // ════════════════════════════════════════════════
+  {
+    path: 'admin',
+    component: AdminShellComponent,
+    canMatch: [adminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/admin/pages/admin-dashboard.page')
+            .then(m => m.AdminDashboardPage),
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./features/admin/pages/admin-products.page')
+            .then(m => m.AdminProductsPage),
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/admin/pages/admin-categories.page')
+            .then(m => m.AdminCategoriesPage),
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('./features/admin/pages/admin-orders.page')
+            .then(m => m.AdminOrdersPage),
+      },
+    ],
+  },
+
+  { path: '**', redirectTo: '' },
+];

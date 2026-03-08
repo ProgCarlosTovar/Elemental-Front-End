@@ -1,0 +1,64 @@
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, UpperCasePipe, DecimalPipe } from '@angular/common';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ProductApi } from '../../../../core/api/product.api';
+import { CategoryApi } from '../../../../core/api/category.api';
+import { Product, Category } from '../../../../shared/models/product.model';
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, UpperCasePipe, DecimalPipe],
+  templateUrl: './catalog.page.html',
+  styleUrl: './catalog.page.scss',
+})
+export class CatalogPage implements OnInit {
+  private productApi  = inject(ProductApi);
+  private categoryApi = inject(CategoryApi);
+  private router      = inject(Router);
+  private route       = inject(ActivatedRoute);
+
+  products    = signal<Product[]>([]);
+  categories  = signal<Category[]>([]);
+  selectedCat = signal<number | null>(null);
+  loading     = signal(true);
+  error       = signal<string | null>(null);
+
+  filtered = computed(() => {
+    const cat = this.selectedCat();
+    return cat
+      ? this.products().filter(p => p.categoryId === cat)
+      : this.products();
+  });
+
+  ngOnInit() {
+    // Leer queryParam ?categoria= del drawer
+    this.route.queryParams.subscribe(params => {
+      const cat = params['categoria'];
+      this.selectedCat.set(cat ? +cat : null);
+    });
+
+    this.categoryApi.getAll().subscribe(c => this.categories.set(c));
+    this.productApi.getAll().subscribe({
+      next:  p  => { this.products.set(p); this.loading.set(false); },
+      error: () => { this.error.set('Error cargando productos'); this.loading.set(false); },
+    });
+  }
+
+  selectCat(id: number | null) {
+    this.selectedCat.set(id);
+    this.router.navigate([], {
+      queryParams: id ? { categoria: id } : {},
+      replaceUrl: true,
+    });
+  }
+
+  goToProduct(id: number) {
+    this.router.navigate(['/products', id]);
+  }
+
+  getImageSrc(url: string | undefined): string {
+    if (!url) return '';
+    if (url.startsWith('http')) return url;
+    return `http://localhost:8080/uploads/${url}`;
+  }
+}

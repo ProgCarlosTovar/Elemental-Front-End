@@ -1,0 +1,81 @@
+<div class="catalog">
+
+  <!-- ── SIDEBAR IZQUIERDO — Filtros verticales ─────────── -->
+  <aside class="catalog__sidebar">
+    <nav class="catalog__sidebar-nav">
+      <button
+        class="catalog__sidebar-btn"
+        [class.catalog__sidebar-btn--active]="selectedCat() === null"
+        (click)="selectCat(null)">
+        <span class="catalog__sidebar-num">|01|</span>
+        <span class="catalog__sidebar-label">VER TODO</span>
+      </button>
+      @for (cat of categories(); track cat.id; let i = $index) {
+        <button
+          class="catalog__sidebar-btn"
+          [class.catalog__sidebar-btn--active]="selectedCat() === cat.id"
+          (click)="selectCat(cat.id)">
+          <span class="catalog__sidebar-num">|{{ (i + 2) | number:'2.0-0' }}|</span>
+          <span class="catalog__sidebar-label">{{ cat.name | uppercase }}</span>
+        </button>
+      }
+    </nav>
+  </aside>
+
+  <!-- ── GRID PRINCIPAL ────────────────────────────────── -->
+  <main class="catalog__main">
+
+    @if (loading()) {
+      <div class="catalog__loading">
+        <span class="catalog__dot"></span>
+        <span class="catalog__dot"></span>
+        <span class="catalog__dot"></span>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="catalog__error">
+        <span>{{ error() }}</span>
+        <button (click)="ngOnInit()">REINTENTAR</button>
+      </div>
+    }
+
+    @if (!loading() && !error()) {
+      @if (filtered().length === 0) {
+        <div class="catalog__empty">
+          No hay productos en esta categoría
+        </div>
+      } @else {
+        <div class="catalog__grid">
+          @for (product of filtered(); track product.id) {
+            <div class="catalog__card" (click)="goToProduct(product.id)">
+
+              <!-- Imagen -->
+              <div class="catalog__card-img">
+                @if (getImageSrc(product.imageUrl)) {
+                  <img
+                    [src]="getImageSrc(product.imageUrl)"
+                    [alt]="product.name"
+                    loading="lazy" />
+                } @else {
+                  <div class="catalog__card-placeholder">
+                    {{ product.name[0] }}
+                  </div>
+                }
+              </div>
+
+              <!-- Info -->
+              <div class="catalog__card-info">
+                <span class="catalog__card-name">{{ product.name | uppercase }}</span>
+                <span class="catalog__card-price">{{ product.price | number:'1.2-2' }} €</span>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    }
+
+  </main>
+
+</div>

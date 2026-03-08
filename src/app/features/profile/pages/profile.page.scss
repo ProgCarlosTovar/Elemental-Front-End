@@ -1,0 +1,184 @@
+.profile-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: calc(100vh - 80px);
+  padding: 60px 80px;
+  gap: 80px;
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────
+.profile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-nav__item {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #666;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #000;
+  }
+
+  &--active {
+    color: #000;
+    font-weight: 600;
+  }
+
+  &--disabled {
+    color: #999;
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+.profile-nav__icon {
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+// ── CONTENIDO ─────────────────────────────────────────────
+.profile-content {
+  max-width: 600px;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  margin-bottom: 40px;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+
+  &__label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #999;
+  }
+
+  &__value {
+    font-size: 13px;
+    color: #1a1a1a;
+    letter-spacing: 0.05em;
+
+    &--empty {
+      color: #ccc;
+    }
+  }
+}
+
+// ── BOTÓN CERRAR SESIÓN ───────────────────────────────────
+.btn-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 32px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  margin-top: 16px;
+  margin-bottom: 80px;
+  font-family: inherit;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #1a1a1a;
+    color: #fff;
+  }
+}
+
+// ── ELIMINAR CUENTA ───────────────────────────────────────
+.profile-delete {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #999;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #c0392b;
+  }
+}
+
+// ── RESPONSIVE ────────────────────────────────────────────
+@media (max-width: 767px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+    padding: 32px 24px;
+    gap: 40px;
+  }
+}
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-box {
+  background: #fff;
+  padding: 40px;
+  max-width: 400px;
+  width: 90%;
+}
+
+.confirm-text {
+  font-size: 12px;
+  color: #333;
+  line-height: 1.6;
+  margin-bottom: 32px;
+  letter-spacing: 0.03em;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.confirm-btn {
+  flex: 1;
+  padding: 12px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1px solid #1a1a1a;
+  transition: all 0.2s;
+
+  &--cancel {
+    background: #fff;
+    color: #1a1a1a;
+    &:hover { background: #f5f5f5; }
+  }
+
+  &--delete {
+    background: #1a1a1a;
+    color: #fff;
+    &:hover:not(:disabled) { background: #c0392b; border-color: #c0392b; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+}

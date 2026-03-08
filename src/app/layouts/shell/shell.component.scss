@@ -1,0 +1,196 @@
+// ══════════════════════════════════════════════════════════════
+//  ELEMENTAL · shell.component.scss  (cliente)
+//  Header fijo 48px: hamburger | logo centrado | search+cart+cuenta
+// ══════════════════════════════════════════════════════════════
+
+$header-h: 48px;
+$font:      'Helvetica Neue', Helvetica, Arial, sans-serif;
+$black:     #000;
+$white:     #fff;
+$gray-mid:  #888;
+
+// ── HEADER ──────────────────────────────────────────────────
+.sh-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: $header-h;
+  background: $white;
+  border-bottom: 1px solid #f0f0f0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 20px;
+  font-family: $font;
+
+  // ── Izquierda ──
+  &__left {
+    display: flex;
+    align-items: center;
+  }
+
+  &__hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+
+    span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: $black;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    &--open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    &--open span:nth-child(2) { opacity: 0; }
+    &--open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    &:hover span { opacity: 0.5; }
+  }
+
+  // ── Centro: logo ──
+  &__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  &__logo-img {
+    height: 28px;
+    width: auto;
+    display: block;
+    // Fallback si la imagen no carga
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: $black;
+  }
+
+  // ── Derecha ──
+  &__right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+  }
+
+  &__search-input {
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-family: $font;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: $black;
+    width: 120px;
+    padding: 2px 0;
+    outline: none;
+    transition: border-color 0.2s, width 0.3s;
+
+    &::placeholder { color: $gray-mid; }
+
+    &:focus {
+      border-bottom-color: $black;
+      width: 180px;
+    }
+  }
+
+  &__link {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: $black;
+    white-space: nowrap;
+
+    &:hover { text-decoration: underline; }
+
+    &--cta {
+      border: 1px solid $black;
+      padding: 6px 12px;
+      font-size: 10px;
+      transition: background 0.2s, color 0.2s;
+
+      &:hover {
+        background: $black;
+        color: $white;
+        text-decoration: none;
+      }
+    }
+  }
+
+  &__cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: $black;
+    text-decoration: none;
+
+    &:hover { opacity: 0.6; }
+  }
+
+  &__badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: $black;
+    color: $white;
+    font-size: 9px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $font;
+  }
+}
+
+// ── MAIN ────────────────────────────────────────────────────
+.sh-main {
+  padding-top: $header-h;   // empuja el contenido bajo el header fijo
+  min-height: calc(100vh - $header-h);
+
+  &--fullscreen {
+    padding-top: 0;          // login/register ocupan toda la pantalla
+    min-height: 100vh;
+  }
+}
+
+// ── FOOTER ──────────────────────────────────────────────────
+.sh-footer {
+  border-top: 1px solid #f0f0f0;
+  font-family: $font;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    max-width: 100%;
+  }
+
+  &__brand {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    font-weight: 500;
+    color: $black;
+  }
+
+  &__copy {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: $gray-mid;
+  }
+}

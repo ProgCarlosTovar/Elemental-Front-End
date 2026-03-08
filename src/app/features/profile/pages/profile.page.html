@@ -1,0 +1,61 @@
+<div class="profile-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="profile-sidebar">
+    <nav class="profile-nav">
+      <a class="profile-nav__item profile-nav__item--active">PERFIL</a>
+      <a class="profile-nav__item" routerLink="/my/orders">COMPRAS</a>
+      <a class="profile-nav__item profile-nav__item--disabled">NOTIFICACIONES</a>
+      <a class="profile-nav__item profile-nav__item--disabled">MÉTODO DE PAGO</a>
+      <a class="profile-nav__item profile-nav__item--disabled">
+        FAVORITOS <span class="profile-nav__icon">□</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <div class="profile-content">
+
+    <h1 class="profile-name">{{ fullName() }}</h1>
+
+    <div class="profile-section">
+      <span class="profile-section__label">DIRECCIONES</span>
+    </div>
+
+    <div class="profile-section">
+      <span class="profile-section__label">EMAIL</span>
+      <span class="profile-section__value">{{ profile()?.email }}</span>
+    </div>
+
+    <div class="profile-section">
+      <span class="profile-section__label">TELÉFONO</span>
+      <span class="profile-section__value" [class.profile-section__value--empty]="!profile()?.phone">
+        {{ profile()?.phone || '—' }}
+      </span>
+    </div>
+
+    <div class="profile-section">
+      <span class="profile-section__label">CONTRASEÑA</span>
+      <span class="profile-section__value">············</span>
+    </div>
+
+    <button class="btn-profile" (click)="logout()">CERRAR SESIÓN</button>
+
+    <a class="profile-delete" (click)="confirmDelete()">ELIMINAR CUENTA</a>
+
+  </div>
+
+  <!-- CONFIRMACIÓN ELIMINAR CUENTA -->
+  <div class="confirm-overlay" *ngIf="showConfirm()">
+    <div class="confirm-box">
+      <p class="confirm-text">¿Seguro que quieres eliminar tu cuenta? Esta acción no se puede deshacer.</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn confirm-btn--cancel" (click)="cancelDelete()">CANCELAR</button>
+        <button class="confirm-btn confirm-btn--delete" (click)="deleteAccount()" [disabled]="deleting()">
+          {{ deleting() ? 'ELIMINANDO...' : 'CONFIRMAR' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

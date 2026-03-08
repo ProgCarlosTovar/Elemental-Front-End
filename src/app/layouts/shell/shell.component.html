@@ -1,0 +1,94 @@
+<!-- ════ DRAWER FULLSCREEN ════ -->
+@if (menuOpen()) {
+  <div class="sh-drawer">
+    <div class="sh-drawer__body">
+
+      <!-- COLUMNA 1 — Categorías principales -->
+      <nav class="sh-drawer__cats">
+        @for (cat of navCategories; track cat.label) {
+          <button
+            class="sh-drawer__cat-btn"
+            [class.sh-drawer__cat-btn--active]="activeCategory()?.label === cat.label"
+            (click)="selectCategory(cat)">
+            <span class="sh-drawer__cat-dot"
+                  [class.sh-drawer__cat-dot--visible]="activeCategory()?.label === cat.label">·</span>
+            {{ cat.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- COLUMNA 2 — Subcategorías -->
+      @if (activeCategory() && activeCategory()!.subcategories.length > 0) {
+        <div class="sh-drawer__subs" [class.sh-drawer__subs--visible]="subVisible()">
+          <span class="sh-drawer__subs-header">{{ activeCategory()!.label }}</span>
+          @for (sub of activeCategory()!.subcategories; track sub.categoryId) {
+            <a class="sh-drawer__sub-link" (click)="goToSubcategory(sub)">
+              {{ sub.label }}
+            </a>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+@if (showChrome()) {
+
+  <!-- HAMBURGER -->
+  <button class="sh-hamburger" (click)="toggleMenu()" aria-label="Abrir menú">
+    <span class="sh-hamburger__line"
+          [class.sh-hamburger__line--top-open]="menuOpen()"></span>
+    <span class="sh-hamburger__line sh-hamburger__line--mid"
+          [class.sh-hamburger__line--mid-open]="menuOpen()"></span>
+    <span class="sh-hamburger__line"
+          [class.sh-hamburger__line--bot-open]="menuOpen()"></span>
+  </button>
+
+  <!-- NAV DERECHA -->
+  <nav class="sh-nav-right">
+
+    @if (!searchOpen()) {
+      <button class="sh-search__btn" (click)="openSearch()">BUSCAR</button>
+    } @else {
+      <input
+        #searchInput
+        class="sh-search__input"
+        type="text"
+        placeholder="BUSCAR..."
+        [(ngModel)]="searchQuery"
+        (keydown.enter)="onSearch()"
+        (keydown.escape)="closeSearch()"
+        (blur)="closeSearch()" />
+    }
+
+    @if (auth.isAuthenticated()) {
+      @if (auth.isAdmin()) {
+        <a class="sh-nav-right__link sh-nav-right__link--admin" routerLink="/admin">ADMIN</a>
+      }
+      <a class="sh-nav-right__link" routerLink="/my/profile">{{ auth.name() }}</a>
+      <a class="sh-nav-right__link" routerLink="/my/cart">
+        CESTA@if (cart.itemCount() > 0) { ({{ cart.itemCount() }}) }
+      </a>
+    } @else {
+      <a class="sh-nav-right__link" routerLink="/login">INICIAR SESIÓN</a>
+    }
+
+  </nav>
+
+}
+
+<!-- CONTENIDO -->
+<main class="sh-main" [class.sh-main--fullscreen]="!showChrome()">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- FOOTER -->
+@if (showChrome()) {
+  <footer class="sh-footer">
+    <div class="sh-footer__inner">
+      <span class="sh-footer__brand">ELEMENTAL</span>
+      <span class="sh-footer__copy">© {{ year }} Todos los derechos reservados</span>
+    </div>
+  </footer>
+}

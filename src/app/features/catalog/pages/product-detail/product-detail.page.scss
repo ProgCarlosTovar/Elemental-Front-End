@@ -1,0 +1,313 @@
+// ══════════════════════════════════════════════════════════════
+//  ELEMENTAL · product-detail.page.scss
+// ══════════════════════════════════════════════════════════════
+
+$black:    #000;
+$white:    #fff;
+$gray-bg:  #f4f4f4;
+$gray-mid: #888;
+$green:    #2d7a4f;
+$font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+.pd { font-family: $font; }
+.pd__view { 
+  padding: 0 238px; 
+  // El scroll ocurre aqui — necesario para que sticky funcione
+}
+
+.pd__main-content {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  // Sin min-height aqui — el sticky funciona solo con el scroll del body
+}
+
+// ── Imagen hero ───────────────────────────────────────────────
+.pd__main-image { flex: 1; min-width: 0; }
+
+.pd__img--hero {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+.pd__img--placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: $gray-bg;
+}
+
+// ── Sidebar ───────────────────────────────────────────────────
+.pd__sidebar {
+  width: 534px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.pd__sidebar-inner {
+  padding: 22vh 40px 48px;   // ~1/3 desde arriba como Zara
+}
+
+// ── Header: nombre + precio + favorito ───────────────────────
+.pd__header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.pd__header-text { flex: 1; min-width: 0; }
+
+.pd__name {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.pd__price {
+  font-size: 13px;
+  font-weight: 400;
+  color: $black;
+  margin: 0;
+}
+
+// ── Favorito ─────────────────────────────────────────────────
+.pd__fav-btn {
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+  transition: opacity 0.2s;
+
+  svg { display: block; }
+  &:hover { opacity: 0.4; }
+  &:focus { outline: none; }
+  &--active svg path { fill: $black; }
+}
+
+// ── Divisor — aseguramos que sea visible ─────────────────────
+.pd__divider {
+  display: block !important;
+  border: none !important;
+  border-top: 1px solid #d8d8d8 !important;
+  margin: 0 0 24px !important;
+  width: 100% !important;
+  opacity: 1 !important;
+}
+
+// ── Talla seleccionada ────────────────────────────────────────
+.pd__selected-size {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: $gray-mid;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+// ── Botón AÑADIR ─────────────────────────────────────────────
+.pd__add-wrap {
+  position: relative;
+  margin-bottom: 32px;
+}
+
+.pd__add-btn {
+  width: 100%;
+  padding: 16px;
+  background: $white;
+  color: $black;
+  border: 1px solid $black;
+  font-family: $font;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover:not(.pd__add-btn--success) {
+    background: $black;
+    color: $white;
+  }
+
+  &--success {
+    background: $green !important;
+    color: $white !important;
+    border-color: $green !important;
+    cursor: default !important;
+  }
+}
+
+.pd__add-check {
+  font-size: 14px;
+  animation: checkPop 0.3s ease;
+}
+
+@keyframes checkPop {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.3); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+// ── Popover tallas ────────────────────────────────────────────
+.pd__popover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+
+.pd__popover {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: $white;
+  border: 1px solid #e0e0e0;
+  z-index: 500;
+  animation: popoverIn 0.15s ease;
+}
+
+@keyframes popoverIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.pd__popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.pd__popover-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $gray-mid;
+}
+
+.pd__popover-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  color: $gray-mid;
+  padding: 0;
+  &:hover { color: $black; }
+}
+
+.pd__popover-sizes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pd__popover-item {
+  padding: 14px 20px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border-bottom: 1px solid #f8f8f8;
+  transition: background 0.12s;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: #f8f8f8; }
+}
+
+// ── Descripción ───────────────────────────────────────────────
+.pd__desc {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #444;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+// ── Imágenes secundarias ──────────────────────────────────────
+.pd__secondary-content { margin-top: 112px; }
+
+.pd__extra-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 56px;
+  margin: 0 8px;
+  list-style: none;
+  padding-left: 0;
+}
+
+.pd__extra-item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+// ── Breadcrumb ────────────────────────────────────────────────
+.pd__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 238px;
+  margin-top: 48px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: $gray-mid;
+
+  a { color: $gray-mid; text-decoration: none; &:hover { color: $black; } }
+}
+
+.pd__sep { margin: 0 6px; }
+
+// ── Loading ───────────────────────────────────────────────────
+.pd-loading {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    background: #ccc;
+    border-radius: 50%;
+    animation: bounce 0.8s infinite alternate;
+    &:nth-child(2) { animation-delay: 0.15s; }
+    &:nth-child(3) { animation-delay: 0.30s; }
+  }
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); background: $black; }
+}
+
+.pd-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 16px;
+  font-size: 12px;
+  color: $gray-mid;
+  a { color: $black; text-decoration: underline; }
+}

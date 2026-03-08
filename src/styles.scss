@@ -1,1 +1,598 @@
-/* You can add global styles to this file, and also import other style files */
+// ============================================================
+// ELEMENTAL — Design System Global
+// ============================================================
+
+// Google Fonts
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap');
+
+// ============================================================
+// CSS VARIABLES
+// ============================================================
+:root {
+  // Colors
+  --white:        #FFFFFF;
+  --black:        #000000;
+  --gray-light:   #F5F5F5;
+  --gray-medium:  #E5E5E5;
+  --gray-dark:    #666666;
+  --accent:       #4DD4D4;
+
+  // Functional
+  --success:  #4CAF50;
+  --error:    #F44336;
+  --warning:  #FFC107;
+
+  // Typography
+  --font-family: 'Helvetica Neue', 'Inter', Arial, sans-serif;
+  --font-light:   300;
+  --font-regular: 400;
+  --font-medium:  500;
+  --font-bold:    700;
+
+  --font-logo:  20px;
+  --font-h1:    14px;
+  --font-h2:    12px;
+  --font-body:  12px;
+  --font-small: 10px;
+
+  // Spacing
+  --header-height: 80px;
+  --container-max: 1280px;
+  --gap:           24px;
+}
+
+// ============================================================
+// RESET / BASE
+// ============================================================
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-body);
+  font-weight: var(--font-regular);
+  color: var(--black);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul { list-style: none; }
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+// ============================================================
+// TYPOGRAPHY
+// ============================================================
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--font-light);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.text-uppercase { text-transform: uppercase; }
+.text-muted-el  { color: var(--gray-dark); }
+.letter-wide    { letter-spacing: 0.1em; }
+
+// ============================================================
+// BUTTONS
+// ============================================================
+.btn-el {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  font-family: var(--font-family);
+  font-size: var(--font-small);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  outline: none;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  // Primary
+  &--primary {
+    background: var(--black);
+    color: var(--white);
+
+    &:hover:not(:disabled) {
+      background: #222;
+    }
+  }
+
+  // Secondary (outlined)
+  &--secondary {
+    background: transparent;
+    color: var(--black);
+    border: 1px solid var(--black);
+
+    &:hover:not(:disabled) {
+      background: var(--black);
+      color: var(--white);
+    }
+  }
+
+  // Ghost (text)
+  &--ghost {
+    background: transparent;
+    color: var(--black);
+    text-decoration: underline;
+    padding: 12px 0;
+  }
+
+  // Full width
+  &--full { width: 100%; }
+
+  // Sizes
+  &--sm { padding: 8px 16px; }
+}
+
+// ============================================================
+// FORMS — Underline style
+// ============================================================
+.form-el {
+  &__group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+  }
+
+  &__label {
+    font-size: var(--font-small);
+    font-weight: var(--font-medium);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+    margin-bottom: 6px;
+  }
+
+  &__input, &__select, &__textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--gray-medium);
+    padding: 8px 0;
+    font-family: var(--font-family);
+    font-size: var(--font-body);
+    background: transparent;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &::placeholder {
+      color: var(--gray-dark);
+      font-size: var(--font-small);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    &:focus {
+      border-bottom-color: var(--black);
+    }
+
+    &.is-invalid {
+      border-bottom-color: var(--error);
+    }
+  }
+
+  &__error {
+    font-size: var(--font-small);
+    color: var(--error);
+    margin-top: 4px;
+  }
+}
+
+// ============================================================
+// CARDS
+// ============================================================
+.card-el {
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  cursor: pointer;
+
+  &__image {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: var(--gray-light);
+    overflow: hidden;
+    position: relative;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    &:hover img {
+      transform: scale(1.03);
+    }
+  }
+
+  &__body {
+    padding: 12px 0;
+  }
+
+  &__category {
+    font-size: var(--font-small);
+    color: var(--gray-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  &__name {
+    font-size: var(--font-body);
+    font-weight: var(--font-regular);
+    margin-bottom: 4px;
+  }
+
+  &__price {
+    font-size: 13px;
+    font-weight: var(--font-medium);
+  }
+
+  &__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--black);
+    color: var(--white);
+    font-size: var(--font-small);
+    padding: 4px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    &--out {
+      background: var(--gray-dark);
+    }
+  }
+}
+
+// ============================================================
+// GRID
+// ============================================================
+.product-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, 1fr);
+
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+// ============================================================
+// LAYOUT UTILITIES
+// ============================================================
+.container-el {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gap);
+
+  @media (max-width: 767px) {
+    padding: 0 16px;
+  }
+}
+
+.page {
+  padding-top: 48px;
+  padding-bottom: 80px;
+  min-height: calc(100vh - var(--header-height));
+}
+
+// ============================================================
+// BADGES / STATUS
+// ============================================================
+.badge-el {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: var(--font-small);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  &--pending    { background: #FFF8E1; color: #F59E0B; }
+  &--processing { background: #E3F2FD; color: #2196F3; }
+  &--shipped    { background: #E8F5E9; color: #4CAF50; }
+  &--delivered  { background: #F3E5F5; color: #9C27B0; }
+  &--cancelled  { background: #FFEBEE; color: var(--error); }
+}
+
+// ============================================================
+// DIVIDERS
+// ============================================================
+.divider {
+  border: none;
+  border-top: 1px solid var(--gray-medium);
+  margin: 24px 0;
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+.alert-el {
+  padding: 12px 16px;
+  font-size: var(--font-body);
+  border-left: 3px solid;
+  margin-bottom: 16px;
+
+  &--error   { border-color: var(--error);   background: #FFEBEE; color: #B71C1C; }
+  &--success { border-color: var(--success); background: #E8F5E9; color: #1B5E20; }
+  &--warning { border-color: var(--warning); background: #FFF8E1; color: #E65100; }
+  &--info    { border-color: var(--accent);  background: #E0FAFA; color: #00838F; }
+}
+
+// ============================================================
+// LOADING SPINNER
+// ============================================================
+.spinner-el {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--gray-medium);
+  border-top-color: var(--black);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+
+  &--center {
+    margin: 80px auto;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+// ================================================================
+//  SHELL — nav, hamburger, drawer, footer
+// ================================================================
+
+$font:        'Helvetica Neue', Helvetica, Arial, sans-serif;
+$z-drawer:    700;
+$z-hamburger: 800;
+$z-nav:       900;
+
+// ── 1. HAMBURGER ─────────────────────────────────────────────
+.sh-hamburger {
+  position: fixed;
+  top: 24px;
+  left: 20px;
+  z-index: $z-hamburger;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px;
+
+  &:focus { outline: none; box-shadow: none; }
+}
+
+.sh-hamburger__line {
+  display: block;
+  width: 60px;
+  height: 1.5px;
+  background: #000;
+  transform-origin: center;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity   0.3s ease;
+
+  &--top-open { transform: translateY(10.5px) rotate(45deg); }
+  &--mid-open { opacity: 0; transform: scaleX(0); }
+  &--bot-open { transform: translateY(-10.5px) rotate(-45deg); }
+}
+
+// ── 2. NAV DERECHA ───────────────────────────────────────────
+.sh-nav-right {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: $z-nav;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.sh-nav-right__link {
+  font-family: $font;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #000;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+
+  &:hover        { opacity: 0.5; }
+  &--admin       { font-weight: 500; }
+}
+
+.sh-search__btn {
+  font-family: $font;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+
+  &:hover { opacity: 0.5; }
+}
+
+.sh-search__input {
+  font-family: $font;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #000;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #000;
+  outline: none;
+  width: 160px;
+  padding: 0 0 2px;
+
+  &::placeholder { color: #888; }
+}
+
+// ── 3. DRAWER FULLSCREEN ─────────────────────────────────────
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sh-drawer {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  z-index: $z-drawer;
+  display: flex;
+  flex-direction: column;
+  padding: 72px 64px 48px;
+  font-family: $font;
+  animation: drawerIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.sh-drawer__body {
+  flex: 1;
+  display: flex;
+  gap: 80px;
+  align-items: flex-start;
+  padding-top: 48px;
+}
+
+// Columna 1 — categorías
+.sh-drawer__cats {
+  display: flex;
+  flex-direction: column;
+}
+
+.sh-drawer__cat-btn {
+  font-family: $font;
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.25;
+  color: #b0b0b0;
+  transition: color 0.15s;
+
+  &:hover     { color: #000; }
+  &--active   { color: #000; }
+}
+
+.sh-drawer__cat-dot {
+  font-size: 32px;
+  line-height: 1;
+  visibility: hidden;
+
+  &--visible { visibility: visible; }
+}
+
+// Columna 2 — subcategorías
+.sh-drawer__subs {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+
+  &--visible { opacity: 1; }
+}
+
+.sh-drawer__subs-header {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #aaa;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.sh-drawer__sub-link {
+  font-family: $font;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  text-decoration: none;
+  padding: 7px 0;
+  cursor: pointer;
+  display: block;
+  line-height: 1.4;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.35; }
+}
+
+// ── 4. MAIN ──────────────────────────────────────────────────
+.sh-main {
+  min-height: 100vh;
+}
+
+// ── 5. FOOTER ────────────────────────────────────────────────
+.sh-footer {
+  border-top: 1px solid #f0f0f0;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+  }
+
+  &__brand {
+    font-family: $font;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    font-weight: 500;
+    color: #000;
+  }
+
+  &__copy {
+    font-family: $font;
+    font-size: 10px;
+    color: #888;
+  }
+}

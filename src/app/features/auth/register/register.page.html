@@ -1,0 +1,81 @@
+<div class="register-page">
+
+  <!-- HEADER -->
+  <div class="register-header">
+    <a routerLink="/login" class="register-header__back">
+      <span></span>
+      <span></span>
+      <span></span>
+    </a>
+    <a routerLink="/" class="register-header__logo">ELEMENTAL</a>
+  </div>
+
+  <!-- CONTENIDO -->
+  <div class="register-content">
+
+    <h1 class="register-section">DATOS PERSONALES</h1>
+
+    <div class="alert-register" *ngIf="error">{{ error }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+      <div class="field">
+        <input class="field__input" formControlName="email"
+               type="email" placeholder="EMAIL"
+               [class.field__input--error]="touched('email')">
+        <span class="field__error" *ngIf="touched('email')">Email inválido</span>
+      </div>
+
+      <div class="field">
+        <input class="field__input" formControlName="password"
+               type="password" placeholder="CONTRASEÑA"
+               [class.field__input--error]="touched('password')">
+        <span class="field__error" *ngIf="touched('password')">Mínimo 6 caracteres</span>
+      </div>
+
+      <div class="field">
+        <input class="field__input" formControlName="firstName"
+               type="text" placeholder="NOMBRE"
+               [class.field__input--error]="touched('firstName')">
+        <span class="field__error" *ngIf="touched('firstName')">Campo requerido</span>
+      </div>
+
+      <div class="field">
+        <input class="field__input" formControlName="lastName"
+               type="text" placeholder="APELLIDOS"
+               [class.field__input--error]="touched('lastName')">
+        <span class="field__error" *ngIf="touched('lastName')">Campo requerido</span>
+      </div>
+
+      <div class="field">
+        <input class="field__input" formControlName="phone"
+               type="tel" placeholder="TELÉFONO">
+      </div>
+
+      <p class="register-note">
+        Te enviaremos un correo electrónico para verificar tu email
+      </p>
+
+      <label class="checkbox">
+        <input type="checkbox" formControlName="marketing">
+        <span class="checkbox__box"></span>
+        <span class="checkbox__label">
+          Quiero recibir comunicaciones personalizadas de ELEMENTAL a través del email.
+        </span>
+      </label>
+
+      <label class="checkbox" [class.checkbox--error]="touched('terms')">
+        <input type="checkbox" formControlName="terms">
+        <span class="checkbox__box"></span>
+        <span class="checkbox__label">
+          He leído y acepto las <a class="checkbox__link" href="#">políticas de privacidad y Cookies</a>
+        </span>
+      </label>
+
+      <button class="btn-register" type="submit" [disabled]="loading">
+        {{ loading ? 'CREANDO...' : 'CREAR CUENTA' }}
+      </button>
+
+    </form>
+  </div>
+</div>
