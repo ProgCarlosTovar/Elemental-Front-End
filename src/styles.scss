@@ -416,11 +416,11 @@ $z-nav:       900;
 .sh-nav-right {
   position: fixed;
   top: 20px;
-  right: 20px;
+  right: 30px;
   z-index: $z-nav;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 30px;
 }
 
 .sh-nav-right__link {
