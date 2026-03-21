@@ -22,7 +22,7 @@ export class AdminShellComponent {
     { path: '/admin/products',   label: 'PRODUCTOS',   icon: 'box' },
     { path: '/admin/categories', label: 'CATEGORÍAS',  icon: 'tag' },
     { path: '/admin/orders',     label: 'PEDIDOS',     icon: 'file-text' },
-    { path: '/admin/users',      label: 'USUARIOS',    icon: 'users' },
+    { path: '/admin/users', label: 'USUARIOS', icon: 'users' }
   ];
 
   constructor() {

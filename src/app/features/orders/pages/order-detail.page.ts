@@ -6,8 +6,9 @@ import { Router } from '@angular/router';
 import { OrderApi } from '../../../core/api/order.api';
 import { Order } from '../../../shared/models/order.model';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
+import { environment } from '../../../../environments/environment';
 
-const STRIPE_PK = 'pk_test_51SycJvKDJfX3i5EmC9ipp06zFCAEy8s4we7CpQZ3PEaBU7ImG4y9jt77j2B7H1fLm7XQu1CM36jxVqOwaDUf09SI00W1JXYH6y';
+const STRIPE_PK = environment.stripePk;
 
 @Component({
   standalone: true,

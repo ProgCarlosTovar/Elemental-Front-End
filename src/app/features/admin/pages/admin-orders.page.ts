@@ -27,15 +27,22 @@ import { Order, OrderStatus } from '../../../shared/models/order.model';
               <td class="muted">#{{ o.id }}</td>
               <td>{{ o.customerEmail }}</td>
               <td class="muted">{{ o.createdAt | date:'dd/MM/yy' }}</td>
-              <td>{{ o.total | number:'1.2-2' }} €</td>
+              <td>{{ o.totalAmount | number:'1.2-2' }} €</td>
+              <td>{{ o.createDate | date:'dd/MM/yy' }}</td>
               <td>
                 <span class="badge-el" [ngClass]="statusClass(o.status)">{{ statusLabel(o.status) }}</span>
               </td>
               <td class="actions">
-                <select class="status-select" [value]="o.status" (change)="changeStatus(o.id, $any($event.target).value)">
-                  <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
-                </select>
-              </td>
+  <select class="status-select" 
+          [value]="o.status"
+          (change)="changeStatus(o.id, $any($event.target).value)">
+    <option *ngFor="let s of statuses"
+            [value]="s.value"
+            [selected]="s.value === o.status">
+      {{ s.label }}
+    </option>
+  </select>
+</td>
             </tr>
           </tbody>
         </table>
@@ -68,13 +75,14 @@ export class AdminOrdersPage implements OnInit {
   loading = signal(true);
   error   = signal<string | null>(null);
 
-  statuses: { value: OrderStatus; label: string }[] = [
-    { value: 'PENDING',    label: 'Pendiente' },
-    { value: 'PROCESSING', label: 'En proceso' },
-    { value: 'SHIPPED',    label: 'Enviado' },
-    { value: 'DELIVERED',  label: 'Entregado' },
-    { value: 'CANCELLED',  label: 'Cancelado' },
-  ];
+statuses: { value: OrderStatus; label: string }[] = [
+  { value: 'PENDING',   label: 'Pendiente' },
+  { value: 'PAID',      label: 'Pagado' },
+  { value: 'FAILED',    label: 'Fallido' },
+  { value: 'SHIPPED',   label: 'Enviado' },
+  { value: 'DELIVERED', label: 'Entregado' },
+  { value: 'CANCELLED', label: 'Cancelado' },
+];
 
   ngOnInit() {
     this.orderApi.getAllOrders().subscribe({

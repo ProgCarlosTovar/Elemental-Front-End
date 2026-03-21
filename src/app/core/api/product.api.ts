@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Product } from '../../shared/models/product.model';
-
-const API = 'http://localhost:8080/api';
+import { environment } from '../../../environments/environment';
+const API = `${environment.apiUrl}/api`;
 
 @Injectable({ providedIn: 'root' })
 export class ProductApi {

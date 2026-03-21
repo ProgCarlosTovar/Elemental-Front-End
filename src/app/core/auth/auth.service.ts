@@ -4,8 +4,9 @@ import { tap } from 'rxjs/operators';
 import { TokenService } from './token.service';
 import { decodeJwt, isExpired, JwtPayload } from './jwt.util';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../../shared/models/user.model';
+import { environment } from '../../../environments/environment';
 
-const API = 'http://localhost:8080/api';
+const API = `${environment.apiUrl}/api`;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

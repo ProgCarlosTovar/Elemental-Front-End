@@ -1,0 +1,276 @@
+<section class="au">
+
+  <!-- ── Header ── -->
+  <div class="au__header">
+    <div class="au__header-left">
+      <h1 class="au__title">USUARIOS</h1>
+      <p class="au__subtitle">Gestión de clientes y administradores</p>
+    </div>
+    <div class="au__stats">
+      <div class="au__stat">
+        <span class="au__stat-value">{{ totalUsers() }}</span>
+        <span class="au__stat-label">Total</span>
+      </div>
+      <div class="au__stat">
+        <span class="au__stat-value">{{ totalClients() }}</span>
+        <span class="au__stat-label">Clientes</span>
+      </div>
+      <div class="au__stat">
+        <span class="au__stat-value">{{ totalAdmins() }}</span>
+        <span class="au__stat-label">Admins</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Controles ── -->
+  <div class="au__controls">
+    <div class="au__search-wrap">
+      <svg class="au__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        class="au__search"
+        type="text"
+        placeholder="Buscar por email o nombre..."
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+    <div class="au__filters">
+      <button class="au__filter-btn" [class.au__filter-btn--active]="filterRole() === 'ALL'"        (click)="setFilter('ALL')">Todos</button>
+      <button class="au__filter-btn" [class.au__filter-btn--active]="filterRole() === 'ROLE_USER'"  (click)="setFilter('ROLE_USER')">Clientes</button>
+      <button class="au__filter-btn" [class.au__filter-btn--active]="filterRole() === 'ROLE_ADMIN'" (click)="setFilter('ROLE_ADMIN')">Admins</button>
+    </div>
+  </div>
+
+  <!-- ── Loading ── -->
+  @if (loading()) {
+    <div class="au__loading">
+      <div class="au__spinner"></div>
+      <span>Cargando usuarios...</span>
+    </div>
+  }
+
+  <!-- ── Error ── -->
+  @if (error()) {
+    <div class="au__error">
+      <span>{{ error() }}</span>
+      <button class="au__retry" (click)="loadUsers()">Reintentar</button>
+    </div>
+  }
+
+  <!-- ── Tabla ── -->
+  @if (!loading() && !error()) {
+    @if (filteredUsers().length === 0) {
+      <div class="au__empty">No se encontraron usuarios con ese criterio.</div>
+    } @else {
+      <div class="au__table-wrap">
+        <table class="au__table">
+          <thead class="au__thead">
+            <tr>
+              <th class="au__th au__th--id">#</th>
+              <th class="au__th">Email</th>
+              <th class="au__th">Nombre</th>
+              <th class="au__th">Teléfono</th>
+              <th class="au__th">Rol</th>
+              <th class="au__th au__th--actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.id) {
+              <tr class="au__tr">
+                <td class="au__td au__td--id">{{ user.id }}</td>
+                <td class="au__td au__td--email">{{ user.email }}</td>
+                <td class="au__td">{{ fullName(user) }}</td>
+                <td class="au__td au__td--phone">{{ user.phone ?? '—' }}</td>
+                <td class="au__td">
+                  <span class="au__badge"
+                    [class.au__badge--admin]="user.role === 'ROLE_ADMIN'"
+                    [class.au__badge--user]="user.role === 'ROLE_USER'">
+                    {{ user.role === 'ROLE_ADMIN' ? 'Admin' : 'Cliente' }}
+                  </span>
+                </td>
+                <td class="au__td au__td--actions">
+                  <button class="au__action au__action--edit" (click)="openEdit(user)" title="Editar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  <button class="au__action au__action--delete" (click)="openDelete(user)" title="Eliminar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="au__count">{{ filteredUsers().length }} usuario{{ filteredUsers().length !== 1 ? 's' : '' }}</p>
+    }
+  }
+
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL — EDICIÓN
+══════════════════════════════════════════════════ -->
+@if (editingUser()) {
+  <div class="au-modal-backdrop" (click)="closeEdit()">
+    <div class="au-modal" (click)="$event.stopPropagation()">
+
+      <div class="au-modal__header">
+        <div>
+          <h2 class="au-modal__title">EDITAR USUARIO</h2>
+          <p class="au-modal__subtitle">{{ editingUser()!.email }}</p>
+        </div>
+        <button class="au-modal__close" (click)="closeEdit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="au-modal__body">
+
+        <div class="au-modal__row">
+          <div class="au-modal__field">
+            <label class="au-modal__label">Nombre</label>
+            <input class="au-modal__input" type="text"
+              [value]="editForm().firstName"
+              (input)="updateForm('firstName', $any($event.target).value)"
+              placeholder="—" />
+          </div>
+          <div class="au-modal__field">
+            <label class="au-modal__label">Apellidos</label>
+            <input class="au-modal__input" type="text"
+              [value]="editForm().lastName"
+              (input)="updateForm('lastName', $any($event.target).value)"
+              placeholder="—" />
+          </div>
+        </div>
+
+        <div class="au-modal__row">
+          <div class="au-modal__field">
+            <label class="au-modal__label">Teléfono</label>
+            <input class="au-modal__input" type="tel"
+              [value]="editForm().phone"
+              (input)="onPhoneInput($any($event.target))"
+              maxlength="9"
+              pattern="[0-9]{9}"
+              placeholder="600 000 000" />
+          </div>
+          <div class="au-modal__field">
+            <label class="au-modal__label">Rol</label>
+            <select class="au-modal__select"
+              [value]="editForm().role"
+              (change)="updateForm('role', $any($event.target).value)">
+              <option value="ROLE_USER">Cliente</option>
+              <option value="ROLE_ADMIN">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="au-modal__divider">
+          <span>Resetear contraseña <em>(opcional)</em></span>
+        </div>
+
+        <div class="au-modal__field au-modal__field--full">
+          <label class="au-modal__label">Nueva contraseña</label>
+          <div class="au-modal__pw-wrap">
+            <input class="au-modal__input"
+              [type]="showPassword() ? 'text' : 'password'"
+              [value]="editForm().newPassword"
+              (input)="updateForm('newPassword', $any($event.target).value)"
+              placeholder="Dejar vacío para no cambiar" />
+            <button class="au-modal__pw-toggle" type="button" (click)="showPassword.set(!showPassword())">
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        @if (saveError()) {
+          <p class="au-modal__error">{{ saveError() }}</p>
+        }
+        @if (saveSuccess()) {
+          <p class="au-modal__success">✓ Cambios guardados correctamente</p>
+        }
+
+      </div>
+
+      <div class="au-modal__footer">
+        <button class="au-modal__btn au-modal__btn--cancel" (click)="closeEdit()" [disabled]="saving()">
+          Cancelar
+        </button>
+        <button class="au-modal__btn au-modal__btn--save" (click)="saveEdit()" [disabled]="saving()">
+          @if (saving()) {
+            <span class="au-modal__spinner"></span> Guardando...
+          } @else {
+            Guardar cambios
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ══════════════════════════════════════════════════
+     MODAL — CONFIRMAR BORRADO
+══════════════════════════════════════════════════ -->
+@if (deletingUser()) {
+  <div class="au-modal-backdrop" (click)="closeDelete()">
+    <div class="au-modal au-modal--danger" (click)="$event.stopPropagation()">
+
+      <div class="au-modal__header">
+        <h2 class="au-modal__title">ELIMINAR USUARIO</h2>
+        <button class="au-modal__close" (click)="closeDelete()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="au-modal__body">
+        <p class="au-modal__confirm-text">
+          ¿Estás seguro de que quieres eliminar al usuario
+          <strong>{{ deletingUser()!.email }}</strong>?
+          Esta acción no se puede deshacer.
+        </p>
+        @if (deleteError()) {
+          <p class="au-modal__error">{{ deleteError() }}</p>
+        }
+      </div>
+
+      <div class="au-modal__footer">
+        <button class="au-modal__btn au-modal__btn--cancel" (click)="closeDelete()" [disabled]="deleting()">
+          Cancelar
+        </button>
+        <button class="au-modal__btn au-modal__btn--delete" (click)="confirmDelete()" [disabled]="deleting()">
+          @if (deleting()) {
+            <span class="au-modal__spinner"></span> Eliminando...
+          } @else {
+            Eliminar usuario
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

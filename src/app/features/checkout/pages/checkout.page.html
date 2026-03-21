@@ -1,107 +1,169 @@
-<div class="container-el page">
-  <h1 class="page-title">Finalizar compra</h1>
+<!-- LOGO -->
+<div class="co-logo">
+  <a routerLink="/">
+    <img src="/assets/img/Logo2.png" alt="ELEMENTAL" class="co-logo__img" />
+  </a>
+</div>
 
-  <!-- Carrito vacío -->
-  <div class="empty-state" *ngIf="cart.items().length === 0">
-    <p>Tu carrito está vacío</p>
-    <a class="btn-el btn-el--primary" routerLink="/">Ver catálogo</a>
+<!-- TÍTULO -->
+<p class="co-title" *ngIf="cart.items().length > 0">ENVÍO A DOMICILIO</p>
+
+<div class="co-layout" *ngIf="cart.items().length > 0">
+
+  <!-- COLUMNA IZQUIERDA -->
+  <div class="co-left">
+
+    <!-- DIRECCIÓN -->
+    <div class="co-address-box">
+      <div class="co-address-box__header">
+        <span class="co-address-box__label">DIRECCIÓN</span>
+      </div>
+      <form [formGroup]="addressForm" novalidate>
+        <input class="co-address-box__input"
+               formControlName="street"
+               placeholder="Calle y número"
+               (input)="onStreetInput($any($event.target).value)"
+               [class.is-invalid]="t('street')">
+        <div class="co-suggestions" *ngIf="searchResults().length > 0">
+          <button class="co-suggestion"
+                  *ngFor="let r of searchResults()"
+                  type="button"
+                  (click)="selectAddress(r)">
+            {{ r.display_name }}
+          </button>
+        </div>
+        <div class="co-address-row">
+          <input class="co-address-box__input" formControlName="city"
+                 placeholder="Ciudad" [class.is-invalid]="t('city')">
+          <input class="co-address-box__input" formControlName="postalCode"
+                 placeholder="C.P." [class.is-invalid]="t('postalCode')">
+        </div>
+      </form>
+      <div class="co-address-box__shipping-note" *ngIf="shipping() > 0">
+        <span>Envío estándar · 4,95 EUR</span>
+        <span class="co-address-box__shipping-free-hint">Envío gratuito a partir de 30 EUR</span>
+      </div>
+    </div>
+
+    <!-- MÉTODO DE PAGO -->
+    <div class="co-pay-section">
+      <p class="co-pay-section__title">MÉTODO DE PAGO</p>
+      <div class="co-pay-methods">
+        <button class="co-pay-btn"
+                [class.co-pay-btn--selected]="step() === 'payment'"
+                [disabled]="loading()"
+                (click)="selectCard()">
+          <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="1" width="46" height="30" rx="3"/>
+            <line x1="1" y1="10" x2="47" y2="10"/>
+            <rect x="6" y="16" width="12" height="6" rx="1"/>
+            <circle cx="34" cy="19" r="4"/>
+            <circle cx="40" cy="19" r="4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STRIPE -->
+    <div class="co-stripe-section" *ngIf="step() === 'payment'">
+      <p class="co-pay-section__title">DATOS DE TARJETA</p>
+      <p class="co-stripe-note">Pago seguro procesado por Stripe</p>
+      <div class="co-stripe-wrapper">
+        <div id="stripe-card-element"></div>
+      </div>
+    </div>
+
+    <div class="co-address-error" *ngIf="error()">
+  <span class="co-address-error__line"></span>
+  <span class="co-address-error__text">{{ error() }}</span>
+</div>
   </div>
 
-  <div class="checkout-layout" *ngIf="cart.items().length > 0">
-
-    <!-- ── PASO 1: FORMULARIO ── -->
-    <div class="checkout-form" *ngIf="step() === 'form'">
-
-      <section class="checkout-section">
-        <h2 class="checkout-section__title">Dirección de envío</h2>
-
-        <form [formGroup]="addressForm" novalidate>
-          <div class="form-el__group">
-            <label class="form-el__label">Calle y número</label>
-            <input class="form-el__input" formControlName="street"
-                   placeholder="Calle Mayor 10, 3ºA"
-                   [class.is-invalid]="t('street')">
-            <span class="form-el__error" *ngIf="t('street')">Campo requerido</span>
-          </div>
-
-          <div class="form-row">
-            <div class="form-el__group">
-              <label class="form-el__label">Ciudad</label>
-              <input class="form-el__input" formControlName="city"
-                     placeholder="Madrid" [class.is-invalid]="t('city')">
-              <span class="form-el__error" *ngIf="t('city')">Campo requerido</span>
-            </div>
-            <div class="form-el__group">
-              <label class="form-el__label">Código postal</label>
-              <input class="form-el__input" formControlName="postalCode"
-                     placeholder="28001" [class.is-invalid]="t('postalCode')">
-              <span class="form-el__error" *ngIf="t('postalCode')">Campo requerido</span>
-            </div>
-          </div>
-
-          <div class="form-el__group">
-            <label class="form-el__label">País</label>
-            <input class="form-el__input" formControlName="country"
-                   placeholder="España" [class.is-invalid]="t('country')">
-            <span class="form-el__error" *ngIf="t('country')">Campo requerido</span>
-          </div>
-        </form>
-      </section>
-
-      <section class="checkout-section">
-        <h2 class="checkout-section__title">Método de pago</h2>
-        <div class="pay-methods">
-          <label class="pay-method" *ngFor="let m of payMethods"
-                 [class.pay-method--selected]="selectedPay() === m.value">
-            <input type="radio" [value]="m.value"
-                   [checked]="selectedPay() === m.value"
-                   (change)="selectedPay.set(m.value)">
-            <span class="pay-method__label">{{ m.label }}</span>
-          </label>
+  <!-- COLUMNA DERECHA — Prendas -->
+  <div class="co-right">
+    <p class="co-right__label">1 ENTREGA</p>
+    <p class="co-right__date">{{ getDeliveryDate() }}</p>
+    <div class="co-items-grid"
+         #itemsGrid
+         (scroll)="onScroll($event)"
+         (mousedown)="onMouseDown($event)"
+         (mousemove)="onMouseMove($event)"
+         (mouseup)="onMouseUp()"
+         (mouseleave)="onMouseUp()">
+      <div class="co-item" *ngFor="let item of cart.items()">
+        <img *ngIf="item.product.imageUrl"
+             [src]="item.product.imageUrl"
+             [alt]="item.product.name"
+             class="co-item__img"
+             draggable="false">
+        <div class="co-item__placeholder" *ngIf="!item.product.imageUrl">
+          {{ item.product.name[0] }}
         </div>
-      </section>
-
-      <div class="alert-error" *ngIf="error()">{{ error() }}</div>
-
-      <button class="btn-checkout" [disabled]="loading()" (click)="placeOrder()">
-        {{ loading() ? 'PROCESANDO...' : 'REALIZAR PEDIDO' }}
-      </button>
-    </div>
-
-    <!-- ── PASO 2: PAGO STRIPE ── -->
-    <div class="checkout-form" *ngIf="step() === 'payment'">
-      <section class="checkout-section">
-        <h2 class="checkout-section__title">Datos de tarjeta</h2>
-        <p class="checkout-section__note">Pago seguro procesado por Stripe</p>
-
-        <div class="stripe-card-wrapper">
-          <div id="stripe-card-element"></div>
+        <div class="co-item__info">
+          <span class="co-item__name">{{ item.product.name }}</span>
+          <span class="co-item__qty">× {{ item.quantity }}</span>
         </div>
-      </section>
-
-      <div class="alert-error" *ngIf="error()">{{ error() }}</div>
-
-      <button class="btn-checkout" [disabled]="loading()" (click)="confirmPayment()">
-        {{ loading() ? 'PROCESANDO...' : 'PAGAR ' + (cart.total() | number:'1.2-2') + ' €' }}
-      </button>
-    </div>
-
-    <!-- Resumen (siempre visible) -->
-    <div class="checkout-summary">
-      <h2 class="checkout-summary__title">Tu pedido</h2>
-      <hr class="divider">
-
-      <div class="summary-item" *ngFor="let item of cart.items()">
-        <span>{{ item.product.name }} × {{ item.quantity }}</span>
-        <span>{{ item.product.price * item.quantity | number:'1.2-2' }} €</span>
       </div>
+    </div>
+    <div class="co-scroll-track">
+      <div class="co-scroll-thumb" [style.width.%]="scrollThumb()"></div>
+    </div>
+  </div>
 
-      <hr class="divider">
-      <div class="summary-total">
-        <span>Total</span>
-        <span>{{ cart.total() | number:'1.2-2' }} €</span>
+</div>
+
+<!-- FOOTER FIJO -->
+<div class="co-footer" *ngIf="cart.items().length > 0">
+
+  <div class="co-footer__left">
+
+    <!-- DESGLOSE colapsable — aparece encima del total -->
+    <div class="co-footer__breakdown" [class.co-footer__breakdown--open]="showBreakdown()">
+      <div class="co-footer__row">
+        <span>{{ cart.itemCount() }} ARTÍCULO{{ cart.itemCount() > 1 ? 'S' : '' }}</span>
+        <span>{{ subtotal() | number:'1.2-2' }} EUR</span>
+      </div>
+      <div class="co-footer__row" *ngIf="shipping() > 0">
+        <span>ENVÍO</span>
+        <span>{{ shipping() | number:'1.2-2' }} EUR</span>
+      </div>
+      <div class="co-footer__row" *ngIf="shipping() === 0">
+        <span>ENVÍO</span>
+        <span>GRATUITO</span>
+      </div>
+      <div class="co-footer__row co-footer__row--iva">
+        <span>IVA (21%)</span>
+        <span>{{ iva() | number:'1.2-2' }} EUR</span>
       </div>
     </div>
 
+    <!-- TOTAL — siempre visible, abre/cierra desglose -->
+    <div class="co-footer__summary" (click)="showBreakdown.set(!showBreakdown())">
+      <span class="co-footer__total-label">TOTAL</span>
+      <span class="co-footer__total-amount">{{ total() | number:'1.2-2' }} EUR</span>
+      <span class="co-footer__toggle" [class.co-footer__toggle--open]="showBreakdown()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </span>
+    </div>
+    <span class="co-footer__tax">* Impuestos incluidos</span>
+
+  </div>
+
+  <button class="co-footer__btn"
+          [disabled]="loading() || step() === 'form'"
+          (click)="confirmPayment()">
+    {{ loading() ? 'PROCESANDO...' : step() === 'payment' ? 'REALIZAR PAGO' : 'CONTINUAR' }}
+  </button>
+
+</div>
+
+<!-- MODAL ÉXITO -->
+<div class="co-success" *ngIf="showSuccess()">
+  <div class="co-success__box">
+    <p class="co-success__title">COMPRA REALIZADA CON ÉXITO.</p>
+    <p class="co-success__text">Te hemos enviado la factura a tu correo electrónico.</p>
+    <a class="co-success__btn" routerLink="/">VOLVER AL MENÚ PRINCIPAL</a>
   </div>
 </div>

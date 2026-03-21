@@ -1,7 +1,6 @@
 import { Product } from './product.model';
 
-export type OrderStatus = 'PENDING' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
-
+export type OrderStatus = 'PENDING' | 'PAID' | 'FAILED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 export interface OrderDetail {
   id: number;
   orderId: number;

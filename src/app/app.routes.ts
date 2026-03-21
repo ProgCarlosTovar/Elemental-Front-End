@@ -118,6 +118,12 @@ export const routes: Routes = [
           import('./features/admin/pages/admin-orders.page')
             .then(m => m.AdminOrdersPage),
       },
+      {
+      path: 'users',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-users/admin-users.page')
+          .then(m => m.AdminUsersPage)
+      }
     ],
   },
 
