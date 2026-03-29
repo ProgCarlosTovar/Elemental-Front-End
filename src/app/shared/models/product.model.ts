@@ -1,3 +1,9 @@
+export interface ProductImage {
+  id: number;
+  imageUrl: string;
+  sortOrder: number;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -7,6 +13,7 @@ export interface Product {
   categoryName?: string;
   imageUrl?: string;
   description?: string;
+  images?: ProductImage[];
   createDate?: string;
   updateDate?: string;
 }
@@ -18,22 +25,4 @@ export interface Category {
   description?: string;
   createdAt?: string;
   updatedAt?: string;
-}
-export interface ProductImage {
-  id: number;
-  imageUrl: string;
-  sortOrder: number;
-}
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  stock: number;
-  categoryId?: number;
-  categoryName?: string;
-  imageUrl?: string;
-  description?: string;
-  images?: ProductImage[];  // ← añadir
-  createDate?: string;
-  updateDate?: string;
 }

@@ -2,8 +2,9 @@ import {
   Component, inject, signal, computed,
   ViewEncapsulation, OnDestroy, ViewChild, ElementRef
 } from '@angular/core';
-import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { CartStore }   from '../../core/state/cart.store';
 
@@ -23,28 +24,31 @@ export class ShellComponent implements OnDestroy {
   cart   = inject(CartStore);
   router = inject(Router);
 
-  menuOpen      = signal(false);
-  searchOpen    = signal(false);
-  searchQuery   = '';
+  menuOpen       = signal(false);
+  menuClosing    = signal(false);
+  searchOpen     = signal(false);
+  searchQuery    = '';
   activeCategory = signal<NavCategory | null>(null);
   subVisible     = signal(true);
+  currentUrl     = signal(this.router.url);
 
   year = new Date().getFullYear();
 
   @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
 
-  // Mostrar chrome (nav/footer) en todas las rutas excepto login/register
   showChrome = computed(() => {
-    const url = this.router.url;
-    return !url.startsWith('/login') && !url.startsWith('/register');
+    const url = this.currentUrl();
+    return !url.startsWith('/login')
+        && !url.startsWith('/register')
+        && !url.startsWith('/my/checkout');
   });
 
   readonly navCategories: NavCategory[] = [
     { label: 'HOMBRE', subcategories: [
-      { label: 'CAMISETAS', categoryId: 1 },
-      { label: 'CAMISAS',   categoryId: 3 },
+      { label: 'CAMISETAS',  categoryId: 1 },
+      { label: 'CAMISAS',    categoryId: 3 },
       { label: 'PANTALONES', categoryId: 5 },
-      { label: 'ROPA',      categoryId: 4 },
+      { label: 'ROPA',       categoryId: 4 },
     ]},
     { label: 'MUJER', subcategories: [
       { label: 'CAMISETAS MUJER',  categoryId: 7 },
@@ -57,22 +61,37 @@ export class ShellComponent implements OnDestroy {
     { label: 'VER TODO', subcategories: [] },
   ];
 
+  constructor() {
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd)
+    ).subscribe((e: any) => {
+      this.currentUrl.set(e.urlAfterRedirects);
+    });
+  }
+
   toggleMenu() {
-    this.menuOpen.update(v => !v);
-    document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
-    if (!this.menuOpen()) this.activeCategory.set(null);
+    if (this.menuOpen()) {
+      this.closeMenu();
+    } else {
+      this.menuOpen.set(true);
+    }
   }
 
   closeMenu() {
-    this.menuOpen.set(false);
-    this.activeCategory.set(null);
-    document.body.style.overflow = '';
+    this.menuClosing.set(true);
+    setTimeout(() => {
+      this.menuOpen.set(false);
+      this.menuClosing.set(false);
+      this.activeCategory.set(null);
+    }, 200);
   }
 
   selectCategory(cat: NavCategory) {
     if (cat.subcategories.length === 0) {
-      this.router.navigate(['/']);
       this.closeMenu();
+      setTimeout(() => {
+        this.router.navigate(['/']);
+      }, 200);
       return;
     }
     if (this.activeCategory()) {
@@ -88,8 +107,10 @@ export class ShellComponent implements OnDestroy {
   }
 
   goToSubcategory(sub: NavSubcategory) {
-    this.router.navigate(['/'], { queryParams: { categoria: sub.categoryId } });
     this.closeMenu();
+    setTimeout(() => {
+      this.router.navigate(['/'], { queryParams: { categoria: sub.categoryId } });
+    }, 200);
   }
 
   openSearch() {

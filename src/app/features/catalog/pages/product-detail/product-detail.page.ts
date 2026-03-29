@@ -4,6 +4,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Product, ProductImage } from '../../../../shared/models/product.model';
 import { CartStore } from '../../../../core/state/cart.store';
+import { FavoriteApi } from '../../../../core/api/favorite.api';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-product-detail',
@@ -13,9 +16,11 @@ import { CartStore } from '../../../../core/state/cart.store';
   styleUrl: './product-detail.page.scss',
 })
 export class ProductDetailPage implements OnInit {
-  private route     = inject(ActivatedRoute);
-  private http      = inject(HttpClient);
-  private cartStore = inject(CartStore);
+  private route       = inject(ActivatedRoute);
+  private http        = inject(HttpClient);
+  private cartStore   = inject(CartStore);
+  private favoriteApi = inject(FavoriteApi);
+  private auth        = inject(AuthService);
 
   product      = signal<Product | null>(null);
   loading      = signal(true);
@@ -23,6 +28,7 @@ export class ProductDetailPage implements OnInit {
   showPopover  = signal(false);
   addedOk      = signal(false);
   isFav        = signal(false);
+  favLoading   = signal(false); // evita doble click mientras se llama a la API
 
   readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -38,8 +44,19 @@ export class ProductDetailPage implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
-    this.http.get<Product>(`http://localhost:8080/api/products/${id}`).subscribe({
-      next:  p  => { this.product.set(p); this.loading.set(false); },
+
+    this.http.get<Product>(`${environment.apiUrl}/api/products/${id}`).subscribe({
+      next: p => {
+        this.product.set(p);
+        this.loading.set(false);
+        // Si el usuario está autenticado, comprobar si ya es favorito
+        if (this.auth.isAuthenticated()) {
+          this.favoriteApi.getMyFavoriteIds().subscribe({
+            next: ids => this.isFav.set(ids.includes(p.id)),
+            error: () => {} // silencioso, no crítico
+          });
+        }
+      },
       error: () => this.loading.set(false),
     });
   }
@@ -47,11 +64,28 @@ export class ProductDetailPage implements OnInit {
   getImageSrc(url: string): string {
     if (!url) return '/assets/placeholder.jpg';
     if (url.startsWith('http')) return url;
-    return `http://localhost:8080/uploads/${url}`;
+    return `${environment.apiUrl}/uploads/${url}`;
   }
 
   toggleFav(): void {
-    this.isFav.update(v => !v);
+    if (!this.auth.isAuthenticated() || this.favLoading()) return;
+
+    const p = this.product();
+    if (!p) return;
+
+    this.favLoading.set(true);
+
+    if (this.isFav()) {
+      this.favoriteApi.removeFavorite(p.id).subscribe({
+        next:  () => { this.isFav.set(false); this.favLoading.set(false); },
+        error: () => this.favLoading.set(false)
+      });
+    } else {
+      this.favoriteApi.addFavorite(p.id).subscribe({
+        next:  () => { this.isFav.set(true); this.favLoading.set(false); },
+        error: () => this.favLoading.set(false)
+      });
+    }
   }
 
   onAddClick(): void {
@@ -76,11 +110,7 @@ export class ProductDetailPage implements OnInit {
   private confirmAdd(size: string): void {
     const p = this.product();
     if (!p) return;
-
-    // ── CartStore.add(product, quantity, size) ────────────
     this.cartStore.add(p, 1, size);
-
-    // Feedback visual verde 2s
     this.addedOk.set(true);
     setTimeout(() => {
       this.addedOk.set(false);

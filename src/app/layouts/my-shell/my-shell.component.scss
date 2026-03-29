@@ -1,0 +1,83 @@
+
+.my-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  background: #fff;
+
+
+&--no-sidebar {
+grid-template-columns: 1fr;
+  }
+  // ── Sidebar ──────────────────────────────────────
+  &__sidebar {
+    padding: 48px 32px 48px 34px;
+    position: sticky;
+    top: 175px;
+    align-self: start;
+    height: fit-content;
+    width: 300px;
+  }
+  &--no-sidebar {
+  grid-template-columns: 1fr;
+}
+
+  &__username {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #111;
+    margin: 0 0 32px;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #888;
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+    border: none;
+    background: none;
+
+    &:hover:not(&--disabled) {
+      color: #111;
+    }
+
+    &--active {
+      color: #000000;
+      font-weight: 600;
+    }
+
+    &--disabled {
+      color: #ccc;
+      cursor: default;
+      pointer-events: none;
+    }
+  }
+
+  &__idx {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: #bbb;
+    flex-shrink: 0;
+
+    .my-shell__link--active & {
+      color: #000000;
+    }
+  }
+
+  // ── Contenido ────────────────────────────────────
+  &__content {
+    min-width: 0; // evita overflow en grid
+  }
+}

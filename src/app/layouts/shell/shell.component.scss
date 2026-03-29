@@ -162,6 +162,26 @@ $gray-mid:  #888;
   padding-top: $header-h;   // empuja el contenido bajo el header fijo
   min-height: calc(100vh - $header-h);
 
+// El shell ocupa toda la altura y distribuye espacio
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sh-main {
+  flex: 1; // ocupa todo el espacio disponible empujando el footer abajo
+  padding-top: 48px;
+
+  &--fullscreen {
+    padding-top: 0;
+  }
+}
+
+.sh-footer {
+  // ya no necesita nada especial, el flex se encarga
+}
+
   &--fullscreen {
     padding-top: 0;          // login/register ocupan toda la pantalla
     min-height: 100vh;
@@ -194,3 +214,21 @@ $gray-mid:  #888;
     color: $gray-mid;
   }
 }
+.sh-logo {
+  position: fixed;
+  top: 25px;
+  left: 35px;
+  height: 48px;  // misma altura que el header
+  display: flex;
+  align-items: center;
+  padding-left: 80px;  // empuja a la derecha del hamburger (~48px de ancho)
+  z-index: 100;
+  text-decoration: none;
+
+  &__img {
+    height: 45px;
+    width: auto;
+    display: block;
+  }
+}
+

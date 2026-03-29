@@ -1,9 +1,11 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, UpperCasePipe, DecimalPipe } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ProductApi } from '../../../../core/api/product.api';
 import { CategoryApi } from '../../../../core/api/category.api';
 import { Product, Category } from '../../../../shared/models/product.model';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   standalone: true,
@@ -16,6 +18,7 @@ export class CatalogPage implements OnInit {
   private categoryApi = inject(CategoryApi);
   private router      = inject(Router);
   private route       = inject(ActivatedRoute);
+  private title       = inject(Title);
 
   products    = signal<Product[]>([]);
   categories  = signal<Category[]>([]);
@@ -31,7 +34,8 @@ export class CatalogPage implements OnInit {
   });
 
   ngOnInit() {
-    // Leer queryParam ?categoria= del drawer
+    this.title.setTitle('Elemental');
+
     this.route.queryParams.subscribe(params => {
       const cat = params['categoria'];
       this.selectedCat.set(cat ? +cat : null);
@@ -59,6 +63,6 @@ export class CatalogPage implements OnInit {
   getImageSrc(url: string | undefined): string {
     if (!url) return '';
     if (url.startsWith('http')) return url;
-    return `http://localhost:8080/uploads/${url}`;
+    return `${environment.apiUrl}/uploads/${url}`;
   }
 }

@@ -1,8 +1,9 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/auth/auth.service';
+import { environment } from '../../../../environments/environment';
 
 interface UserProfile {
   firstName: string;
@@ -13,7 +14,7 @@ interface UserProfile {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink],
+ imports: [CommonModule],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.scss',
 })
@@ -31,7 +32,7 @@ export class ProfilePage implements OnInit {
       this.router.navigateByUrl('/login');
       return;
     }
-    this.http.get<UserProfile>('http://localhost:8080/api/my/profile').subscribe({
+    this.http.get<UserProfile>(`${environment.apiUrl}/api/my/profile`).subscribe({
       next: p => this.profile.set(p),
     });
   }
@@ -52,7 +53,7 @@ export class ProfilePage implements OnInit {
 
   deleteAccount() {
     this.deleting.set(true);
-    this.http.delete('http://localhost:8080/api/my/profile').subscribe({
+    this.http.delete(`${environment.apiUrl}/api/my/profile`).subscribe({
       next: () => {
         this.auth.logout();
         this.router.navigateByUrl('/');

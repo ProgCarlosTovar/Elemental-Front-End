@@ -14,7 +14,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 // ── SIDEBAR IZQUIERDO ─────────────────────────────────────────
 .catalog__sidebar {
-  width: 160px;
+  width: 280px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
@@ -22,7 +22,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   overflow-y: auto;
   scrollbar-width: none;
   padding-top: 80px;   // espacio para el nav fixed
-  padding-left: 20px;
+  padding-left: 30px;
 
   &::-webkit-scrollbar { display: none; }
 }
@@ -31,6 +31,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: 71px;
 }
 
 .catalog__sidebar-btn {
@@ -54,7 +55,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .catalog__sidebar-num {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.05em;
   color: #bbb;
   white-space: nowrap;
@@ -62,7 +63,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .catalog__sidebar-label {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #bbb;
@@ -73,7 +74,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 .catalog__main {
   flex: 1;
   min-width: 0;
-  padding-top: 60px;
+  padding-top: 150px;
   display: flex;
   justify-content: center;
   margin-left: -160px;  // compensa el ancho del sidebar para centrar en pantalla completa
@@ -147,7 +148,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .catalog__card-price {
-  font-size: 10px;
+  font-size: 11px;
   color: #888;
   white-space: nowrap;
   flex-shrink: 0;
@@ -194,7 +195,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   button {
     font-family: $font;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     border: 1px solid #000;
