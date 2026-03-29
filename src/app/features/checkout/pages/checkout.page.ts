@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, OnDestroy, AfterViewInit, ViewChil
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CartStore } from '../../../core/state/cart.store';
 import { OrderApi } from '../../../core/api/order.api';
 import { forkJoin, of } from 'rxjs';
@@ -11,6 +11,14 @@ import { environment } from '../../../../environments/environment';
 
 const STRIPE_PK = environment.stripePk;
 const API = `${environment.apiUrl}/api`;
+
+interface SavedCard {
+  id: string;
+  brand: string;
+  last4: string;
+  expMonth: number;
+  expYear: number;
+}
 
 @Component({
   standalone: true,
@@ -34,12 +42,19 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   searchResults = signal<any[]>([]);
   scrollThumb   = signal(0);
 
+  // ── Tarjetas guardadas ─────────────────────────────────────
+  savedCards      = signal<SavedCard[]>([]);
+  selectedCardId  = signal<string | null>(null); // null = nueva tarjeta
+  saveNewCard     = signal(false);
+  useNewCard      = signal(false); // forzar nueva tarjeta aunque haya guardadas
+
   // ── Computed ───────────────────────────────────────────────
   shipping      = computed(() => this.cart.total() >= 30 ? 0 : 4.95);
   shippingLabel = computed(() => this.cart.total() >= 30 ? 'GRATUITO' : '4,95 EUR');
   subtotal      = computed(() => this.cart.total());
   iva           = computed(() => this.cart.total() * 0.21);
   total         = computed(() => this.cart.total() + this.shipping());
+  hasSavedCards = computed(() => this.savedCards().length > 0);
 
   // ── Private ────────────────────────────────────────────────
   private stripe: Stripe | null = null;
@@ -60,6 +75,11 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     country:    ['España', Validators.required],
   });
 
+  private get authHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
+    return new HttpHeaders({ Authorization: `Bearer ${token}` });
+  }
+
   // ── Lifecycle ──────────────────────────────────────────────
 
   ngAfterViewInit() {
@@ -70,10 +90,50 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         : 100;
       this.scrollThumb.set(percent);
     }
+    // Cargar tarjetas guardadas al iniciar
+    this.loadSavedCards();
   }
 
   ngOnDestroy() {
     this.cardElement?.destroy();
+  }
+
+  // ── Tarjetas guardadas ─────────────────────────────────────
+
+  private loadSavedCards(): void {
+    this.http.get<SavedCard[]>(`${API}/my/payment-methods`, { headers: this.authHeaders })
+      .subscribe({
+        next: cards => {
+          this.savedCards.set(cards);
+          // Preseleccionar la primera tarjeta si hay alguna
+          if (cards.length > 0) {
+            this.selectedCardId.set(cards[0].id);
+          }
+        },
+        error: () => {} // silencioso — si no hay tarjetas simplemente no se muestran
+      });
+  }
+
+  selectSavedCard(id: string): void {
+    this.selectedCardId.set(id);
+    this.useNewCard.set(false);
+  }
+
+  selectNewCard(): void {
+    this.selectedCardId.set(null);
+    this.useNewCard.set(true);
+    // Montar el elemento de Stripe si ya estamos en el paso de pago
+    if (this.step() === 'payment') {
+      setTimeout(() => this.mountCardElement(), 100);
+    }
+  }
+
+  brandLabel(brand: string): string {
+    const map: Record<string, string> = {
+      visa: 'VISA', mastercard: 'MASTERCARD',
+      amex: 'AMEX', discover: 'DISCOVER'
+    };
+    return map[brand.toLowerCase()] ?? brand.toUpperCase();
   }
 
   // ── Formulario ─────────────────────────────────────────────
@@ -166,36 +226,32 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     const addr  = this.addressForm.value;
     const items = this.cart.items().filter(i => i.product.stock > 0) as any[];
 
-    // PASO 1 — Limpiar carrito del backend
-    this.http.get<any>(`${API}/my/cart`).subscribe({
+    this.http.get<any>(`${API}/my/cart`, { headers: this.authHeaders }).subscribe({
       next: (cartResponse) => {
         const existingItems: any[] = cartResponse.items ?? [];
         const deleteRequests = existingItems.length > 0
-          ? existingItems.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`))
+          ? existingItems.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`, { headers: this.authHeaders }))
           : [of(null)];
 
         forkJoin(deleteRequests).subscribe({
           next: () => {
-            // PASO 2 — Añadir items actuales
             const addRequests = items.map(i =>
               this.http.post(`${API}/my/cart/items`, {
                 productId: i.productId,
                 quantity:  i.quantity,
                 size:      i.size ?? null,
-              })
+              }, { headers: this.authHeaders })
             );
 
             forkJoin(addRequests).subscribe({
               next: () => {
-                // PASO 3 — Guardar dirección
                 this.http.post<any>(`${API}/my/addresses`, {
                   street:     addr.street,
                   city:       addr.city,
                   postalCode: addr.postalCode,
                   country:    addr.country,
-                }).subscribe({
+                }, { headers: this.authHeaders }).subscribe({
                   next: (address) => {
-                    // PASO 4 — Crear pedido
                     this.orderApi.create({
                       addressId:   address.id,
                       payMethod:   'TARJETA',
@@ -219,22 +275,13 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
                   }
                 });
               },
-              error: () => {
-                this.loading.set(false);
-                this.error.set('Error sincronizando el carrito.');
-              }
+              error: () => { this.loading.set(false); this.error.set('Error sincronizando el carrito.'); }
             });
           },
-          error: () => {
-            this.loading.set(false);
-            this.error.set('Error limpiando el carrito.');
-          }
+          error: () => { this.loading.set(false); this.error.set('Error limpiando el carrito.'); }
         });
       },
-      error: () => {
-        this.loading.set(false);
-        this.error.set('Error obteniendo el carrito.');
-      }
+      error: () => { this.loading.set(false); this.error.set('Error obteniendo el carrito.'); }
     });
   }
 
@@ -243,30 +290,22 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private async initStripePayment(orderId: number) {
     this.http.post<{ clientSecret: string }>(
       `${API}/my/payments/intent`,
-      { orderId }
+      { orderId },
+      { headers: this.authHeaders }
     ).subscribe({
       next: async ({ clientSecret }) => {
         this.loading.set(false);
         this.step.set('payment');
+        this.clientSecret = clientSecret;
 
         this.stripe = await loadStripe(STRIPE_PK);
         if (!this.stripe) return;
 
-        this.clientSecret = clientSecret;
-        this.elements = this.stripe.elements({ clientSecret, locale: 'es' });
-        this.cardElement = this.elements.create('card', {
-          style: {
-            base: {
-              fontFamily: 'inherit',
-              fontSize: '13px',
-              color: '#1a1a1a',
-              '::placeholder': { color: '#aaa' },
-            }
-          },
-          hidePostalCode: true,
-        });
-
-        setTimeout(() => this.cardElement!.mount('#stripe-card-element'), 100);
+        // Si no hay tarjetas guardadas o el usuario quiere nueva tarjeta, montar el elemento
+        if (!this.hasSavedCards() || this.useNewCard()) {
+          this.useNewCard.set(true);
+          setTimeout(() => this.mountCardElement(), 100);
+        }
       },
       error: () => {
         this.loading.set(false);
@@ -275,11 +314,53 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     });
   }
 
+  private mountCardElement(): void {
+    if (!this.stripe) return;
+    if (this.cardElement) { this.cardElement.destroy(); }
+
+    this.elements = this.stripe.elements({ locale: 'es' });
+    this.cardElement = this.elements.create('card', {
+      style: {
+        base: {
+          fontFamily: 'inherit',
+          fontSize: '13px',
+          color: '#1a1a1a',
+          '::placeholder': { color: '#aaa' },
+        }
+      },
+      hidePostalCode: true,
+    });
+    setTimeout(() => this.cardElement!.mount('#stripe-card-element'), 50);
+  }
+
   async confirmPayment() {
-    if (!this.stripe || !this.cardElement) return;
+    if (!this.stripe) return;
 
     this.loading.set(true);
     this.error.set(null);
+
+    // ── Pagar con tarjeta guardada ──────────────────────────
+    if (this.selectedCardId() && !this.useNewCard()) {
+      const { error, paymentIntent } = await this.stripe.confirmCardPayment(
+        this.clientSecret,
+        { payment_method: this.selectedCardId()! }
+      );
+
+      if (error) {
+        this.loading.set(false);
+        this.error.set(error.message ?? 'Error en el pago.');
+        return;
+      }
+
+      if (paymentIntent?.status === 'succeeded') {
+        this.cart.clear();
+        this.showSuccess.set(true);
+      }
+      return;
+    }
+
+    // ── Pagar con tarjeta nueva ─────────────────────────────
+    if (!this.cardElement) return;
 
     const { error, paymentIntent } = await this.stripe.confirmCardPayment(
       this.clientSecret,
@@ -293,6 +374,11 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     }
 
     if (paymentIntent?.status === 'succeeded') {
+      // Guardar tarjeta si el usuario lo pidió
+      if (this.saveNewCard() && paymentIntent.payment_method) {
+        this.http.post(`${API}/my/payment-methods/setup-intent`, {}, { headers: this.authHeaders })
+          .subscribe(); // best-effort, no bloqueamos
+      }
       this.cart.clear();
       this.showSuccess.set(true);
     }

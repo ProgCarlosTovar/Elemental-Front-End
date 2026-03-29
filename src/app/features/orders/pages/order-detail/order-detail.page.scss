@@ -1,0 +1,269 @@
+.od {
+  padding: 180px 64px 80px;
+
+  // ── Loading / Error ───────────────────────────────
+  &__loading {
+    display: flex;
+    justify-content: flex-start;
+    padding: 80px 0;
+  }
+
+  &__spinner {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #e0e0e0;
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: od-spin 0.7s linear infinite;
+  }
+
+  @keyframes od-spin { to { transform: rotate(360deg); } }
+
+  &__error {
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 12px;
+    color: #c0392b;
+  }
+
+  // ── Header ───────────────────────────────────────
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  &__header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__back {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #999;
+    text-decoration: none;
+    transition: color 0.2s;
+    margin-bottom: 4px;
+
+    &:hover { color: #111; }
+  }
+
+  &__title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: #111;
+    margin: 0;
+  }
+
+  &__date {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+
+  // ── Divider ──────────────────────────────────────
+  &__divider {
+    height: 1px;
+    background: #e8e8e8;
+    margin: 28px 0;
+  }
+
+  // ── Sections ─────────────────────────────────────
+  &__section { 
+  margin-bottom: 8px;
+  padding-top: 0; 
+  }
+
+  &__section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #aaa;
+    margin: 0 0 20px;
+  }
+
+  // ── Items ────────────────────────────────────────
+  &__items { display: flex; flex-direction: column; }
+
+  &__item {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 12px;
+    align-items: center;
+
+    &:last-child { border-bottom: none; }
+  }
+
+  &__item-name  { font-weight: 500; color: #111; letter-spacing: 0.03em; }
+  &__item-qty   { color: #aaa; }
+  &__item-price { color: #888; font-variant-numeric: tabular-nums; }
+  &__item-sub   {
+    font-weight: 500;
+    color: #111;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #111;
+  }
+
+  // ── Info detalles ────────────────────────────────
+  &__info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  &__info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__info-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #aaa;
+  }
+
+  &__info-value {
+    font-size: 12px;
+    color: #111;
+    letter-spacing: 0.03em;
+  }
+
+  // ── Stripe ───────────────────────────────────────
+  &__stripe-wrap {
+    border-bottom: 1px solid #ccc;
+    padding: 12px 0;
+    margin-bottom: 16px;
+    max-width: 400px;
+  }
+
+  &__pay-error {
+    font-size: 11px;
+    color: #c0392b;
+    background: #fdf0ef;
+    border-left: 2px solid #c0392b;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    letter-spacing: 0.03em;
+  }
+
+  // ── Botón pago ───────────────────────────────────
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 32px;
+    background: #111;
+    color: #fff;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+
+    &:hover:not(:disabled) { background: #333; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &__btn-spinner {
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: od-spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  // ── Badges ───────────────────────────────────────
+  &__badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    white-space: nowrap;
+    align-self: flex-start;
+
+    &--pending    { background: #fff8e6; color: #b8860b; }
+    &--paid       { background: #e8f5e9; color: #2e7d32; }
+    &--processing { background: #e3f2fd; color: #1565c0; }
+    &--shipped    { background: #e8f5e9; color: #2e7d32; }
+    &--delivered  { background: #111;    color: #fff;    }
+    &--failed     { background: #fdecea; color: #c0392b; }
+    &--cancelled  { background: #f5f5f5; color: #999;   }
+  }
+&__btn-cancel {
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #bbb;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: color 0.2s;
+  &:hover { color: #c0392b; }
+}
+
+&__cancel-text {
+  font-size: 12px;
+  color: #333;
+  letter-spacing: 0.03em;
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+&__cancel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+&__btn--ghost {
+  background: transparent;
+  border-color: #e0e0e0;
+  color: #888;
+  &:hover:not(:disabled) { border-color: #999; color: #333; }
+}
+
+&__btn--cancel-confirm {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+  &:hover:not(:disabled) { background: #333; }
+}
+&__cancel-wrap {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+
+}
+}

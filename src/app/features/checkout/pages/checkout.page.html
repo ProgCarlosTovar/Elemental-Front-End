@@ -64,19 +64,75 @@
       </div>
     </div>
 
-    <!-- STRIPE -->
-    <div class="co-stripe-section" *ngIf="step() === 'payment'">
-      <p class="co-pay-section__title">DATOS DE TARJETA</p>
-      <p class="co-stripe-note">Pago seguro procesado por Stripe</p>
-      <div class="co-stripe-wrapper">
-        <div id="stripe-card-element"></div>
-      </div>
-    </div>
+    <!-- SECCIÓN PAGO -->
+    @if (step() === 'payment') {
+
+      <!-- TARJETAS GUARDADAS -->
+      @if (hasSavedCards()) {
+        <div class="co-saved-cards">
+          <p class="co-pay-section__title">TUS TARJETAS</p>
+
+          @for (card of savedCards(); track card.id) {
+            <div class="co-saved-card"
+                 [class.co-saved-card--selected]="selectedCardId() === card.id && !useNewCard()"
+                 (click)="selectSavedCard(card.id)">
+              <div class="co-saved-card__radio">
+                @if (selectedCardId() === card.id && !useNewCard()) {
+                  <div class="co-saved-card__radio-dot"></div>
+                }
+              </div>
+              <div class="co-saved-card__info">
+                <span class="co-saved-card__brand">{{ brandLabel(card.brand) }}</span>
+                <span class="co-saved-card__number">•••• {{ card.last4 }}</span>
+                <span class="co-saved-card__exp">{{ card.expMonth }}/{{ card.expYear }}</span>
+              </div>
+            </div>
+          }
+
+          <!-- Opción nueva tarjeta -->
+          <div class="co-saved-card"
+               [class.co-saved-card--selected]="useNewCard()"
+               (click)="selectNewCard()">
+            <div class="co-saved-card__radio">
+              @if (useNewCard()) {
+                <div class="co-saved-card__radio-dot"></div>
+              }
+            </div>
+            <span class="co-saved-card__new">+ Usar otra tarjeta</span>
+          </div>
+        </div>
+      }
+
+      <!-- FORMULARIO NUEVA TARJETA -->
+      @if (!hasSavedCards() || useNewCard()) {
+        <div class="co-stripe-section">
+          <p class="co-pay-section__title">DATOS DE TARJETA</p>
+          <p class="co-stripe-note">Pago seguro procesado por Stripe</p>
+          <div class="co-stripe-wrapper">
+            <div id="stripe-card-element"></div>
+          </div>
+
+          <!-- Opción guardar tarjeta -->
+          <div class="co-save-card" (click)="saveNewCard.set(!saveNewCard())">
+            <div class="co-save-card__checkbox" [class.co-save-card__checkbox--checked]="saveNewCard()">
+              @if (saveNewCard()) {
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="2 6 5 9 10 3"/>
+                </svg>
+              }
+            </div>
+            <span class="co-save-card__label">Guardar tarjeta en mi monedero</span>
+          </div>
+        </div>
+      }
+
+    }
 
     <div class="co-address-error" *ngIf="error()">
-  <span class="co-address-error__line"></span>
-  <span class="co-address-error__text">{{ error() }}</span>
-</div>
+      <span class="co-address-error__line"></span>
+      <span class="co-address-error__text">{{ error() }}</span>
+    </div>
+
   </div>
 
   <!-- COLUMNA DERECHA — Prendas -->
@@ -116,8 +172,6 @@
 <div class="co-footer" *ngIf="cart.items().length > 0">
 
   <div class="co-footer__left">
-
-    <!-- DESGLOSE colapsable — aparece encima del total -->
     <div class="co-footer__breakdown" [class.co-footer__breakdown--open]="showBreakdown()">
       <div class="co-footer__row">
         <span>{{ cart.itemCount() }} ARTÍCULO{{ cart.itemCount() > 1 ? 'S' : '' }}</span>
@@ -137,7 +191,6 @@
       </div>
     </div>
 
-    <!-- TOTAL — siempre visible, abre/cierra desglose -->
     <div class="co-footer__summary" (click)="showBreakdown.set(!showBreakdown())">
       <span class="co-footer__total-label">TOTAL</span>
       <span class="co-footer__total-amount">{{ total() | number:'1.2-2' }} EUR</span>
@@ -148,7 +201,6 @@
       </span>
     </div>
     <span class="co-footer__tax">* Impuestos incluidos</span>
-
   </div>
 
   <button class="co-footer__btn"

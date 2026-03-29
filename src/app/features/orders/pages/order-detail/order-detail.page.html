@@ -1,0 +1,130 @@
+<div class="od">
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="od__loading"><div class="od__spinner"></div></div>
+  }
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="od__error">
+      <p>{{ error() }}</p>
+      <a class="od__back" routerLink="/my/orders">← Volver a pedidos</a>
+    </div>
+  }
+
+  @if (!loading() && order()) {
+
+    <!-- Header -->
+    <div class="od__header">
+      <div class="od__header-left">
+        <a class="od__back" routerLink="/my/orders">← Mis pedidos</a>
+        <h1 class="od__title">PEDIDO #{{ order()!.id }}</h1>
+        <p class="od__date">{{ order()!.createDate | date:'dd/MM/yyyy · HH:mm' }}</p>
+      </div>
+      <span class="od__badge" [ngClass]="statusClass(order()!.status)">
+        {{ statusLabel(order()!.status) }}
+      </span>
+    </div>
+
+    <div class="od__divider"></div>
+
+    <!-- Productos -->
+    <div class="od__section">
+      <h2 class="od__section-title">ARTÍCULOS</h2>
+      <div class="od__items">
+        @for (item of order()!.items; track item.productId) {
+          <div class="od__item">
+            <span class="od__item-name">{{ item.productName ?? 'Producto #' + item.productId }}</span>
+            <span class="od__item-qty">× {{ item.quantity }}</span>
+            <span class="od__item-price">{{ item.unitPrice | number:'1.2-2' }} € / ud</span>
+            <span class="od__item-sub">{{ item.unitPrice * item.quantity | number:'1.2-2' }} €</span>
+          </div>
+        }
+      </div>
+      <div class="od__total">
+        <span>TOTAL</span>
+        <span>{{ order()!.totalAmount | number:'1.2-2' }} €</span>
+      </div>
+    </div>
+
+    <div class="od__divider"></div>
+
+    <!-- Pago pendiente + Cancelar (mismo bloque) -->
+    @if (order()!.status === 'PENDING') {
+      <div class="od__section">
+        <h2 class="od__section-title">PAGO PENDIENTE</h2>
+
+        @if (!showPayment()) {
+          <button class="od__btn" (click)="initPayment()" [disabled]="loadingPayment()">
+            @if (loadingPayment()) {
+              <span class="od__btn-spinner"></span> CARGANDO...
+            } @else {
+              PROCEDER AL PAGO
+            }
+          </button>
+        } @else {
+          <div class="od__stripe-wrap">
+            <div id="stripe-card-element-detail"></div>
+          </div>
+          @if (payError()) {
+            <p class="od__pay-error">{{ payError() }}</p>
+          }
+          <button class="od__btn" (click)="confirmPayment()" [disabled]="loadingPayment()">
+            @if (loadingPayment()) {
+              <span class="od__btn-spinner"></span> PROCESANDO...
+            } @else {
+              PAGAR {{ order()!.totalAmount | number:'1.2-2' }} €
+            }
+          </button>
+        }
+
+        <!-- Cancelar — dentro del mismo bloque, separado visualmente -->
+        <div class="od__cancel-wrap">
+          @if (!showCancelConfirm()) {
+            <button class="od__btn-cancel" (click)="showCancelConfirm.set(true)">
+              Cancelar pedido
+            </button>
+          } @else {
+            <p class="od__cancel-text">¿Estás seguro de que quieres cancelar este pedido? Esta acción no se puede deshacer.</p>
+            @if (cancelError()) {
+              <p class="od__pay-error">{{ cancelError() }}</p>
+            }
+            <div class="od__cancel-actions">
+              <button class="od__btn od__btn--ghost" (click)="showCancelConfirm.set(false)" [disabled]="cancelling()">
+                Mantener pedido
+              </button>
+              <button class="od__btn od__btn--cancel-confirm" (click)="cancelOrder()" [disabled]="cancelling()">
+                @if (cancelling()) {
+                  <span class="od__btn-spinner"></span> Cancelando...
+                } @else {
+                  Confirmar cancelación
+                }
+              </button>
+            </div>
+          }
+        </div>
+
+      </div>
+
+      <div class="od__divider"></div>
+    }
+
+    <!-- Detalles -->
+    <div class="od__section">
+      <h2 class="od__section-title">DETALLES</h2>
+      <div class="od__info">
+        <div class="od__info-item">
+          <span class="od__info-label">Método de pago</span>
+          <span class="od__info-value">{{ order()!.payMethod || '—' }}</span>
+        </div>
+        <div class="od__info-item">
+          <span class="od__info-label">Email</span>
+          <span class="od__info-value">{{ order()!.customerEmail }}</span>
+        </div>
+      </div>
+    </div>
+
+  }
+
+</div>

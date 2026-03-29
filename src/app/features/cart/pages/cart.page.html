@@ -1,0 +1,102 @@
+<div class="ct">
+
+  <!-- Header -->
+  <div class="ct__header">
+    <h1 class="ct__title">MI CESTA</h1>
+    @if (cart.items().length > 0) {
+      <span class="ct__count">{{ cart.itemCount() }} artículo{{ cart.itemCount() !== 1 ? 's' : '' }}</span>
+    }
+  </div>
+
+  <!-- Vacío -->
+  @if (cart.items().length === 0) {
+    <div class="ct__empty">
+      <p class="ct__empty-title">TU CESTA ESTÁ VACÍA</p>
+      <p class="ct__empty-sub">Añade artículos para continuar</p>
+      <a class="ct__empty-link" routerLink="/">Explorar catálogo</a>
+    </div>
+  }
+
+  <!-- Layout -->
+  @if (cart.items().length > 0) {
+    <div class="ct__layout">
+
+      <!-- Items -->
+      <div class="ct__items">
+        @for (item of cart.items(); track item.productId) {
+          <div class="ct__item">
+
+            <!-- Imagen -->
+            <div class="ct__item-img">
+              @if (item.product.imageUrl) {
+                <img [src]="item.product.imageUrl" [alt]="item.product.name" />
+              } @else {
+                <span class="ct__item-initial">{{ item.product.name[0] }}</span>
+              }
+            </div>
+
+            <!-- Info -->
+            <div class="ct__item-info">
+              <p class="ct__item-name">{{ item.product.name | uppercase }}</p>
+              @if (item.size) {
+                <p class="ct__item-size">TALLA: {{ item.size }}</p>
+              }
+              <p class="ct__item-price">{{ item.product.price | number:'1.2-2' }} €</p>
+            </div>
+
+            <!-- Cantidad -->
+            <div class="ct__item-qty">
+              <button class="ct__qty-btn" (click)="dec(item)" [disabled]="item.quantity <= 1">−</button>
+              <span class="ct__qty-val">{{ item.quantity }}</span>
+              <button class="ct__qty-btn" (click)="inc(item)">+</button>
+            </div>
+
+            <!-- Subtotal -->
+            <span class="ct__item-sub">{{ item.product.price * item.quantity | number:'1.2-2' }} €</span>
+
+            <!-- Eliminar -->
+            <button class="ct__item-remove" (click)="remove(item)" aria-label="Eliminar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+
+          </div>
+        }
+      </div>
+
+      <!-- Resumen -->
+      <aside class="ct__summary">
+        <h2 class="ct__summary-title">RESUMEN</h2>
+
+        <div class="ct__summary-row">
+          <span>Subtotal</span>
+          <span>{{ cart.subtotal() | number:'1.2-2' }} €</span>
+        </div>
+        <div class="ct__summary-row">
+          <span>Envío</span>
+          <span>{{ cart.subtotal() >= 30 ? 'Gratuito' : '4,95 €' }}</span>
+        </div>
+
+        <div class="ct__summary-divider"></div>
+
+        <div class="ct__summary-total">
+          <span>TOTAL</span>
+          <span>{{ cart.total() | number:'1.2-2' }} €</span>
+        </div>
+
+        <p class="ct__summary-tax">* Impuestos incluidos</p>
+
+        <a class="ct__btn-checkout" routerLink="/my/checkout">
+          PROCEDER AL PAGO
+        </a>
+        <a class="ct__btn-continue" routerLink="/">
+          Seguir comprando
+        </a>
+      </aside>
+
+    </div>
+  }
+
+</div>

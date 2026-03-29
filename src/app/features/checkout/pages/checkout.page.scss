@@ -506,3 +506,110 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+// ── Añadir al final de checkout.page.scss ──────────────────
+
+.co-saved-cards {
+  margin-top: 16px;
+}
+
+.co-saved-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+
+  &:hover { border-color: #111; }
+
+  &--selected { border-color: #111; }
+
+  &__radio {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    .co-saved-card--selected & { border-color: #111; }
+  }
+
+  &__radio-dot {
+    width: 8px;
+    height: 8px;
+    background: #111;
+    border-radius: 50%;
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  &__brand {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #111;
+  }
+
+  &__number {
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__exp {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 0.04em;
+  }
+
+  &__new {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: #666;
+  }
+}
+
+// ── Guardar tarjeta ─────────────────────────────────────────
+
+.co-save-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  cursor: pointer;
+
+  &__checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+
+    svg { width: 10px; height: 10px; stroke: #fff; }
+
+    &--checked {
+      background: #111;
+      border-color: #111;
+    }
+  }
+
+  &__label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: #555;
+  }
+}
