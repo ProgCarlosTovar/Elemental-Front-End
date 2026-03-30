@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
@@ -12,18 +12,27 @@ import { AuthService } from '../../core/auth/auth.service';
   styleUrl: './admin-shell.component.scss',
 })
 export class AdminShellComponent {
-  auth   = inject(AuthService);
-  private router = inject(Router);
+  readonly auth          = inject(AuthService);
+  private readonly router = inject(Router);
 
   currentPath = signal('');
 
   readonly navLinks = [
-    { path: '/admin',            label: 'DASHBOARD',   icon: 'grid' },
-    { path: '/admin/products',   label: 'PRODUCTOS',   icon: 'box' },
-    { path: '/admin/categories', label: 'CATEGORÍAS',  icon: 'tag' },
-    { path: '/admin/orders',     label: 'PEDIDOS',     icon: 'file-text' },
-    { path: '/admin/users', label: 'USUARIOS', icon: 'users' }
+    { path: '/admin',            label: 'Dashboard',   icon: 'grid' },
+    { path: '/admin/products',   label: 'Productos',   icon: 'box' },
+    { path: '/admin/categories', label: 'Categorías',  icon: 'tag' },
+    { path: '/admin/orders',     label: 'Pedidos',     icon: 'file-text' },
+    { path: '/admin/users',      label: 'Usuarios',    icon: 'users' },
   ];
+
+  currentSection = computed(() => {
+    const path = this.currentPath();
+    if (path.includes('/admin/products'))   return 'Productos';
+    if (path.includes('/admin/categories')) return 'Categorías';
+    if (path.includes('/admin/orders'))     return 'Pedidos';
+    if (path.includes('/admin/users'))      return 'Usuarios';
+    return '';
+  });
 
   constructor() {
     this.router.events.pipe(
@@ -33,7 +42,7 @@ export class AdminShellComponent {
     });
   }
 
-  logout() {
+  logout(): void {
     this.auth.logout();
     this.router.navigate(['/login']);
   }

@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../../environments/environment';
 
@@ -74,16 +74,11 @@ export class AdminUsersPage implements OnInit {
 
   ngOnInit(): void { this.loadUsers(); }
 
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   // ── Carga ─────────────────────────────────────────
   loadUsers(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.http.get<AdminUser[]>(`${this.API}/admin/users`, { headers: this.getAuthHeaders() })
+    this.http.get<AdminUser[]>(`${this.API}/admin/users`)
       .subscribe({
         next: data  => { this.users.set(data); this.loading.set(false); },
         error: ()   => { this.error.set('Error al cargar los usuarios.'); this.loading.set(false); }
@@ -131,7 +126,7 @@ export class AdminUsersPage implements OnInit {
     };
     if (form.newPassword.trim()) body['password'] = form.newPassword.trim();
 
-    this.http.put<AdminUser>(`${this.API}/admin/users/${user.id}`, body, { headers: this.getAuthHeaders() })
+    this.http.put<AdminUser>(`${this.API}/admin/users/${user.id}`, body)
       .subscribe({
         next: updated => {
           this.users.update(list => list.map(u => u.id === updated.id ? updated : u));
@@ -163,7 +158,7 @@ export class AdminUsersPage implements OnInit {
     this.deleting.set(true);
     this.deleteError.set(null);
 
-    this.http.delete(`${this.API}/admin/users/${user.id}`, { headers: this.getAuthHeaders() })
+    this.http.delete(`${this.API}/admin/users/${user.id}`)
       .subscribe({
         next: () => {
           this.users.update(list => list.filter(u => u.id !== user.id));

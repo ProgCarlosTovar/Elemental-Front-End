@@ -10,12 +10,12 @@ const API = `${environment.apiUrl}/api`;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http   = inject(HttpClient);
-  private tokens = inject(TokenService);
+  private readonly http   = inject(HttpClient);
+  private readonly tokens = inject(TokenService);
 
-  private tokenSig = signal<string | null>(this.tokens.get());
+  private readonly tokenSig = signal<string | null>(this.tokens.get());
 
-  private payload = computed<JwtPayload | null>(() => {
+  private readonly payload = computed<JwtPayload | null>(() => {
     const t = this.tokenSig();
     return t ? decodeJwt(t) : null;
   });
@@ -36,9 +36,7 @@ name  = computed(() => this.payload()?.name ?? this.payload()?.sub ?? null);
   // --------------------------------------------------------
 
   token(): string | null {
-    const t = this.tokenSig();
-    if (!t || isExpired(t)) return null;
-    return t;
+    return this.isAuthenticated() ? this.tokenSig() : null;
   }
 
   login(body: LoginRequest) {
