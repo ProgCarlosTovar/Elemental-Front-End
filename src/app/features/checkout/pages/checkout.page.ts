@@ -2,10 +2,10 @@ import { Component, inject, signal, computed, OnDestroy, AfterViewInit, ViewChil
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { CartStore } from '../../../core/state/cart.store';
 import { OrderApi } from '../../../core/api/order.api';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, from, of, switchMap } from 'rxjs';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../environments/environment';
 
@@ -27,10 +27,10 @@ interface SavedCard {
   styleUrl: './checkout.page.scss',
 })
 export class CheckoutPage implements OnDestroy, AfterViewInit {
-  private fb       = inject(FormBuilder);
-  private orderApi = inject(OrderApi);
-  private http     = inject(HttpClient);
-  cart = inject(CartStore);
+  private readonly fb       = inject(FormBuilder);
+  private readonly orderApi = inject(OrderApi);
+  private readonly http     = inject(HttpClient);
+  readonly cart = inject(CartStore);
 
   // ── Signals ────────────────────────────────────────────────
   loading       = signal(false);
@@ -43,10 +43,10 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   scrollThumb   = signal(0);
 
   // ── Tarjetas guardadas ─────────────────────────────────────
-  savedCards      = signal<SavedCard[]>([]);
-  selectedCardId  = signal<string | null>(null); // null = nueva tarjeta
-  saveNewCard     = signal(false);
-  useNewCard      = signal(false); // forzar nueva tarjeta aunque haya guardadas
+  savedCards     = signal<SavedCard[]>([]);
+  selectedCardId = signal<string | null>(null);
+  saveNewCard    = signal(false);
+  useNewCard     = signal(false);
 
   // ── Computed ───────────────────────────────────────────────
   shipping      = computed(() => this.cart.total() >= 30 ? 0 : 4.95);
@@ -64,7 +64,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private isDragging = false;
   private startX = 0;
   private scrollLeftPos = 0;
-  private searchTimeout: any;
+  private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   @ViewChild('itemsGrid') itemsGridRef!: ElementRef<HTMLDivElement>;
 
@@ -75,14 +75,9 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     country:    ['España', Validators.required],
   });
 
-  private get authHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   // ── Lifecycle ──────────────────────────────────────────────
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     const el = this.itemsGridRef?.nativeElement;
     if (el) {
       const percent = el.scrollWidth > el.clientWidth
@@ -90,28 +85,28 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         : 100;
       this.scrollThumb.set(percent);
     }
-    // Cargar tarjetas guardadas al iniciar
     this.loadSavedCards();
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.cardElement?.destroy();
+    this.cardElement = null;
+    this.elements    = null;
+    this.stripe      = null;
   }
 
   // ── Tarjetas guardadas ─────────────────────────────────────
 
   private loadSavedCards(): void {
-    this.http.get<SavedCard[]>(`${API}/my/payment-methods`, { headers: this.authHeaders })
-      .subscribe({
-        next: cards => {
-          this.savedCards.set(cards);
-          // Preseleccionar la primera tarjeta si hay alguna
-          if (cards.length > 0) {
-            this.selectedCardId.set(cards[0].id);
-          }
-        },
-        error: () => {} // silencioso — si no hay tarjetas simplemente no se muestran
-      });
+    this.http.get<SavedCard[]>(`${API}/my/payment-methods`).subscribe({
+      next: cards => {
+        this.savedCards.set(cards);
+        if (cards.length > 0) {
+          this.selectedCardId.set(cards[0].id);
+        }
+      },
+      error: () => {}, // silencioso — si falla simplemente no se muestran tarjetas
+    });
   }
 
   selectSavedCard(id: string): void {
@@ -122,7 +117,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   selectNewCard(): void {
     this.selectedCardId.set(null);
     this.useNewCard.set(true);
-    // Montar el elemento de Stripe si ya estamos en el paso de pago
     if (this.step() === 'payment') {
       setTimeout(() => this.mountCardElement(), 100);
     }
@@ -131,22 +125,28 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   brandLabel(brand: string): string {
     const map: Record<string, string> = {
       visa: 'VISA', mastercard: 'MASTERCARD',
-      amex: 'AMEX', discover: 'DISCOVER'
+      amex: 'AMEX', discover: 'DISCOVER',
     };
     return map[brand.toLowerCase()] ?? brand.toUpperCase();
   }
 
   // ── Formulario ─────────────────────────────────────────────
 
-  t(field: string) {
+  t(field: string): boolean {
     const c = this.addressForm.get(field)!;
     return c.invalid && (c.dirty || c.touched);
   }
 
+  private scrollToFirstError(): void {
+    const firstInvalid = document.querySelector('form .ng-invalid') as HTMLElement | null;
+    firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    firstInvalid?.focus();
+  }
+
   // ── Autocomplete dirección ─────────────────────────────────
 
-  onStreetInput(value: string) {
-    clearTimeout(this.searchTimeout);
+  onStreetInput(value: string): void {
+    if (this.searchTimeout) clearTimeout(this.searchTimeout);
     if (value.length < 4) { this.searchResults.set([]); return; }
     this.searchTimeout = setTimeout(() => {
       this.http.get<any[]>(
@@ -155,7 +155,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     }, 400);
   }
 
-  selectAddress(result: any) {
+  selectAddress(result: any): void {
     const addr = result.address;
     this.addressForm.patchValue({
       street:     `${addr.road ?? ''} ${addr.house_number ?? ''}`.trim(),
@@ -182,32 +182,33 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
 
   // ── Drag to scroll ─────────────────────────────────────────
 
-  onMouseDown(e: MouseEvent) {
-    this.isDragging = true;
-    this.startX = e.pageX - this.itemsGridRef.nativeElement.offsetLeft;
+  onMouseDown(e: MouseEvent): void {
+    this.isDragging    = true;
+    this.startX        = e.pageX - this.itemsGridRef.nativeElement.offsetLeft;
     this.scrollLeftPos = this.itemsGridRef.nativeElement.scrollLeft;
   }
 
-  onMouseMove(e: MouseEvent) {
+  onMouseMove(e: MouseEvent): void {
     if (!this.isDragging) return;
     e.preventDefault();
     const x = e.pageX - this.itemsGridRef.nativeElement.offsetLeft;
     this.itemsGridRef.nativeElement.scrollLeft = this.scrollLeftPos - (x - this.startX) * 1.5;
   }
 
-  onMouseUp() { this.isDragging = false; }
+  onMouseUp(): void { this.isDragging = false; }
 
-  onScroll(e: Event) {
-    const el = e.target as HTMLDivElement;
+  onScroll(e: Event): void {
+    const el  = e.target as HTMLDivElement;
     const max = el.scrollWidth - el.clientWidth;
     this.scrollThumb.set(max > 0 ? (el.scrollLeft / max) * 100 : 0);
   }
 
   // ── Pago ───────────────────────────────────────────────────
 
-  selectCard() {
+  selectCard(): void {
     if (this.addressForm.invalid) {
       this.addressForm.markAllAsTouched();
+      this.scrollToFirstError();
       this.error.set('Debes introducir una dirección de envío antes de continuar.');
       return;
     }
@@ -224,84 +225,61 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.error.set(null);
 
     const addr  = this.addressForm.value;
-    const items = this.cart.items().filter(i => i.product.stock > 0) as any[];
+    // Snapshot fijo del carrito — no cambia aunque el usuario navegue
+    const items = [...this.cart.items().filter(i => i.product.stock > 0)];
 
-    this.http.get<any>(`${API}/my/cart`, { headers: this.authHeaders }).subscribe({
-      next: (cartResponse) => {
-        const existingItems: any[] = cartResponse.items ?? [];
-        const deleteRequests = existingItems.length > 0
-          ? existingItems.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`, { headers: this.authHeaders }))
-          : [of(null)];
-
-        forkJoin(deleteRequests).subscribe({
-          next: () => {
-            const addRequests = items.map(i =>
-              this.http.post(`${API}/my/cart/items`, {
-                productId: i.productId,
-                quantity:  i.quantity,
-                size:      i.size ?? null,
-              }, { headers: this.authHeaders })
-            );
-
-            forkJoin(addRequests).subscribe({
-              next: () => {
-                this.http.post<any>(`${API}/my/addresses`, {
-                  street:     addr.street,
-                  city:       addr.city,
-                  postalCode: addr.postalCode,
-                  country:    addr.country,
-                }, { headers: this.authHeaders }).subscribe({
-                  next: (address) => {
-                    this.orderApi.create({
-                      addressId:   address.id,
-                      payMethod:   'TARJETA',
-                      items:       [],
-                      total:       this.total(),
-                      totalAmount: this.total(),
-                    } as any).subscribe({
-                      next: (order: any) => {
-                        this.orderId.set(order.id);
-                        this.initStripePayment(order.id);
-                      },
-                      error: (e: any) => {
-                        this.loading.set(false);
-                        this.error.set(e?.error?.message ?? 'Error al crear el pedido.');
-                      }
-                    });
-                  },
-                  error: (e: any) => {
-                    this.loading.set(false);
-                    this.error.set(e?.error?.message ?? 'Error al guardar la dirección.');
-                  }
-                });
-              },
-              error: () => { this.loading.set(false); this.error.set('Error sincronizando el carrito.'); }
-            });
-          },
-          error: () => { this.loading.set(false); this.error.set('Error limpiando el carrito.'); }
-        });
+    this.http.get<any>(`${API}/my/cart`).pipe(
+      switchMap(cartResponse => {
+        const existing: any[] = cartResponse.items ?? [];
+        if (existing.length === 0) return of(null);
+        return forkJoin(existing.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`)));
+      }),
+      switchMap(() => forkJoin(
+        items.map(i => this.http.post(`${API}/my/cart/items`, {
+          productId: i.productId,
+          quantity:  i.quantity,
+          size:      i.size ?? null,
+        }))
+      )),
+      switchMap(() => this.http.post<any>(`${API}/my/addresses`, {
+        street:     addr.street,
+        city:       addr.city,
+        postalCode: addr.postalCode,
+        country:    addr.country,
+      })),
+      switchMap(address => this.orderApi.create({
+        addressId:   address.id,
+        payMethod:   'TARJETA',
+        items:       [],
+        total:       this.total(),
+        totalAmount: this.total(),
+      } as any)),
+    ).subscribe({
+      next: (order: any) => {
+        this.orderId.set(order.id);
+        this.initStripePayment(order.id);
       },
-      error: () => { this.loading.set(false); this.error.set('Error obteniendo el carrito.'); }
+      error: (e: any) => {
+        this.loading.set(false);
+        this.error.set(e?.error?.message ?? 'Error procesando el pedido.');
+      },
     });
   }
 
   // ── Stripe ─────────────────────────────────────────────────
 
-  private async initStripePayment(orderId: number) {
-    this.http.post<{ clientSecret: string }>(
-      `${API}/my/payments/intent`,
-      { orderId },
-      { headers: this.authHeaders }
+  private initStripePayment(orderId: number): void {
+    this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, { orderId }).pipe(
+      switchMap(({ clientSecret }) => {
+        this.clientSecret = clientSecret;
+        return from(loadStripe(STRIPE_PK));
+      }),
     ).subscribe({
-      next: async ({ clientSecret }) => {
+      next: stripeInstance => {
         this.loading.set(false);
         this.step.set('payment');
-        this.clientSecret = clientSecret;
+        this.stripe = stripeInstance;
 
-        this.stripe = await loadStripe(STRIPE_PK);
-        if (!this.stripe) return;
-
-        // Si no hay tarjetas guardadas o el usuario quiere nueva tarjeta, montar el elemento
         if (!this.hasSavedCards() || this.useNewCard()) {
           this.useNewCard.set(true);
           setTimeout(() => this.mountCardElement(), 100);
@@ -310,13 +288,16 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       error: () => {
         this.loading.set(false);
         this.error.set('Error iniciando el pago. Inténtalo de nuevo.');
-      }
+      },
     });
   }
 
   private mountCardElement(): void {
     if (!this.stripe) return;
-    if (this.cardElement) { this.cardElement.destroy(); }
+    if (this.cardElement) {
+      this.cardElement.destroy();
+      this.cardElement = null;
+    }
 
     this.elements = this.stripe.elements({ locale: 'es' });
     this.cardElement = this.elements.create('card', {
@@ -326,14 +307,14 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
           fontSize: '13px',
           color: '#1a1a1a',
           '::placeholder': { color: '#aaa' },
-        }
+        },
       },
       hidePostalCode: true,
     });
-    setTimeout(() => this.cardElement!.mount('#stripe-card-element'), 50);
+    setTimeout(() => this.cardElement?.mount('#stripe-card-element'), 50);
   }
 
-  async confirmPayment() {
+  async confirmPayment(): Promise<void> {
     if (!this.stripe) return;
 
     this.loading.set(true);
@@ -346,12 +327,8 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         { payment_method: this.selectedCardId()! }
       );
 
-      if (error) {
-        this.loading.set(false);
-        this.error.set(error.message ?? 'Error en el pago.');
-        return;
-      }
-
+      this.loading.set(false);
+      if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
       if (paymentIntent?.status === 'succeeded') {
         this.cart.clear();
         this.showSuccess.set(true);
@@ -367,17 +344,13 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       { payment_method: { card: this.cardElement } }
     );
 
-    if (error) {
-      this.loading.set(false);
-      this.error.set(error.message ?? 'Error en el pago.');
-      return;
-    }
+    this.loading.set(false);
+    if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
 
     if (paymentIntent?.status === 'succeeded') {
-      // Guardar tarjeta si el usuario lo pidió
       if (this.saveNewCard() && paymentIntent.payment_method) {
-        this.http.post(`${API}/my/payment-methods/setup-intent`, {}, { headers: this.authHeaders })
-          .subscribe(); // best-effort, no bloqueamos
+        // best-effort — guardamos la tarjeta sin bloquear
+        this.http.post(`${API}/my/payment-methods/setup-intent`, {}).subscribe();
       }
       this.cart.clear();
       this.showSuccess.set(true);

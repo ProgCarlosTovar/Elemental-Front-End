@@ -14,11 +14,11 @@ import { environment } from '../../../../../environments/environment';
   styleUrl: './catalog.page.scss',
 })
 export class CatalogPage implements OnInit {
-  private productApi  = inject(ProductApi);
-  private categoryApi = inject(CategoryApi);
-  private router      = inject(Router);
-  private route       = inject(ActivatedRoute);
-  private title       = inject(Title);
+  private readonly productApi  = inject(ProductApi);
+  private readonly categoryApi = inject(CategoryApi);
+  private readonly router      = inject(Router);
+  private readonly route       = inject(ActivatedRoute);
+  private readonly title       = inject(Title);
 
   products    = signal<Product[]>([]);
   categories  = signal<Category[]>([]);
@@ -38,7 +38,8 @@ export class CatalogPage implements OnInit {
 
     this.route.queryParams.subscribe(params => {
       const cat = params['categoria'];
-      this.selectedCat.set(cat ? +cat : null);
+      const catNum = cat ? +cat : Number.NaN;
+      this.selectedCat.set(Number.isFinite(catNum) ? catNum : null);
     });
 
     this.categoryApi.getAll().subscribe(c => this.categories.set(c));

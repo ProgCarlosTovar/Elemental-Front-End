@@ -6,7 +6,7 @@ const STORAGE_KEY = 'elemental_cart';
 
 @Injectable({ providedIn: 'root' })
 export class CartStore {
-  private itemsSig = signal<CartItem[]>(this.load());
+  private readonly itemsSig = signal<CartItem[]>(this.load());
 
   // Public readonly signals
   items     = this.itemsSig.asReadonly();
@@ -17,8 +17,9 @@ export class CartStore {
   // ---- Mutations ----
 
   add(product: Product, quantity = 1, size?: string): void {
-    const items = this.itemsSig();
-    const idx   = items.findIndex(i => i.productId === product.id && i.size === size);
+    const normSize = size ?? undefined;
+    const items    = this.itemsSig();
+    const idx      = items.findIndex(i => i.productId === product.id && i.size === normSize);
 
     if (idx >= 0) {
       const updated = [...items];
@@ -26,26 +27,28 @@ export class CartStore {
       this.set(updated);
     } else {
       this.set([...items, {
-        id: product.id,
+        id:        0,
         productId: product.id,
         product,
         quantity,
-        size,
+        size:      normSize,
       }]);
     }
   }
 
   update(productId: number, quantity: number, size?: string): void {
-    if (quantity <= 0) { this.remove(productId, size); return; }
+    const normSize = size ?? undefined;
+    if (quantity <= 0) { this.remove(productId, normSize); return; }
     this.set(
       this.itemsSig().map(i =>
-        i.productId === productId && i.size === size ? { ...i, quantity } : i
+        i.productId === productId && i.size === normSize ? { ...i, quantity } : i
       )
     );
   }
 
   remove(productId: number, size?: string): void {
-    this.set(this.itemsSig().filter(i => !(i.productId === productId && i.size === size)));
+    const normSize = size ?? undefined;
+    this.set(this.itemsSig().filter(i => !(i.productId === productId && i.size === normSize)));
   }
 
   clear(): void { this.set([]); }
@@ -54,7 +57,11 @@ export class CartStore {
 
   private set(items: CartItem[]): void {
     this.itemsSig.set(items);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // localStorage quota exceeded — estado mantenido solo en memoria
+    }
   }
 
   private load(): CartItem[] {
