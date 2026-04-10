@@ -95,6 +95,11 @@ export const routes: Routes = [
               import('./features/payment/payment.page')
                 .then(m => m.PaymentPage),
           },
+          {
+            path: 'notifications',
+            loadComponent: () => import('./features/notifications/pages/notifications.page')
+              .then(m => m.NotificationsPage)
+          },
         ],
       },
     ],

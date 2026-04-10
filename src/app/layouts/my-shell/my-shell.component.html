@@ -2,30 +2,33 @@
 
   <!-- Sidebar -->
   @if (showSidebar()) {
-
-  <aside class="my-shell__sidebar">
-    <nav class="my-shell__nav">
-      @for (item of navItems; track item.index) {
-        @if (item.disabled) {
-          <span class="my-shell__link my-shell__link--disabled">
-            <span class="my-shell__idx">|{{ item.index }}|</span>
-            {{ item.label }}
-          </span>
-        } @else {
-          <a
-            class="my-shell__link"
-            [routerLink]="item.path"
-            routerLinkActive="my-shell__link--active"
-            [routerLinkActiveOptions]="{ exact: false }">
-            <span class="my-shell__idx">|{{ item.index }}|</span>
-            {{ item.label }}
-          </a>
+    <aside class="my-shell__sidebar">
+      <nav class="my-shell__nav">
+        @for (item of navItems; track item.index) {
+          @if (item.disabled) {
+            <span class="my-shell__link my-shell__link--disabled">
+              <span class="my-shell__idx">|{{ item.index }}|</span>
+              {{ item.label }}
+            </span>
+          } @else {
+            <a
+              class="my-shell__link"
+              [routerLink]="item.path"
+              routerLinkActive="my-shell__link--active"
+              [routerLinkActiveOptions]="{ exact: false }">
+              <span class="my-shell__idx">|{{ item.index }}|</span>
+              {{ item.label }}
+              @if (item.path === '/my/notifications' && unreadCount() > 0) {
+                <span class="my-shell__badge">{{ unreadCount() }}</span>
+              }
+            </a>
+          }
         }
-      }
-    </nav>
-  </aside>
-}
-  <!-- Contenido de la página -->
+      </nav>
+    </aside>
+  }
+
+  <!-- Contenido -->
   <main class="my-shell__content">
     <router-outlet />
   </main>
