@@ -81,8 +81,7 @@ export const routes: Routes = [
               import('./features/profile/pages/profile.page')
                 .then(m => m.ProfilePage),
           },
-<<<<<<< Updated upstream
-=======
+
           {
             path: 'favorites',
             loadComponent: () =>
@@ -100,7 +99,7 @@ export const routes: Routes = [
             loadComponent: () => import('./features/notifications/pages/notifications.page')
               .then(m => m.NotificationsPage)
           },
->>>>>>> Stashed changes
+
         ],
       },
     ],
