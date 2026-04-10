@@ -1,0 +1,50 @@
+<div class="notif">
+
+  <div class="notif__header">
+    <h1 class="notif__title">NOTIFICACIONES</h1>
+    @if (!loading() && notifications().length > 0) {
+      <span class="notif__count">{{ notifications().length }}</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="notif__loading"><div class="notif__spinner"></div></div>
+  }
+
+  @if (error()) {
+    <p class="notif__error">{{ error() }}</p>
+  }
+
+  @if (!loading() && notifications().length === 0) {
+    <div class="notif__empty">
+      <p class="notif__empty-title">SIN NOTIFICACIONES</p>
+      <p class="notif__empty-sub">Aquí aparecerán las novedades sobre tus pedidos</p>
+    </div>
+  }
+
+  @if (!loading() && notifications().length > 0) {
+    <div class="notif__list">
+      @for (n of notifications(); track n.id) {
+        <div
+          class="notif__item"
+          [class.notif__item--unread]="!n.read"
+          (click)="goToOrder(n.orderId)"
+          [class.notif__item--clickable]="n.orderId">
+
+          <div class="notif__icon">{{ typeIcon(n.type) }}</div>
+
+          <div class="notif__body">
+            <p class="notif__item-title">{{ n.title }}</p>
+            <p class="notif__item-msg">{{ n.message }}</p>
+            <p class="notif__item-date">{{ n.createdAt | date:'dd/MM/yyyy · HH:mm' }}</p>
+          </div>
+
+          @if (!n.read) {
+            <span class="notif__dot"></span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+</div>

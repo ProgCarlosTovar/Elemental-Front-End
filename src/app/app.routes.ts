@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { ShellComponent }      from './layouts/shell/shell.component';
 import { AdminShellComponent } from './layouts/admin-shell/admin-shell.component';
-import { MyShellComponent }    from './layouts/my-shell/my-shell.component';
 import { authGuard }           from './core/auth/auth.guard';
 import { adminGuard }          from './core/auth/admin.guard';
 
@@ -41,10 +40,9 @@ export const routes: Routes = [
             .then(m => m.RegisterPage),
       },
 
-      // ── MY SHELL — protegido ──────────────────────
+      // Protegido USER
       {
         path: 'my',
-        component: MyShellComponent,
         canMatch: [authGuard],
         children: [
           {
@@ -68,13 +66,13 @@ export const routes: Routes = [
           {
             path: 'orders',
             loadComponent: () =>
-              import('./features/orders/pages/orders/orders.page')
+              import('./features/orders/pages/orders.page')
                 .then(m => m.OrdersPage),
           },
           {
             path: 'orders/:id',
             loadComponent: () =>
-              import('./features/orders/pages/order-detail/order-detail.page')
+              import('./features/orders/pages/order-detail.page')
                 .then(m => m.OrderDetailPage),
           },
           {
@@ -83,6 +81,8 @@ export const routes: Routes = [
               import('./features/profile/pages/profile.page')
                 .then(m => m.ProfilePage),
           },
+<<<<<<< Updated upstream
+=======
           {
             path: 'favorites',
             loadComponent: () =>
@@ -100,13 +100,14 @@ export const routes: Routes = [
             loadComponent: () => import('./features/notifications/pages/notifications.page')
               .then(m => m.NotificationsPage)
           },
+>>>>>>> Stashed changes
         ],
       },
     ],
   },
 
   // ════════════════════════════════════════════════
-  //  SHELL ADMIN
+  //  SHELL ADMIN  (sidebar oscuro, sin header cliente)
   // ════════════════════════════════════════════════
   {
     path: 'admin',
@@ -136,12 +137,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/pages/admin-orders.page')
             .then(m => m.AdminOrdersPage),
-      },
-      {
-        path: 'users',
-        loadComponent: () =>
-          import('./features/admin/pages/admin-users/admin-users.page')
-            .then(m => m.AdminUsersPage),
       },
     ],
   },
