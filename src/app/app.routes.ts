@@ -3,6 +3,7 @@ import { ShellComponent }      from './layouts/shell/shell.component';
 import { AdminShellComponent } from './layouts/admin-shell/admin-shell.component';
 import { authGuard }           from './core/auth/auth.guard';
 import { adminGuard }          from './core/auth/admin.guard';
+import { MyShellComponent }    from './layouts/my-shell/my-shell.component';
 
 export const routes: Routes = [
 
@@ -43,6 +44,7 @@ export const routes: Routes = [
       // Protegido USER
       {
         path: 'my',
+        component: MyShellComponent,
         canMatch: [authGuard],
         children: [
           {
@@ -66,13 +68,13 @@ export const routes: Routes = [
           {
             path: 'orders',
             loadComponent: () =>
-              import('./features/orders/pages/orders.page')
+              import('./features/orders/pages/orders/orders.page')
                 .then(m => m.OrdersPage),
           },
           {
             path: 'orders/:id',
             loadComponent: () =>
-              import('./features/orders/pages/order-detail.page')
+              import('./features/orders/pages/order-detail/order-detail.page')
                 .then(m => m.OrderDetailPage),
           },
           {

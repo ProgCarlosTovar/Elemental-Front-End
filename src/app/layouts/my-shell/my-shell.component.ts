@@ -59,11 +59,13 @@ export class MyShellComponent implements OnInit {
     this.loadUnreadCount();
   }
 
-  loadUnreadCount() {
-    this.http.get<{ count: number }>(`${API}/my/notifications/unread-count`, { headers: this.headers })
-      .subscribe({
-        next: res => this.unreadCount.set(res.count),
-        error: () => this.unreadCount.set(0)
-      });
-  }
+loadUnreadCount() {
+  const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
+  if (!token) return; // no llamar si no hay token
+  this.http.get<{ count: number }>(`${API}/my/notifications/unread-count`, { headers: this.headers })
+    .subscribe({
+      next: res => this.unreadCount.set(res.count),
+      error: () => this.unreadCount.set(0)
+    });
+}
 }

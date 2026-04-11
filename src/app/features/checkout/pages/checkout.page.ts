@@ -347,11 +347,11 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.loading.set(false);
     if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
 
-    if (paymentIntent?.status === 'succeeded') {
-      if (this.saveNewCard() && paymentIntent.payment_method) {
-        // best-effort — guardamos la tarjeta sin bloquear
-        this.http.post(`${API}/my/payment-methods/setup-intent`, {}).subscribe();
-      }
+    if (this.saveNewCard() && paymentIntent.payment_method) {
+    this.http.post(`${API}/my/payment-methods`, { 
+    paymentMethodId: paymentIntent.payment_method 
+  }).subscribe();
+
       this.cart.clear();
       this.showSuccess.set(true);
     }

@@ -7,12 +7,14 @@ import { AuthService } from '../auth/auth.service';
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const auth   = inject(AuthService);
-
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 401) {
-        auth.logout(); // limpia token Y actualiza señales de UI
-        router.navigateByUrl('/login');
+        const currentUrl = router.url;
+        if (!currentUrl.startsWith('/login') && !currentUrl.startsWith('/register')) {
+          auth.logout();
+          router.navigateByUrl('/login');
+        }
       } else if (err.status === 403) {
         router.navigateByUrl('/');
       }
