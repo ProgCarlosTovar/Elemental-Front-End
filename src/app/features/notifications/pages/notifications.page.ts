@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { NotificationService } from '../../../core/state/notification.service';
 
 const API = `${environment.apiUrl}/api`;
 
@@ -23,8 +24,9 @@ interface Notification {
   styleUrl: './notifications.page.scss',
 })
 export class NotificationsPage implements OnInit {
-  private http   = inject(HttpClient);
-  private router = inject(Router);
+  private readonly http                = inject(HttpClient);
+  private readonly router              = inject(Router);
+  private readonly notificationService = inject(NotificationService);
 
   notifications = signal<Notification[]>([]);
   loading       = signal(true);
@@ -45,7 +47,6 @@ export class NotificationsPage implements OnInit {
         next: data => {
           this.notifications.set(data);
           this.loading.set(false);
-          this.markAllRead();
         },
         error: () => {
           this.error.set('Error cargando notificaciones');
@@ -54,13 +55,21 @@ export class NotificationsPage implements OnInit {
       });
   }
 
-  markAllRead() {
-    this.http.put(`${API}/my/notifications/read-all`, {}, { headers: this.headers })
-      .subscribe();
-  }
-
-  goToOrder(orderId: number | null) {
-    if (orderId) this.router.navigate(['/my/orders', orderId]);
+  openNotification(n: Notification) {
+    if (!n.read) {
+      this.http.put(`${API}/my/notifications/${n.id}/read`, {}, { headers: this.headers })
+        .subscribe({
+          next: () => {
+            this.notifications.update(list =>
+              list.map(item => item.id === n.id ? { ...item, read: true } : item)
+            );
+            this.notificationService.refresh();
+          }
+        });
+    }
+    if (n.orderId) {
+      this.router.navigate(['/my/orders', n.orderId]);
+    }
   }
 
   typeIcon(type: string): string {

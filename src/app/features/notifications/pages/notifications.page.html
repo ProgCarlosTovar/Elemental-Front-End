@@ -28,7 +28,7 @@
         <div
           class="notif__item"
           [class.notif__item--unread]="!n.read"
-          (click)="goToOrder(n.orderId)"
+          (click)="openNotification(n)"
           [class.notif__item--clickable]="n.orderId">
 
           <div class="notif__icon">{{ typeIcon(n.type) }}</div>

@@ -18,8 +18,8 @@
               [routerLinkActiveOptions]="{ exact: false }">
               <span class="my-shell__idx">|{{ item.index }}|</span>
               {{ item.label }}
-              @if (item.path === '/my/notifications' && unreadCount() > 0) {
-                <span class="my-shell__badge">{{ unreadCount() }}</span>
+              @if (item.path === '/my/notifications' && notificationService.unreadCount() > 0) {
+                <span class="my-shell__badge">{{ notificationService.unreadCount() }}</span>
               }
             </a>
           }

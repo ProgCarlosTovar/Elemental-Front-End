@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CartStore } from '../../../core/state/cart.store';
 import { OrderApi } from '../../../core/api/order.api';
+import { NotificationService } from '../../../core/state/notification.service';
 import { forkJoin, from, of, switchMap } from 'rxjs';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../environments/environment';
@@ -27,9 +28,10 @@ interface SavedCard {
   styleUrl: './checkout.page.scss',
 })
 export class CheckoutPage implements OnDestroy, AfterViewInit {
-  private readonly fb       = inject(FormBuilder);
-  private readonly orderApi = inject(OrderApi);
-  private readonly http     = inject(HttpClient);
+  private readonly fb                  = inject(FormBuilder);
+  private readonly orderApi            = inject(OrderApi);
+  private readonly http                = inject(HttpClient);
+  private readonly notificationService = inject(NotificationService);
   readonly cart = inject(CartStore);
 
   // ── Signals ────────────────────────────────────────────────
@@ -331,6 +333,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
       if (paymentIntent?.status === 'succeeded') {
         this.cart.clear();
+        this.notificationService.refresh();
         this.showSuccess.set(true);
       }
       return;
@@ -348,11 +351,14 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
 
     if (this.saveNewCard() && paymentIntent.payment_method) {
-    this.http.post(`${API}/my/payment-methods`, { 
-    paymentMethodId: paymentIntent.payment_method 
-  }).subscribe();
+      this.http.post(`${API}/my/payment-methods`, {
+        paymentMethodId: paymentIntent.payment_method
+      }).subscribe();
+    }
 
+    if (paymentIntent?.status === 'succeeded') {
       this.cart.clear();
+      this.notificationService.refresh();
       this.showSuccess.set(true);
     }
   }

@@ -1,12 +1,9 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { environment } from '../../../environments/environment';
-
-const API = `${environment.apiUrl}/api`;
+import { NotificationService } from '../../core/state/notification.service';
 
 interface NavItem {
   index: string;
@@ -23,13 +20,11 @@ interface NavItem {
   styleUrl: './my-shell.component.scss',
 })
 export class MyShellComponent implements OnInit {
-  private auth   = inject(AuthService);
-  private router = inject(Router);
-  private http   = inject(HttpClient);
+  private auth                 = inject(AuthService);
+  private router               = inject(Router);
+  readonly notificationService = inject(NotificationService);
 
   currentUrl  = signal(this.router.url);
-  unreadCount = signal(0);
-
   showSidebar = computed(() => !this.currentUrl().includes('/checkout'));
 
   navItems: NavItem[] = [
@@ -40,32 +35,16 @@ export class MyShellComponent implements OnInit {
     { index: '05', label: 'NOTIFICACIONES', path: '/my/notifications' },
   ];
 
-  private get headers(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   constructor() {
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
     ).subscribe((e: any) => {
       this.currentUrl.set(e.urlAfterRedirects);
-      // Refrescar badge al navegar
-      this.loadUnreadCount();
+      this.notificationService.refresh();
     });
   }
 
   ngOnInit() {
-    this.loadUnreadCount();
+    this.notificationService.refresh();
   }
-
-loadUnreadCount() {
-  const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-  if (!token) return; // no llamar si no hay token
-  this.http.get<{ count: number }>(`${API}/my/notifications/unread-count`, { headers: this.headers })
-    .subscribe({
-      next: res => this.unreadCount.set(res.count),
-      error: () => this.unreadCount.set(0)
-    });
-}
 }
