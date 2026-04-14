@@ -1,0 +1,136 @@
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { ProductApi } from '../../../../core/api/product.api';
+import { CategoryApi } from '../../../../core/api/category.api';
+import { Product, Category, ProductImage } from '../../../../shared/models/product.model';
+import { environment } from '../../../../../environments/environment';
+
+const API = environment.apiUrl;
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, DecimalPipe],
+  templateUrl: './admin-products.page.html',
+  styleUrl: './admin-products.page.scss',
+})
+export class AdminProductsPage implements OnInit {
+  private readonly productApi  = inject(ProductApi);
+  private readonly categoryApi = inject(CategoryApi);
+  private readonly fb          = inject(FormBuilder);
+  private readonly http        = inject(HttpClient);
+
+  products        = signal<Product[]>([]);
+  categories      = signal<Category[]>([]);
+  loading         = signal(true);
+  error           = signal<string | null>(null);
+  showForm        = signal(false);
+  editing         = signal<Product | null>(null);
+  saving          = signal(false);
+  saveError       = signal<string | null>(null);
+  uploading       = signal(false);
+  search          = signal('');
+  categoryFilter  = signal('');
+  viewMode        = signal<'grid' | 'list'>('grid');
+  expandedProductId = signal<number | null>(null);
+
+  filtered = computed(() => {
+    const q    = this.search().toLowerCase().trim();
+    const cat  = this.categoryFilter();
+    return this.products().filter(p => {
+      const matchQ   = !q || p.name.toLowerCase().includes(q);
+      const matchCat = !cat || (p.categoryName ?? '') === cat;
+      return matchQ && matchCat;
+    });
+  });
+
+  form = this.fb.group({
+    name:       ['', Validators.required],
+    categoryId: ['', Validators.required],
+    price:      [0, [Validators.required, Validators.min(0)]],
+    stock:      [0, [Validators.required, Validators.min(0)]],
+  });
+
+  ngOnInit(): void {
+    this.load();
+    this.categoryApi.getAll().subscribe((c: Category[]) => this.categories.set(c));
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.productApi.getAll().subscribe({
+      next:  (p: Product[]) => { this.products.set(p); this.loading.set(false); },
+      error: () => { this.error.set('Error cargando productos'); this.loading.set(false); },
+    });
+  }
+
+  toggleGallery(productId: number): void {
+    this.expandedProductId.set(this.expandedProductId() === productId ? null : productId);
+  }
+
+  triggerUpload(p: Product): void { document.getElementById('upload-' + p.id)?.click(); }
+
+  onFileSelected(event: Event, product: Product): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+    const formData = new FormData();
+    formData.append('file', input.files[0]);
+    this.uploading.set(true);
+    this.http.post<ProductImage>(`${API}/api/admin/products/${product.id}/images`, formData).subscribe({
+      next: (img: ProductImage) => {
+        this.uploading.set(false);
+        this.products.update(list => list.map(p =>
+          p.id === product.id ? { ...p, images: [...(p.images ?? []), img] } : p
+        ));
+        input.value = '';
+      },
+      error: () => { this.uploading.set(false); this.error.set('Error al subir la imagen'); },
+    });
+  }
+
+  deleteImage(product: Product, img: ProductImage): void {
+    if (!confirm('¿Eliminar esta imagen?')) return;
+    this.http.delete(`${API}/api/admin/products/${product.id}/images/${img.id}`).subscribe({
+      next: () => this.products.update(list => list.map(p =>
+        p.id === product.id ? { ...p, images: (p.images ?? []).filter((i: ProductImage) => i.id !== img.id) } : p
+      )),
+      error: () => this.error.set('Error al eliminar la imagen'),
+    });
+  }
+
+  openForm(): void  { this.editing.set(null); this.form.reset({ stock: 0, price: 0 }); this.showForm.set(true); }
+  closeForm(): void { this.showForm.set(false); this.saveError.set(null); }
+
+  editProduct(p: Product): void {
+    this.editing.set(p);
+    this.form.patchValue({ name: p.name, categoryId: p.categoryId as any, price: p.price, stock: p.stock });
+    this.showForm.set(true);
+  }
+
+  save(): void {
+    if (this.form.invalid) return;
+    this.saving.set(true);
+    this.saveError.set(null);
+    const v = this.form.value;
+    const data: Partial<Product> = {
+      name: v.name ?? undefined,
+      categoryId: Number(v.categoryId),
+      price: v.price ?? undefined,
+      stock: v.stock ?? undefined,
+    };
+    const req = this.editing() ? this.productApi.update(this.editing()!.id, data) : this.productApi.create(data);
+    req.subscribe({
+      next:  () => { this.saving.set(false); this.closeForm(); this.load(); },
+      error: (e: any) => { this.saving.set(false); this.saveError.set(e?.error?.message ?? 'Error al guardar'); },
+    });
+  }
+
+  deleteProduct(id: number): void {
+    if (!confirm('¿Eliminar este producto?')) return;
+    this.productApi.delete(id).subscribe({
+      next:  () => this.load(),
+      error: () => this.error.set('Error al eliminar'),
+    });
+  }
+}

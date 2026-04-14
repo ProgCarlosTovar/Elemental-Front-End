@@ -18,27 +18,75 @@
       <div class="co-address-box__header">
         <span class="co-address-box__label">DIRECCIÓN</span>
       </div>
-      <form [formGroup]="addressForm" novalidate>
-        <input class="co-address-box__input"
-               formControlName="street"
-               placeholder="Calle y número"
-               (input)="onStreetInput($any($event.target).value)"
-               [class.is-invalid]="t('street')">
-        <div class="co-suggestions" *ngIf="searchResults().length > 0">
-          <button class="co-suggestion"
-                  *ngFor="let r of searchResults()"
-                  type="button"
-                  (click)="selectAddress(r)">
-            {{ r.display_name }}
-          </button>
+
+      <!-- Direcciones guardadas -->
+      @if (hasSavedAddresses()) {
+        <div class="co-saved-cards">
+          @for (addr of savedAddresses(); track addr.id) {
+            <div class="co-saved-card"
+                 [class.co-saved-card--selected]="selectedAddrId() === addr.id && !useNewAddr()"
+                 (click)="selectSavedAddress(addr.id)">
+              <div class="co-saved-card__radio">
+                @if (selectedAddrId() === addr.id && !useNewAddr()) {
+                  <div class="co-saved-card__radio-dot"></div>
+                }
+              </div>
+              <div class="co-saved-card__info" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <span class="co-saved-card__brand">{{ addr.street }}</span>
+                <span class="co-saved-card__number">{{ addr.city }}, {{ addr.postalCode }}</span>
+              </div>
+            </div>
+          }
+          <div class="co-saved-card"
+               [class.co-saved-card--selected]="useNewAddr()"
+               (click)="selectNewAddress()">
+            <div class="co-saved-card__radio">
+              @if (useNewAddr()) {
+                <div class="co-saved-card__radio-dot"></div>
+              }
+            </div>
+            <span class="co-saved-card__new">+ Usar otra dirección</span>
+          </div>
         </div>
-        <div class="co-address-row">
-          <input class="co-address-box__input" formControlName="city"
-                 placeholder="Ciudad" [class.is-invalid]="t('city')">
-          <input class="co-address-box__input" formControlName="postalCode"
-                 placeholder="C.P." [class.is-invalid]="t('postalCode')">
+      }
+
+      <!-- Formulario nueva dirección -->
+      @if (showAddressForm()) {
+        <form [formGroup]="addressForm" novalidate>
+          <input class="co-address-box__input"
+                 formControlName="street"
+                 placeholder="Calle y número"
+                 (input)="onStreetInput($any($event.target).value)"
+                 [class.is-invalid]="t('street')">
+          <div class="co-suggestions" *ngIf="searchResults().length > 0">
+            <button class="co-suggestion"
+                    *ngFor="let r of searchResults()"
+                    type="button"
+                    (click)="selectAddress(r)">
+              {{ r.display_name }}
+            </button>
+          </div>
+          <div class="co-address-row">
+            <input class="co-address-box__input" formControlName="city"
+                   placeholder="Ciudad" [class.is-invalid]="t('city')">
+            <input class="co-address-box__input" formControlName="postalCode"
+                   placeholder="C.P." [class.is-invalid]="t('postalCode')">
+          </div>
+        </form>
+
+        <!-- Guardar dirección -->
+        <div class="co-save-card" (click)="saveAddress.set(!saveAddress())">
+          <div class="co-save-card__checkbox" [class.co-save-card__checkbox--checked]="saveAddress()">
+            @if (saveAddress()) {
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="2 6 5 9 10 3"/>
+              </svg>
+            }
+          </div>
+          <span class="co-save-card__label">Guardar dirección para próximas compras</span>
         </div>
-      </form>
+      }
+
       <div class="co-address-box__shipping-note" *ngIf="shipping() > 0">
         <span>Envío estándar · 4,95 EUR</span>
         <span class="co-address-box__shipping-free-hint">Envío gratuito a partir de 30 EUR</span>

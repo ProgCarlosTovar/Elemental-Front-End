@@ -18,7 +18,7 @@ export class AuthService {
   private readonly payload = computed<JwtPayload | null>(() => {
     const t = this.tokenSig();
     return t ? decodeJwt(t) : null;
-  });
+  }); 
 
   // Public signals
   isAuthenticated = computed(() => {

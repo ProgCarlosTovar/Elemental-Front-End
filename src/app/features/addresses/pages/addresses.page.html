@@ -1,0 +1,115 @@
+<div class="addr">
+
+  <!-- CABECERA -->
+  <div class="addr__header">
+    <h1 class="addr__title">MIS DIRECCIONES</h1>
+    @if (!loading() && addresses().length > 0) {
+      <span class="addr__count">{{ addresses().length }}</span>
+    }
+  </div>
+
+  <!-- CARGANDO -->
+  @if (loading()) {
+    <div class="addr__loading"><div class="addr__spinner"></div></div>
+  }
+
+  <!-- LISTA DE DIRECCIONES -->
+  @if (!loading()) {
+    @if (addresses().length === 0 && !showForm()) {
+      <div class="addr__empty">
+        <p class="addr__empty-title">SIN DIRECCIONES GUARDADAS</p>
+        <p class="addr__empty-sub">Guarda una dirección para agilizar tus próximas compras</p>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="addr__error">{{ error() }}</p>
+    }
+
+    @for (address of addresses(); track address.id) {
+      <div class="addr__card" [class.addr__card--confirming]="confirmDeleteId() === address.id">
+
+        @if (confirmDeleteId() === address.id) {
+          <!-- Estado confirmación -->
+          <div class="addr__confirm">
+            <p class="addr__confirm-text">¿ELIMINAR ESTA DIRECCIÓN?</p>
+            <div class="addr__confirm-actions">
+              <button class="addr__confirm-btn addr__confirm-btn--cancel" (click)="cancelDelete()">
+                CANCELAR
+              </button>
+              <button class="addr__confirm-btn addr__confirm-btn--ok" (click)="confirmDelete()" [disabled]="deletingId() !== null">
+                @if (deletingId() !== null) { ELIMINANDO... } @else { ELIMINAR }
+              </button>
+            </div>
+          </div>
+        } @else {
+          <!-- Estado normal -->
+          <div class="addr__card-body">
+            <p class="addr__street">{{ address.street }}</p>
+            <p class="addr__city">{{ address.city }}, {{ address.postalCode }}</p>
+            <p class="addr__country">{{ address.country }}</p>
+          </div>
+          <button class="addr__delete" (click)="requestDelete(address.id)" aria-label="Eliminar dirección">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+            </svg>
+          </button>
+        }
+
+      </div>
+    }
+
+    <!-- AÑADIR NUEVA DIRECCIÓN -->
+    <button class="addr__add-btn" (click)="toggleForm()">
+      @if (!showForm()) {
+        <span>+ AÑADIR NUEVA DIRECCIÓN</span>
+      } @else {
+        <span>— CANCELAR</span>
+      }
+    </button>
+
+    <!-- FORMULARIO NUEVA DIRECCIÓN -->
+    @if (showForm()) {
+      <div class="addr__form-box">
+        <form [formGroup]="form" novalidate>
+          <div class="addr__field-group">
+            <input
+              class="addr__input"
+              formControlName="street"
+              placeholder="CALLE Y NÚMERO"
+              [class.addr__input--invalid]="hasError('street')"
+              (input)="onStreetInput($any($event.target).value)">
+
+            @if (searchResults().length > 0) {
+              <div class="addr__suggestions">
+                @for (r of searchResults(); track r.place_id) {
+                  <button class="addr__suggestion" type="button" (click)="selectSuggestion(r)">
+                    {{ r.display_name }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="addr__row">
+            <input
+              class="addr__input"
+              formControlName="city"
+              placeholder="CIUDAD"
+              [class.addr__input--invalid]="hasError('city')">
+            <input
+              class="addr__input addr__input--cp"
+              formControlName="postalCode"
+              placeholder="C.P."
+              [class.addr__input--invalid]="hasError('postalCode')">
+          </div>
+        </form>
+
+        <button class="addr__save-btn" (click)="save()" [disabled]="saving()">
+          {{ saving() ? 'GUARDANDO...' : 'GUARDAR DIRECCIÓN' }}
+        </button>
+      </div>
+    }
+  }
+
+</div>

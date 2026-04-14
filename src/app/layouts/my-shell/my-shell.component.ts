@@ -33,7 +33,16 @@ export class MyShellComponent implements OnInit {
     { index: '03', label: 'MIS DATOS',      path: '/my/profile' },
     { index: '04', label: 'MÉTODO DE PAGO', path: '/my/payment' },
     { index: '05', label: 'NOTIFICACIONES', path: '/my/notifications' },
+    { index: '06', label: 'MIS DIRECCIONES', path: '/my/addresses' },
   ];
+
+  adaptNavToRole() {
+  if (this.auth.isAdmin()) {
+    this.navItems = [
+      { index: '01', label: 'MIS DATOS', path: '/my/profile' },
+    ];
+  }
+}
 
   constructor() {
     this.router.events.pipe(
@@ -46,5 +55,6 @@ export class MyShellComponent implements OnInit {
 
   ngOnInit() {
     this.notificationService.refresh();
+    this.adaptNavToRole();
   }
 }

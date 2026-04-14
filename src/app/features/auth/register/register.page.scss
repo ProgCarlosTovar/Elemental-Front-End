@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   background: #fff;
-  z-index: 50;
+  z-index: 101;
   overflow-y: auto;
   padding: 48px 80px 48px 160px;
 }
@@ -10,8 +10,9 @@
 .register-header {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 0px;
   margin-bottom: 80px;
+  
 }
 
 .register-header__back {
@@ -20,7 +21,6 @@
   gap: 5px;
   cursor: pointer;
   text-decoration: none;
-
   span {
     display: block;
     width: 22px;
@@ -30,12 +30,16 @@
 }
 
 .register-header__logo {
-  font-size: 28px;
-  font-weight: 300;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #1a1a1a;
   text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.register-header__logo-img {
+  height: 48px;
+  width: auto;
+  display: block;
 }
 
 .register-content {
@@ -104,12 +108,10 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   cursor: pointer;
 
-  input[type="checkbox"] {
-    display: none;
-  }
+  input[type="checkbox"] { display: none; }
 
   &__box {
     width: 14px;
@@ -124,7 +126,6 @@
   input:checked ~ .checkbox__box {
     background: #1a1a1a;
     border-color: #1a1a1a;
-
     &::after {
       content: '';
       position: absolute;
@@ -186,8 +187,10 @@
   .register-page {
     padding: 32px 24px;
   }
-
   .register-header {
     margin-bottom: 48px;
+  }
+  .register-header__logo-img {
+    height: 36px;
   }
 }

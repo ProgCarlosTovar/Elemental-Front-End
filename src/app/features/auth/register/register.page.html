@@ -1,18 +1,16 @@
 <div class="register-page">
 
-  <!-- HEADER -->
+  <!-- HEADER con logo imagen -->
   <div class="register-header">
     <a routerLink="/login" class="register-header__back">
-      <span></span>
-      <span></span>
-      <span></span>
     </a>
-    <a routerLink="/" class="register-header__logo">ELEMENTAL</a>
+    <a routerLink="/" class="register-header__logo">
+      <img src="assets/img/Logo2.png" alt="ELEMENTAL" class="register-header__logo-img" />
+    </a>
   </div>
 
   <!-- CONTENIDO -->
   <div class="register-content">
-
     <h1 class="register-section">DATOS PERSONALES</h1>
 
     <div class="alert-register" *ngIf="error">{{ error }}</div>
@@ -71,6 +69,9 @@
           He leído y acepto las <a class="checkbox__link" href="#">políticas de privacidad y Cookies</a>
         </span>
       </label>
+      <span class="field__error" *ngIf="touched('terms')">
+        Debes aceptar las políticas de privacidad para continuar
+      </span>
 
       <button class="btn-register" type="submit" [disabled]="loading">
         {{ loading ? 'CREANDO...' : 'CREAR CUENTA' }}

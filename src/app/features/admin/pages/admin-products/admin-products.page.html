@@ -1,0 +1,285 @@
+<div class="pg">
+
+  <!-- Header -->
+  <div class="pg__head">
+    <div>
+      <h1 class="pg__title">Productos</h1>
+      <p class="pg__subtitle">{{ filtered().length }} de {{ products().length }} productos</p>
+    </div>
+    <div class="pg__head-actions">
+      <!-- Toggle vista -->
+      <div class="view-toggle">
+        <button class="view-toggle__btn" [class.view-toggle__btn--active]="viewMode() === 'grid'" (click)="viewMode.set('grid')" title="Vista grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </button>
+        <button class="view-toggle__btn" [class.view-toggle__btn--active]="viewMode() === 'list'" (click)="viewMode.set('list')" title="Vista lista">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <button class="btn-primary" (click)="openForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nuevo producto
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="pg__toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-input" type="text" placeholder="Buscar por nombre..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)" />
+    </div>
+    <select class="filter-select"
+      [value]="categoryFilter()"
+      (change)="categoryFilter.set($any($event.target).value)">
+      <option value="">Todas las categorías</option>
+      @for (c of categories(); track c.id) {
+        <option [value]="c.name">{{ c.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (error()) {
+    <div class="alert-err">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="spinner-wrap"><div class="spinner"></div></div>
+  }
+
+  @if (!loading()) {
+
+    <!-- ── VISTA GRID ── -->
+    @if (viewMode() === 'grid') {
+      @if (filtered().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="48" height="48">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <p>@if (search()) { Sin resultados para "{{ search() }}" } @else { No hay productos. Crea el primero. }</p>
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (p of filtered(); track p.id) {
+            <div class="product-card">
+              <!-- Imagen -->
+              <div class="product-card__img-wrap">
+                @if ((p.images ?? []).length > 0) {
+                  <img class="product-card__img" [src]="(p.images ?? [])[0].imageUrl" [alt]="p.name">
+                } @else {
+                  <div class="product-card__no-img">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="32" height="32">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <button class="product-card__add-img" (click)="triggerUpload(p)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                      Añadir foto
+                    </button>
+                  </div>
+                }
+
+                <!-- Overlay acciones -->
+                <div class="product-card__overlay">
+                  <button class="product-card__action product-card__action--edit" (click)="editProduct(p)" title="Editar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  @if ((p.images ?? []).length > 0) {
+                    <button class="product-card__action product-card__action--photo" (click)="triggerUpload(p)" title="Añadir foto">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13">
+                        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                      </svg>
+                    </button>
+                  }
+                  <button class="product-card__action product-card__action--del" (click)="deleteProduct(p.id)" title="Eliminar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Badge fotos adicionales -->
+                @if ((p.images ?? []).length > 1) {
+                  <div class="product-card__photos-badge" (click)="toggleGallery(p.id)">
+                    +{{ (p.images ?? []).length - 1 }} fotos
+                  </div>
+                }
+
+                <!-- Badge stock -->
+                <div class="product-card__stock-badge"
+                  [class.product-card__stock-badge--ok]="p.stock > 5"
+                  [class.product-card__stock-badge--low]="p.stock > 0 && p.stock <= 5"
+                  [class.product-card__stock-badge--zero]="p.stock === 0">
+                  @if (p.stock === 0) { Sin stock } @else { Stock: {{ p.stock }} }
+                </div>
+
+                <!-- Input upload oculto -->
+                <input type="file" accept="image/*"
+                  [id]="'upload-' + p.id"
+                  style="display:none"
+                  (change)="onFileSelected($event, p)">
+              </div>
+
+              <!-- Info -->
+              <div class="product-card__info">
+                <span class="product-card__category">{{ p.categoryName ?? '—' }}</span>
+                <span class="product-card__name">{{ p.name }}</span>
+                <span class="product-card__price">{{ p.price | number:'1.2-2' }} €</span>
+              </div>
+
+              <!-- Galería expandida -->
+              @if (expandedProductId() === p.id && (p.images ?? []).length > 1) {
+                <div class="gallery">
+                  @for (img of (p.images ?? []).slice(1); track img.id) {
+                    <div class="gallery__thumb">
+                      <img [src]="img.imageUrl" [alt]="p.name">
+                      <button class="gallery__del" (click)="deleteImage(p, img)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="7" height="7">
+                          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                      </button>
+                    </div>
+                  }
+                  <button class="gallery__close" (click)="toggleGallery(p.id)">Cerrar</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- ── VISTA LISTA ── -->
+    @if (viewMode() === 'list') {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="tbl__th tbl__th--img">Imagen</th>
+              <th class="tbl__th">Nombre</th>
+              <th class="tbl__th">Categoría</th>
+              <th class="tbl__th tbl__th--num">Precio</th>
+              <th class="tbl__th tbl__th--num">Stock</th>
+              <th class="tbl__th tbl__th--actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtered(); track p.id) {
+              <tr class="tbl__tr">
+                <td class="tbl__td tbl__td--img">
+                  @if ((p.images ?? []).length > 0) {
+                    <div class="list-thumb">
+                      <img [src]="(p.images ?? [])[0].imageUrl" [alt]="p.name">
+                      @if ((p.images ?? []).length > 1) {
+                        <span class="list-thumb__badge">+{{ (p.images ?? []).length - 1 }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <div class="list-thumb list-thumb--empty">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="16" height="16">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                      </svg>
+                    </div>
+                  }
+                  <input type="file" accept="image/*" [id]="'upload-' + p.id" style="display:none" (change)="onFileSelected($event, p)">
+                </td>
+                <td class="tbl__td tbl__td--name">{{ p.name }}</td>
+                <td class="tbl__td tbl__td--muted">{{ p.categoryName ?? '—' }}</td>
+                <td class="tbl__td tbl__td--num">{{ p.price | number:'1.2-2' }} €</td>
+                <td class="tbl__td tbl__td--num">
+                  <span [class.stock-zero]="p.stock === 0" [class.stock-low]="p.stock > 0 && p.stock <= 5">{{ p.stock }}</span>
+                </td>
+                <td class="tbl__td tbl__td--actions">
+                  <button class="act-btn act-btn--edit" (click)="editProduct(p)" title="Editar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="act-btn act-btn--photo" (click)="triggerUpload(p)" title="Añadir foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </button>
+                  <button class="act-btn act-btn--del" (click)="deleteProduct(p.id)" title="Eliminar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="tbl__empty">@if (search()) { Sin resultados } @else { No hay productos. }</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (uploading()) {
+    <div class="toast"><div class="toast__spinner"></div> Subiendo imagen...</div>
+  }
+
+  <!-- MODAL -->
+  @if (showForm()) {
+    <div class="modal-backdrop" (click)="closeForm()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title">{{ editing() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+            @if (editing()) { <p class="modal__subtitle">ID #{{ editing()!.id }}</p> }
+          </div>
+          <button class="modal__close" (click)="closeForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="save()" class="modal__body" novalidate>
+          <div class="field">
+            <label class="field__label">Nombre</label>
+            <input class="field__input" formControlName="name" placeholder="Nombre del producto" />
+          </div>
+          <div class="field">
+            <label class="field__label">Categoría</label>
+            <select class="field__select" formControlName="categoryId">
+              <option value="">Seleccionar categoría...</option>
+              @for (c of categories(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label">Precio (€)</label>
+              <input class="field__input" formControlName="price" type="number" step="0.01" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label class="field__label">Stock</label>
+              <input class="field__input" formControlName="stock" type="number" placeholder="0" />
+            </div>
+          </div>
+          @if (saveError()) { <div class="alert-err">{{ saveError() }}</div> }
+          <div class="modal__footer">
+            <button class="btn-ghost" type="button" (click)="closeForm()">Cancelar</button>
+            <button class="btn-primary" type="submit" [disabled]="saving()">
+              @if (saving()) { <span class="btn-spinner"></span> Guardando... }
+              @else { {{ editing() ? 'Guardar cambios' : 'Crear producto' }} }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

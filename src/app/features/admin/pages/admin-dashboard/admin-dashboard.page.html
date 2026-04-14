@@ -1,0 +1,119 @@
+<div class="dash">
+
+  <div class="dash__header">
+    <div>
+      <h1 class="dash__title">Dashboard</h1>
+      <p class="dash__subtitle">Resumen general de la tienda</p>
+    </div>
+  </div>
+
+  <div class="dash__kpis">
+    <a class="kpi" routerLink="/admin/products">
+      <div class="kpi__icon kpi__icon--blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <div class="kpi__body">
+        <span class="kpi__value">{{ products() }}</span>
+        <span class="kpi__label">Productos</span>
+      </div>
+      <svg class="kpi__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+
+    <a class="kpi" routerLink="/admin/categories">
+      <div class="kpi__icon kpi__icon--purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <div class="kpi__body">
+        <span class="kpi__value">{{ categories() }}</span>
+        <span class="kpi__label">Categorías</span>
+      </div>
+      <svg class="kpi__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+
+    <a class="kpi" routerLink="/admin/orders">
+      <div class="kpi__icon kpi__icon--amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <div class="kpi__body">
+        <span class="kpi__value">{{ orders() }}</span>
+        <span class="kpi__label">Pedidos totales</span>
+      </div>
+      <svg class="kpi__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+
+    <a class="kpi" routerLink="/admin/orders">
+      <div class="kpi__icon kpi__icon--green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+        </svg>
+      </div>
+      <div class="kpi__body">
+        <span class="kpi__value">{{ revenue() | number:'1.0-0' }} €</span>
+        <span class="kpi__label">Ingresos totales</span>
+      </div>
+      <svg class="kpi__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <div class="dash__grid">
+    <div class="dash__panel">
+      <div class="dash__panel-header">
+        <h2 class="dash__panel-title">Pedidos recientes</h2>
+        <a routerLink="/admin/orders" class="dash__panel-link">Ver todos</a>
+      </div>
+      @if (recentOrders().length === 0) {
+        <p class="dash__empty">Sin pedidos recientes</p>
+      } @else {
+        <div class="orders-list">
+          @for (o of recentOrders(); track o.id) {
+            <div class="order-row">
+              <div class="order-row__left">
+                <span class="order-row__id">#{{ o.id }}</span>
+                <span class="order-row__email">{{ o.customerEmail }}</span>
+              </div>
+              <div class="order-row__right">
+                <span class="order-row__amount">{{ o.totalAmount | number:'1.2-2' }} €</span>
+                <span class="order-badge" [class]="'order-badge--' + o.status.toLowerCase()">{{ statusLabel(o.status) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="dash__panel">
+      <div class="dash__panel-header">
+        <h2 class="dash__panel-title">Accesos rápidos</h2>
+      </div>
+      <div class="quick-links">
+        <a class="quick-link" routerLink="/admin/products">
+          <div class="quick-link__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+          <div><span class="quick-link__title">Nuevo producto</span><span class="quick-link__desc">Añadir al catálogo</span></div>
+        </a>
+        <a class="quick-link" routerLink="/admin/categories">
+          <div class="quick-link__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+          <div><span class="quick-link__title">Nueva categoría</span><span class="quick-link__desc">Organizar el catálogo</span></div>
+        </a>
+        <a class="quick-link" routerLink="/admin/orders">
+          <div class="quick-link__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div><span class="quick-link__title">Gestionar pedidos</span><span class="quick-link__desc">Actualizar estados</span></div>
+        </a>
+        <a class="quick-link" routerLink="/admin/users">
+          <div class="quick-link__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div><span class="quick-link__title">Ver usuarios</span><span class="quick-link__desc">Clientes y admins</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

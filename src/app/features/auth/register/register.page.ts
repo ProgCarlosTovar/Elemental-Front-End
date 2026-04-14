@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -14,6 +14,7 @@ export class RegisterPage {
   private fb     = inject(FormBuilder);
   private auth   = inject(AuthService);
   private router = inject(Router);
+  private cdr    = inject(ChangeDetectorRef);
 
   loading = false;
   error: string | null = null;
@@ -34,16 +35,24 @@ export class RegisterPage {
   }
 
   submit() {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      if (this.form.get('terms')?.invalid) {
+        this.error = 'Debes aceptar las políticas de privacidad para continuar.';
+      }
+      return;
+    }
     this.loading = true;
     this.error   = null;
-
     this.auth.register(this.form.getRawValue() as any).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: (e) => {
-        this.loading = false;
-        this.error   = e?.error?.message ?? 'Error al crear la cuenta';
-      },
+  this.loading = false;
+  this.error = e?.status === 409
+    ? 'Este correo ya está registrado.'
+    : (e?.error?.message || 'Error al crear la cuenta.');
+  this.cdr.detectChanges();
+},
     });
   }
 }

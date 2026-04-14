@@ -1,0 +1,78 @@
+<div class="pg">
+
+  <div class="pg__head">
+    <div>
+      <h1 class="pg__title">Pedidos</h1>
+      <p class="pg__subtitle">{{ filtered().length }} de {{ orders().length }} pedidos</p>
+    </div>
+  </div>
+
+  <div class="pg__toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-input" type="text" placeholder="Buscar por email o ID..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)" />
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.filter-tab--active]="statusFilter() === ''" (click)="statusFilter.set('')">Todos</button>
+      @for (s of statuses; track s.value) {
+        <button class="filter-tab" [class.filter-tab--active]="statusFilter() === s.value" (click)="statusFilter.set(s.value)">
+          {{ s.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert-err">{{ error() }}</div> }
+  @if (loading()) { <div class="spinner-wrap"><div class="spinner"></div></div> }
+
+  @if (!loading()) {
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="tbl__th tbl__th--id">ID</th>
+            <th class="tbl__th">Cliente</th>
+            <th class="tbl__th">Fecha</th>
+            <th class="tbl__th tbl__th--num">Total</th>
+            <th class="tbl__th">Estado</th>
+            <th class="tbl__th tbl__th--select">Cambiar estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of filtered(); track o.id) {
+            <tr class="tbl__tr">
+              <td class="tbl__td tbl__td--id">#{{ o.id }}</td>
+              <td class="tbl__td tbl__td--email">{{ o.customerEmail }}</td>
+              <td class="tbl__td tbl__td--muted">{{ (o.createdAt ?? o.createDate) | date:'dd/MM/yy HH:mm' }}</td>
+              <td class="tbl__td tbl__td--num">{{ o.totalAmount | number:'1.2-2' }} €</td>
+              <td class="tbl__td">
+                <span class="status-badge" [class]="'status-badge--' + o.status.toLowerCase()">
+                  <span class="status-badge__dot"></span>
+                  {{ statusLabel(o.status) }}
+                </span>
+              </td>
+              <td class="tbl__td tbl__td--select">
+                <select class="status-select" [value]="o.status" (change)="changeStatus(o.id, $any($event.target).value)">
+                  @for (s of statuses; track s.value) {
+                    <option [value]="s.value" [selected]="s.value === o.status">{{ s.label }}</option>
+                  }
+                </select>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="tbl__empty">
+                @if (search() || statusFilter()) { Sin resultados para los filtros actuales. }
+                @else { No hay pedidos todavía. }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

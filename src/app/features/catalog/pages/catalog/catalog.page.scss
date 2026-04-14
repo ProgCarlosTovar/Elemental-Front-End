@@ -22,7 +22,7 @@ $tablet:  1024px;
 
 // ── SIDEBAR IZQUIERDO ─────────────────────────────────────────
 .catalog__sidebar {
-  width: 160px;
+  width: 280px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
@@ -54,8 +54,10 @@ $tablet:  1024px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding-right: 0px;
 
   margin-top: 71px;
+  margin-left: 10px;
 
   @media (max-width: $mobile) {
     flex-direction: row;
@@ -100,7 +102,7 @@ $tablet:  1024px;
 }
 
 .catalog__sidebar-num {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   color: #bbb;
   white-space: nowrap;
@@ -112,7 +114,7 @@ $tablet:  1024px;
 }
 
 .catalog__sidebar-label {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #bbb;
@@ -128,13 +130,13 @@ $tablet:  1024px;
 .catalog__main {
   flex: 1;
   min-width: 0;
-  padding-top: 60px;
+  padding-top: 150px;
   display: flex;
   justify-content: center;
-
+  margin-left: -280px;
 
   @media (max-width: 1400px) {
-    margin-left: 0;
+    margin-left: -200px;
     padding-top: 150px;
     justify-content: flex-start;
   }
@@ -153,7 +155,7 @@ $tablet:  1024px;
 
 .catalog__grid {
   display: grid;
-  grid-template-columns: repeat(3, 420px);
+  grid-template-columns: repeat(3, 370px);
   gap: 60px;
   row-gap: 140px;
   width: fit-content;

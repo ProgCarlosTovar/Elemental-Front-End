@@ -1,0 +1,310 @@
+$font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+.addr {
+  padding: 178px;
+  margin-right: 300px;
+  font-family: $font;
+
+  // ── Cabecera ────────────────────────────────────────────────
+  &__header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  &__count {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 0.05em;
+  }
+
+  // ── Loading ─────────────────────────────────────────────────
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px 0;
+  }
+
+  &__spinner {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #e0e0e0;
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  // ── Estado vacío ────────────────────────────────────────────
+  &__empty {
+    padding: 48px 0 32px;
+
+    &-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    &-sub {
+      font-size: 11px;
+      color: #888;
+      letter-spacing: 0.04em;
+      line-height: 1.7;
+    }
+  }
+
+  // ── Tarjeta de dirección ─────────────────────────────────────
+  &__card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 16px;
+
+    &:first-of-type {
+      border-top: 1px solid #f0f0f0;
+    }
+  }
+
+  &__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__street {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: #111;
+  }
+
+  &__city {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 0.03em;
+  }
+
+  &__country {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 0.03em;
+  }
+
+  &__error {
+    font-size: 11px;
+    color: #c0392b;
+    letter-spacing: 0.05em;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f0;
+    animation: fadeIn 0.2s ease;
+  }
+
+  // ── Confirmación inline ──────────────────────────────────────
+  &__card--confirming {
+    background: #fafafa;
+  }
+
+  &__confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
+    animation: fadeIn 0.15s ease;
+  }
+
+  &__confirm-text {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: #111;
+  }
+
+  &__confirm-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  &__confirm-btn {
+    padding: 8px 16px;
+    font-family: $font;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid #111;
+    transition: background 0.15s, color 0.15s;
+
+    &--cancel {
+      background: #fff;
+      color: #111;
+      &:hover { background: #f5f5f5; }
+    }
+
+    &--ok {
+      background: #111;
+      color: #fff;
+      &:hover:not(:disabled) { background: #333; }
+      &:disabled { opacity: 0.5; cursor: not-allowed; }
+    }
+  }
+
+  &__delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #bbb;
+    transition: color 0.2s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+
+    &:hover:not(:disabled) { color: #c0392b; }
+    &:disabled { cursor: not-allowed; opacity: 0.5; }
+  }
+
+  &__delete-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #e0e0e0;
+    border-top-color: #888;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  // ── Botón añadir ─────────────────────────────────────────────
+  &__add-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: $font;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #666;
+    padding: 24px 0 0;
+    transition: color 0.2s;
+
+    &:hover { color: #111; }
+  }
+
+  // ── Formulario ───────────────────────────────────────────────
+  &__form-box {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid #e5e5e5;
+    animation: fadeIn 0.2s ease;
+  }
+
+  &__field-group {
+    position: relative;
+    margin-bottom: 0;
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+    font-family: $font;
+    font-size: 12px;
+    background: transparent;
+    outline: none;
+    margin-bottom: 16px;
+    letter-spacing: 0.04em;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: #aaa;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    &:focus { border-bottom-color: #111; }
+
+    &--invalid { border-bottom-color: #c0392b; }
+
+    &--cp { max-width: 120px; }
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-top: none;
+    z-index: 10;
+    margin-top: -16px;
+    margin-bottom: 8px;
+  }
+
+  &__suggestion {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-family: $font;
+    letter-spacing: 0.03em;
+    color: #666;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+
+    &:hover { color: #000; background: #fafafa; }
+    &:last-child { border-bottom: none; }
+  }
+
+  &__save-btn {
+    margin-top: 24px;
+    padding: 12px 32px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: $font;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+
+    &:hover:not(:disabled) { background: #333; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

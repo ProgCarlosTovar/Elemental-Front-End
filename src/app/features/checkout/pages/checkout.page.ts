@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { CartStore } from '../../../core/state/cart.store';
 import { OrderApi } from '../../../core/api/order.api';
+import { AddressApi } from '../../../core/api/address.api';
+import { Address } from '../../../shared/models/order.model';
 import { NotificationService } from '../../../core/state/notification.service';
 import { forkJoin, from, of, switchMap } from 'rxjs';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
@@ -31,6 +33,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private readonly fb                  = inject(FormBuilder);
   private readonly orderApi            = inject(OrderApi);
   private readonly http                = inject(HttpClient);
+  private readonly addressApi          = inject(AddressApi);
   private readonly notificationService = inject(NotificationService);
   readonly cart = inject(CartStore);
 
@@ -44,6 +47,12 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   searchResults = signal<any[]>([]);
   scrollThumb   = signal(0);
 
+  // ── Direcciones guardadas ──────────────────────────────────
+  savedAddresses   = signal<Address[]>([]);
+  selectedAddrId   = signal<number | null>(null);
+  useNewAddr       = signal(false);
+  saveAddress      = signal(false);
+
   // ── Tarjetas guardadas ─────────────────────────────────────
   savedCards     = signal<SavedCard[]>([]);
   selectedCardId = signal<string | null>(null);
@@ -51,12 +60,14 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   useNewCard     = signal(false);
 
   // ── Computed ───────────────────────────────────────────────
-  shipping      = computed(() => this.cart.total() >= 30 ? 0 : 4.95);
-  shippingLabel = computed(() => this.cart.total() >= 30 ? 'GRATUITO' : '4,95 EUR');
-  subtotal      = computed(() => this.cart.total());
-  iva           = computed(() => this.cart.total() * 0.21);
-  total         = computed(() => this.cart.total() + this.shipping());
-  hasSavedCards = computed(() => this.savedCards().length > 0);
+  shipping          = computed(() => this.cart.total() >= 30 ? 0 : 4.95);
+  shippingLabel     = computed(() => this.cart.total() >= 30 ? 'GRATUITO' : '4,95 EUR');
+  subtotal          = computed(() => this.cart.total());
+  iva               = computed(() => this.cart.total() * 0.21);
+  total             = computed(() => this.cart.total() + this.shipping());
+  hasSavedCards     = computed(() => this.savedCards().length > 0);
+  hasSavedAddresses = computed(() => this.savedAddresses().length > 0);
+  showAddressForm   = computed(() => !this.hasSavedAddresses() || this.useNewAddr());
 
   // ── Private ────────────────────────────────────────────────
   private stripe: Stripe | null = null;
@@ -88,6 +99,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       this.scrollThumb.set(percent);
     }
     this.loadSavedCards();
+    this.loadSavedAddresses();
   }
 
   ngOnDestroy(): void {
@@ -107,8 +119,30 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
           this.selectedCardId.set(cards[0].id);
         }
       },
-      error: () => {}, // silencioso — si falla simplemente no se muestran tarjetas
+      error: () => {},
     });
+  }
+
+  private loadSavedAddresses(): void {
+    this.addressApi.getAll().subscribe({
+      next: addrs => {
+        this.savedAddresses.set(addrs);
+        if (addrs.length > 0) {
+          this.selectedAddrId.set(addrs[0].id);
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  selectSavedAddress(id: number): void {
+    this.selectedAddrId.set(id);
+    this.useNewAddr.set(false);
+  }
+
+  selectNewAddress(): void {
+    this.selectedAddrId.set(null);
+    this.useNewAddr.set(true);
   }
 
   selectSavedCard(id: string): void {
@@ -208,11 +242,14 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   // ── Pago ───────────────────────────────────────────────────
 
   selectCard(): void {
-    if (this.addressForm.invalid) {
-      this.addressForm.markAllAsTouched();
-      this.scrollToFirstError();
-      this.error.set('Debes introducir una dirección de envío antes de continuar.');
-      return;
+    // Validar formulario solo si el usuario escribe una dirección nueva
+    if (this.showAddressForm()) {
+      if (this.addressForm.invalid) {
+        this.addressForm.markAllAsTouched();
+        this.scrollToFirstError();
+        this.error.set('Debes introducir una dirección de envío antes de continuar.');
+        return;
+      }
     }
     if (this.cart.items().length === 0) return;
     if (this.step() === 'payment') return;
@@ -227,7 +264,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.error.set(null);
 
     const addr  = this.addressForm.value;
-    // Snapshot fijo del carrito — no cambia aunque el usuario navegue
     const items = [...this.cart.items().filter(i => i.product.stock > 0)];
 
     this.http.get<any>(`${API}/my/cart`).pipe(
@@ -243,19 +279,28 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
           size:      i.size ?? null,
         }))
       )),
-      switchMap(() => this.http.post<any>(`${API}/my/addresses`, {
-        street:     addr.street,
-        city:       addr.city,
-        postalCode: addr.postalCode,
-        country:    addr.country,
-      })),
-      switchMap(address => this.orderApi.create({
-        addressId:   address.id,
-        payMethod:   'TARJETA',
-        items:       [],
-        total:       this.total(),
-        totalAmount: this.total(),
-      } as any)),
+      switchMap(() => {
+        const base: any = { payMethod: 'TARJETA', items: [], total: this.total(), totalAmount: this.total() };
+
+        // Caso 1: dirección guardada seleccionada
+        if (!this.showAddressForm() && this.selectedAddrId() !== null) {
+          return this.orderApi.create({ ...base, addressId: this.selectedAddrId()! });
+        }
+
+        // Caso 2: dirección nueva + checkbox guardar → guardar primero, luego pedido
+        if (this.saveAddress()) {
+          return this.http.post<any>(`${API}/my/addresses`, {
+            street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
+          }).pipe(
+            switchMap(address => this.orderApi.create({ ...base, addressId: address.id }))
+          );
+        }
+
+        // Caso 3: dirección nueva sin guardar → inline en el pedido
+        return this.orderApi.create({
+          ...base, street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
+        });
+      }),
     ).subscribe({
       next: (order: any) => {
         this.orderId.set(order.id);

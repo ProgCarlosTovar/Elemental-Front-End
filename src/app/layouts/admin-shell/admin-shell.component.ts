@@ -35,6 +35,8 @@ export class AdminShellComponent {
   });
 
   constructor() {
+    this.currentPath.set(this.router.url);
+
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
     ).subscribe((e: any) => {

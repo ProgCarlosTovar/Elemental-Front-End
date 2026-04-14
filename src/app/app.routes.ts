@@ -40,6 +40,18 @@ export const routes: Routes = [
           import('./features/auth/register/register.page')
             .then(m => m.RegisterPage),
       },
+      {
+        path: 'forgot-password',
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password.page')
+            .then(m => m.ForgotPasswordPage),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./features/auth/reset-password/reset-password.page')
+            .then(m => m.ResetPasswordPage),
+      },
 
       // Protegido USER
       {
@@ -101,6 +113,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/notifications/pages/notifications.page')
               .then(m => m.NotificationsPage)
           },
+          {
+            path: 'addresses',
+            loadComponent: () => import('./features/addresses/pages/addresses.page')
+              .then(m => m.AddressesPage)
+          },
 
         ],
       },
@@ -111,37 +128,42 @@ export const routes: Routes = [
   //  SHELL ADMIN  (sidebar oscuro, sin header cliente)
   // ════════════════════════════════════════════════
   {
-    path: 'admin',
-    component: AdminShellComponent,
-    canMatch: [adminGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () =>
-          import('./features/admin/pages/admin-dashboard.page')
-            .then(m => m.AdminDashboardPage),
-      },
-      {
-        path: 'products',
-        loadComponent: () =>
-          import('./features/admin/pages/admin-products.page')
-            .then(m => m.AdminProductsPage),
-      },
-      {
-        path: 'categories',
-        loadComponent: () =>
-          import('./features/admin/pages/admin-categories.page')
-            .then(m => m.AdminCategoriesPage),
-      },
-      {
-        path: 'orders',
-        loadComponent: () =>
-          import('./features/admin/pages/admin-orders.page')
-            .then(m => m.AdminOrdersPage),
-      },
-    ],
-  },
-
+  path: 'admin',
+  component: AdminShellComponent,
+  canMatch: [adminGuard],
+  children: [
+    {
+      path: '',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-dashboard/admin-dashboard.page')
+          .then(m => m.AdminDashboardPage),
+    },
+    {
+      path: 'products',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-products/admin-products.page')
+          .then(m => m.AdminProductsPage),
+    },
+    {
+      path: 'categories',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-categories/admin-categories.page')
+          .then(m => m.AdminCategoriesPage),
+    },
+    {
+      path: 'orders',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-orders/admin-orders.page')
+          .then(m => m.AdminOrdersPage),
+    },
+    {
+      path: 'users',
+      loadComponent: () =>
+        import('./features/admin/pages/admin-users/admin-users.page')
+          .then(m => m.AdminUsersPage),
+    },
+  ],
+},
   {
     path: '**',
     loadComponent: () =>

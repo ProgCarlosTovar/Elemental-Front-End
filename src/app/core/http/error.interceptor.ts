@@ -9,15 +9,15 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth   = inject(AuthService);
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401) {
-        const currentUrl = router.url;
-        if (!currentUrl.startsWith('/login') && !currentUrl.startsWith('/register')) {
-          auth.logout();
-          router.navigateByUrl('/login');
-        }
-      } else if (err.status === 403) {
-        router.navigateByUrl('/');
-      }
+if (err.status === 401) {
+  const currentUrl = router.url;
+  if (!currentUrl.startsWith('/login') && !currentUrl.startsWith('/register')) {
+    auth.logout();
+    router.navigateByUrl('/login');
+  }
+} else if (err.status === 403) {
+  router.navigateByUrl('/');
+}
       return throwError(() => err);
     })
   );
