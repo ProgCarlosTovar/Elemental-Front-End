@@ -15,7 +15,6 @@
   <div class="pd__view">
     <div class="pd__main-content">
 
-      <!-- ── Imagen hero ── -->
       <div class="pd__main-image">
         @if (allImages().length > 0) {
           <img class="pd__img pd__img--hero"
@@ -26,11 +25,9 @@
         }
       </div>
 
-      <!-- ── SIDEBAR ── -->
       <aside class="pd__sidebar">
         <div class="pd__sidebar-inner">
 
-          <!-- Nombre + precio + icono favorito -->
           <div class="pd__header-row">
             <div class="pd__header-text">
               <h1 class="pd__name">{{ product()!.name | uppercase }}</h1>
@@ -41,7 +38,6 @@
               [class.pd__fav-btn--active]="isFav()"
               (click)="toggleFav()"
               aria-label="Añadir a favoritos">
-              <!-- Bookmark SVG como Zara -->
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                    xmlns="http://www.w3.org/2000/svg">
                 <path d="M5 3h14v18l-7-4-7 4V3z"
@@ -53,12 +49,10 @@
 
           <hr class="pd__divider" />
 
-          <!-- Talla seleccionada -->
           @if (selectedSize()) {
             <p class="pd__selected-size">TALLA: {{ selectedSize() }}</p>
           }
 
-          <!-- Botón AÑADIR + popover -->
           <div class="pd__add-wrap">
             <button
               class="pd__add-btn"
@@ -89,7 +83,6 @@
             }
           </div>
 
-          <!-- Descripción — texto genérico si está vacía en BD -->
           <p class="pd__desc">
             {{ product()!.description || 'Producto de confección premium. Consulta la guía de tallas para encontrar tu talla ideal.' }}
           </p>
@@ -97,9 +90,8 @@
         </div>
       </aside>
 
-    </div><!-- /main-content -->
+    </div>
 
-    <!-- Imágenes secundarias -->
     @if (allImages().length > 1) {
       <div class="pd__secondary-content">
         <ul class="pd__extra-images">
@@ -115,9 +107,8 @@
       </div>
     }
 
-  </div><!-- /pd__view -->
+  </div>
 
-  <!-- Breadcrumb -->
   <div class="pd__breadcrumb">
     <div class="pd__breadcrumb-left">
       <a routerLink="/">INICIO</a>

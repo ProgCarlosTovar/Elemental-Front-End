@@ -1,6 +1,5 @@
 <div class="pm">
 
-<!-- Header -->
 <div class="pm__header">
   <h1 class="pm__title">MÉTODO DE PAGO</h1>
   @if (!loading() && !showForm() && methods().length > 0) {
@@ -8,22 +7,18 @@
   }
 </div>
 
-  <!-- Loading -->
   @if (loading()) {
     <div class="pm__loading"><div class="pm__spinner"></div></div>
   }
 
-  <!-- Error -->
   @if (error()) {
     <p class="pm__error">{{ error() }}</p>
   }
 
-  <!-- Éxito -->
   @if (cardSuccess()) {
     <p class="pm__success">✓ Tarjeta guardada correctamente</p>
   }
 
-  <!-- Lista de tarjetas -->
   @if (!loading() && !error()) {
 
     @if (methods().length === 0 && !showForm()) {
@@ -70,7 +65,6 @@
 
   }
 
-  <!-- Formulario añadir tarjeta -->
   @if (showForm()) {
     <div class="pm__form">
       <h2 class="pm__form-title">NUEVA TARJETA</h2>

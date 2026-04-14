@@ -1,6 +1,5 @@
 <div class="as">
 
-  <!-- ════ SIDEBAR ════ -->
   <aside class="as__sidebar">
 
     <a class="as__logo" routerLink="/">
@@ -61,7 +60,6 @@
       }
     </nav>
 
-    <!-- Footer del sidebar -->
     <div class="as__sidebar-footer">
       <div class="as__user">
         <div class="as__user-avatar">{{ (auth.name() ?? 'A')[0].toUpperCase() }}</div>
@@ -80,10 +78,8 @@
     </div>
   </aside>
 
-  <!-- ════ CONTENIDO ════ -->
   <main class="as__main">
 
-    <!-- Topbar -->
     <header class="as__topbar">
       <div class="as__breadcrumb">
         <span class="as__breadcrumb-root">Admin</span>

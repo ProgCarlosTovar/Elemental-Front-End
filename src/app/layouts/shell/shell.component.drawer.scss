@@ -1,4 +1,4 @@
-// ── HAMBURGUESA FLOTANTE (siempre visible) ────────────────
+
 .hamburger-fab {
   position: fixed;
   top: 24px;
@@ -21,7 +21,6 @@
   }
 }
 
-// ── DRAWER LATERAL ────────────────────────────────────────
 .drawer {
   position: fixed;
   top: 0;
@@ -135,7 +134,6 @@
   &:hover { color: #000; }
 }
 
-// ── OVERLAY ───────────────────────────────────────────────
 .drawer-overlay {
   position: fixed;
   inset: 0;

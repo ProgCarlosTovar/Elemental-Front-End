@@ -1,7 +1,3 @@
-// ══════════════════════════════════════════════════════════════
-//  ELEMENTAL · shell.component.scss  (cliente)
-//  Header fijo 48px: hamburger | logo centrado | search+cart+cuenta
-// ══════════════════════════════════════════════════════════════
 
 $header-h: 48px;
 $font:      'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -9,7 +5,6 @@ $black:     #000;
 $white:     #fff;
 $gray-mid:  #888;
 
-// ── HEADER ──────────────────────────────────────────────────
 .sh-header {
   position: fixed;
   inset: 0 0 auto 0;
@@ -23,7 +18,6 @@ $gray-mid:  #888;
   padding: 0 20px;
   font-family: $font;
 
-  // ── Izquierda ──
   &__left {
     display: flex;
     align-items: center;
@@ -53,7 +47,6 @@ $gray-mid:  #888;
     &:hover span { opacity: 0.5; }
   }
 
-  // ── Centro: logo ──
   &__logo {
     display: flex;
     align-items: center;
@@ -65,14 +58,12 @@ $gray-mid:  #888;
     height: 28px;
     width: auto;
     display: block;
-    // Fallback si la imagen no carga
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.18em;
     color: $black;
   }
 
-  // ── Derecha ──
   &__right {
     display: flex;
     align-items: center;
@@ -157,12 +148,10 @@ $gray-mid:  #888;
   }
 }
 
-// ── MAIN ────────────────────────────────────────────────────
 .sh-main {
-  padding-top: $header-h;   // empuja el contenido bajo el header fijo
+  padding-top: $header-h;
   min-height: calc(100vh - $header-h);
 
-// El shell ocupa toda la altura y distribuye espacio
 :host {
   display: flex;
   flex-direction: column;
@@ -170,7 +159,7 @@ $gray-mid:  #888;
 }
 
 .sh-main {
-  flex: 1; // ocupa todo el espacio disponible empujando el footer abajo
+  flex: 1;
   padding-top: 48px;
 
   &--fullscreen {
@@ -179,16 +168,15 @@ $gray-mid:  #888;
 }
 
 .sh-footer {
-  // ya no necesita nada especial, el flex se encarga
+
 }
 
   &--fullscreen {
-    padding-top: 0;          // login/register ocupan toda la pantalla
+    padding-top: 0;
     min-height: 100vh;
   }
 }
 
-// ── FOOTER ──────────────────────────────────────────────────
 .sh-footer {
   border-top: 1px solid #f0f0f0;
   font-family: $font;
@@ -218,10 +206,10 @@ $gray-mid:  #888;
   position: fixed;
   top: 25px;
   left: 35px;
-  height: 48px;  // misma altura que el header
+  height: 48px;
   display: flex;
   align-items: center;
-  padding-left: 80px;  // empuja a la derecha del hamburger (~48px de ancho)
+  padding-left: 80px;
   z-index: 100;
   text-decoration: none;
 
@@ -231,4 +219,3 @@ $gray-mid:  #888;
     display: block;
   }
 }
-

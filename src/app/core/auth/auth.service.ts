@@ -20,20 +20,17 @@ export class AuthService {
     return t ? decodeJwt(t) : null;
   }); 
 
-  // Public signals
   isAuthenticated = computed(() => {
     const t = this.tokenSig();
     return !!t && !isExpired(t);
   });
 
-  // role singular — el backend devuelve { role: "ROLE_USER" }
   role = computed(() => this.payload()?.role ?? null);
 
   isAdmin = computed(() => this.role() === 'ROLE_ADMIN');
 
 email = computed(() => this.payload()?.sub ?? null);
 name  = computed(() => this.payload()?.name ?? this.payload()?.sub ?? null);
-  // --------------------------------------------------------
 
   token(): string | null {
     return this.isAuthenticated() ? this.tokenSig() : null;

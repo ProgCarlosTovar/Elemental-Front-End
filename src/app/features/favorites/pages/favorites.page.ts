@@ -1,43 +1,41 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { FavoriteApi } from '../../core/api/favorite.api';
-import { CartStore }   from '../../core/state/cart.store';
-import { AuthService } from '../../core/auth/auth.service';
-import { Product } from '../../shared/models/product.model';
+import { FavoriteApi } from '../../../core/api/favorite.api';
+import { CartStore }   from '../../../core/state/cart.store';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Product } from '../../../shared/models/product.model';
 
 @Component({
-  selector: 'app-favorites',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './favorites.page.html',
-  styleUrls: ['./favorites.page.scss']
+  styleUrl: './favorites.page.scss',
 })
 export class FavoritesPage implements OnInit {
-  private favoriteApi = inject(FavoriteApi);
-  private cart        = inject(CartStore);
-  private auth        = inject(AuthService);
-  private router      = inject(Router);
+  private readonly favoriteApi = inject(FavoriteApi);
+  private readonly cart        = inject(CartStore);
+  private readonly auth        = inject(AuthService);
+  private readonly router      = inject(Router);
 
-  favorites  = signal<Product[]>([]);
-  loading    = signal(true);
-  error      = signal<string | null>(null);
-  addedId    = signal<number | null>(null); // feedback visual al añadir al carrito
+  favorites = signal<Product[]>([]);
+  loading   = signal(true);
+  error     = signal<string | null>(null);
+  addedId   = signal<number | null>(null);
 
   userName = computed(() => this.auth.name() || 'FAVORITOS');
   count    = computed(() => this.favorites().length);
 
-ngOnInit(): void {
-  this.favoriteApi.getMyFavorites().subscribe({
-    next: (data: any[]) => {
-      // El backend devuelve productId en lugar de id — normalizamos
-      const mapped = data.map(item => ({ ...item, id: item.productId }));
-      this.favorites.set(mapped);
-      this.loading.set(false);
-    },
-    error: () => { this.error.set('Error al cargar favoritos.'); this.loading.set(false); }
-  });
-}
+  ngOnInit(): void {
+    this.favoriteApi.getMyFavorites().subscribe({
+      next: (data: any[]) => {
+        const mapped = data.map(item => ({ ...item, id: item.productId }));
+        this.favorites.set(mapped);
+        this.loading.set(false);
+      },
+      error: () => { this.error.set('Error al cargar favoritos.'); this.loading.set(false); }
+    });
+  }
 
   remove(product: Product): void {
     this.favoriteApi.removeFavorite(product.id).subscribe({

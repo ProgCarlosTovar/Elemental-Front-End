@@ -1,6 +1,5 @@
 $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-// ── LOGO ─────────────────────────────────────────────────────
 .co-logo {
   padding: 0 60px;
   height: 120px;
@@ -16,7 +15,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-// ── TÍTULO ───────────────────────────────────────────────────
 .co-title {
   font-size: 13px;
   font-weight: 400;
@@ -28,7 +26,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin-top: 40px;
 }
 
-// ── LAYOUT ───────────────────────────────────────────────────
 .co-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -44,7 +41,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin-left: 100px;
 }
 
-// ── CAJA DIRECCIÓN ───────────────────────────────────────────
 .co-address-box {
   border: 1px solid #1a1a1a;
   padding: 20px 24px;
@@ -104,7 +100,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   gap: 16px;
 }
 
-// ── SUGERENCIAS DIRECCIÓN ────────────────────────────────────
 .co-suggestions {
   background: #fff;
   border: 1px solid #e5e5e5;
@@ -133,7 +128,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   &:last-child { border-bottom: none; }
 }
 
-// ── MÉTODO DE PAGO ───────────────────────────────────────────
 .co-pay-section {
   &__title {
     font-size: 10px;
@@ -165,7 +159,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
-// ── STRIPE ───────────────────────────────────────────────────
 .co-stripe-wrapper {
   border-bottom: 1px solid #ccc;
   padding: 12px 0;
@@ -180,7 +173,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-family: $font;
 }
 
-// ── COLUMNA DERECHA — PRENDAS ────────────────────────────────
 .co-right {
   padding-top: 8px;
   overflow: hidden;
@@ -229,8 +221,8 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     display: block;
     object-fit: cover;
     object-position: top;
-    pointer-events: none;  // ← evita drag nativo de la imagen
-    -webkit-user-drag: none; // ← Safari
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
 
   &__info {
@@ -267,7 +259,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-// ── SCROLL INDICATOR ─────────────────────────────────────────
 .co-scroll-track {
   height: 1px;
   background: #e5e5e5;
@@ -279,12 +270,11 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 .co-scroll-thumb {
   height: 1px;
   background: #1a1a1a;
-  transition: width 0.3s ease;  // ← más lento para el efecto de carga
+  transition: width 0.3s ease;
   min-width: 8%;
   max-width: 100%;
 }
 
-// ── FOOTER FIJO ──────────────────────────────────────────────
 .co-footer {
   position: fixed;
   bottom: 0;
@@ -396,7 +386,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-// ── MODAL ÉXITO ──────────────────────────────────────────────
 .co-success {
   position: fixed;
   inset: 0;
@@ -449,7 +438,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-// ── ALERT ERROR ──────────────────────────────────────────────
 .alert-error {
   font-size: 11px;
   color: #c0392b;
@@ -506,7 +494,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-// ── Añadir al final de checkout.page.scss ──────────────────
 
 .co-saved-cards {
   margin-top: 16px;
@@ -579,8 +566,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     color: #666;
   }
 }
-
-// ── Guardar tarjeta ─────────────────────────────────────────
 
 .co-save-card {
   display: flex;

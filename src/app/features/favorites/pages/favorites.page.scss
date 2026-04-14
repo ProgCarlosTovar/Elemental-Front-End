@@ -4,14 +4,13 @@
   &__layout {
     display: grid;
     grid-template-columns: 220px 1fr;
-    min-height: calc(100vh - 60px); // altura del header shell
+    min-height: calc(100vh - 60px);
   }
 
-  // ── Sidebar ──────────────────────────────────────
 &__sidebar {
   padding: 48px 0 48px 48px;
   position: sticky;
-  top: 60px;         // altura del header shell
+  top: 60px;
   align-self: start;
   height: fit-content;
 }
@@ -46,9 +45,8 @@
     text-transform: uppercase;
   }
 
-  // ── Main / Grid ──────────────────────────────────
 &__main {
-  padding: 175px 0 80px 170px;  // espacio para el header y sidebar
+  padding: 175px 0 80px 170px;
   justify-content: center;
   align-items: flex-start;
   margin-left: -220px;
@@ -62,7 +60,6 @@
     row-gap: 40px;
   }
 
-  // ── Card ─────────────────────────────────────────
   &__card {
     display: flex;
     flex-direction: column;
@@ -87,7 +84,6 @@
     }
   }
 
-  // Badges
   &__badge {
     position: absolute;
     bottom: 0;
@@ -109,7 +105,6 @@
     }
   }
 
-  // Botón bookmark (quitar favorito)
 &__info-row {
   display: flex;
   align-items: flex-start;
@@ -135,7 +130,6 @@
   &:hover { opacity: 0.4; }
 }
 
-  // Info
   &__info {
     padding: 10px 0 8px;
     display: flex;
@@ -162,7 +156,6 @@
     margin: 0;
   }
 
-  // Botón añadir al carrito
   &__add {
     width: 100%;
     padding: 12px;
@@ -193,7 +186,6 @@
     }
   }
 
-  // ── Estados ──────────────────────────────────────
   &__loading {
     display: flex;
     justify-content: center;

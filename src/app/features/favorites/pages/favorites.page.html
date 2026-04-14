@@ -1,30 +1,24 @@
 <div class="fav">
 
-  <!-- ── Layout principal ── -->
   <div class="fav__layout">
 
-    <!-- Sidebar izquierdo -->
     <aside class="fav__sidebar">
       <div class="fav__sidebar-inner">
       </div>
     </aside>
 
-    <!-- Grid de favoritos -->
     <main class="fav__main">
 
-      <!-- Loading -->
       @if (loading()) {
         <div class="fav__loading">
           <div class="fav__spinner"></div>
         </div>
       }
 
-      <!-- Error -->
       @if (error()) {
         <div class="fav__error">{{ error() }}</div>
       }
 
-      <!-- Vacío -->
       @if (!loading() && !error() && favorites().length === 0) {
         <div class="fav__empty">
           <p class="fav__empty-title">Tu lista está vacía</p>
@@ -33,13 +27,11 @@
         </div>
       }
 
-      <!-- Grid -->
       @if (!loading() && favorites().length > 0) {
         <div class="fav__grid">
           @for (product of favorites(); track product.id) {
             <article class="fav__card">
 
-              <!-- Imagen -->
               <div class="fav__img-wrap" (click)="goToDetail(product.id)">
                 <img
                   class="fav__img"
@@ -48,14 +40,12 @@
                   loading="lazy"
                 />
 
-                <!-- Badge stock -->
                 @if (isOutOfStock(product)) {
                   <span class="fav__badge fav__badge--out">SIN STOCK</span>
                 } @else if (isLowStock(product)) {
                   <span class="fav__badge fav__badge--low">POCAS UNIDADES</span>
                 }
 
-                <!-- Botón quitar favorito (bookmark) -->
                 <button class="fav__bookmark" (click)="$event.stopPropagation(); remove(product)" title="Quitar de favoritos">
                   <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
@@ -63,20 +53,18 @@
                 </button>
               </div>
 
-              <!-- Info -->
-<div class="fav__info">
-  <div class="fav__info-row">
-    <p class="fav__name">{{ product.name | uppercase }}</p>
-    <button class="fav__bookmark" (click)="remove(product)" title="Quitar de favoritos">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
-      </svg>
-    </button>
-  </div>
-  <p class="fav__price">{{ product.price | number:'1.2-2' }} EUR</p>
-</div>
+              <div class="fav__info">
+                <div class="fav__info-row">
+                  <p class="fav__name">{{ product.name | uppercase }}</p>
+                  <button class="fav__bookmark" (click)="remove(product)" title="Quitar de favoritos">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/>
+                    </svg>
+                  </button>
+                </div>
+                <p class="fav__price">{{ product.price | number:'1.2-2' }} EUR</p>
+              </div>
 
-              <!-- Botón añadir -->
               <button
                 class="fav__add"
                 [class.fav__add--added]="addedId() === product.id"
@@ -93,8 +81,6 @@
           }
         </div>
       }
-
     </main>
   </div>
-
 </div>

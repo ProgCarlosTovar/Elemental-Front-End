@@ -30,7 +30,6 @@ export class OrderDetailPage implements OnInit, OnDestroy {
   loadingPayment = signal(false);
   payError       = signal<string | null>(null);
 
-  // ── Cancelación ───────────────────────────────────
   cancelling        = signal(false);
   cancelError       = signal<string | null>(null);
   showCancelConfirm = signal(false);
@@ -109,7 +108,6 @@ export class OrderDetailPage implements OnInit, OnDestroy {
     }
   }
 
-  // ── Cancelación ───────────────────────────────────
   cancelOrder(): void {
     const order = this.order();
     if (!order) return;

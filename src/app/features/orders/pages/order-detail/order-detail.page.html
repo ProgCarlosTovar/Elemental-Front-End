@@ -1,11 +1,9 @@
 <div class="od">
 
-  <!-- Loading -->
   @if (loading()) {
     <div class="od__loading"><div class="od__spinner"></div></div>
   }
 
-  <!-- Error -->
   @if (error()) {
     <div class="od__error">
       <p>{{ error() }}</p>
@@ -15,7 +13,6 @@
 
   @if (!loading() && order()) {
 
-    <!-- Header -->
     <div class="od__header">
       <div class="od__header-left">
         <a class="od__back" routerLink="/my/orders">← Mis pedidos</a>
@@ -29,7 +26,6 @@
 
     <div class="od__divider"></div>
 
-    <!-- Productos -->
     <div class="od__section">
       <h2 class="od__section-title">ARTÍCULOS</h2>
       <div class="od__items">
@@ -50,7 +46,6 @@
 
     <div class="od__divider"></div>
 
-    <!-- Pago pendiente + Cancelar (mismo bloque) -->
     @if (order()!.status === 'PENDING') {
       <div class="od__section">
         <h2 class="od__section-title">PAGO PENDIENTE</h2>
@@ -79,7 +74,6 @@
           </button>
         }
 
-        <!-- Cancelar — dentro del mismo bloque, separado visualmente -->
         <div class="od__cancel-wrap">
           @if (!showCancelConfirm()) {
             <button class="od__btn-cancel" (click)="showCancelConfirm.set(true)">
@@ -110,7 +104,6 @@
       <div class="od__divider"></div>
     }
 
-    <!-- Detalles -->
     <div class="od__section">
       <h2 class="od__section-title">DETALLES</h2>
       <div class="od__info">

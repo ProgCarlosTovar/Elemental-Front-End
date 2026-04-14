@@ -2,7 +2,6 @@
   padding: 186px 64px 80px 220px;
   max-width: 1300px;
 
-  // ── Header ───────────────────────────────────────
   &__header {
     display: flex;
     align-items: center;
@@ -27,7 +26,6 @@
     color: #bbb;
   }
 
-  // ── Estados ──────────────────────────────────────
   &__loading {
     display: flex;
     justify-content: flex-start;
@@ -90,7 +88,6 @@
     &:hover { opacity: 0.5; }
   }
 
-  // ── Lista ────────────────────────────────────────
   &__list {
     display: flex;
     flex-direction: column;
@@ -170,7 +167,6 @@
     }
   }
 
-  // ── Badges de estado ─────────────────────────────
   &__badge {
     display: inline-block;
     font-size: 9px;

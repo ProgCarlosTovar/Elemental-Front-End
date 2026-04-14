@@ -1,4 +1,4 @@
-// ── Layout ───────────────────────────────────────────────────
+
 .pg {
   &__head {
     display: flex; align-items: flex-start; justify-content: space-between;
@@ -10,7 +10,6 @@
   &__toolbar { display: flex; gap: 12px; margin-bottom: 24px; }
 }
 
-// ── Toggle vista ─────────────────────────────────────────────
 .view-toggle {
   display: flex;
   border: 1px solid #e4e4e7;
@@ -33,7 +32,6 @@
   }
 }
 
-// ── Búsqueda y filtro ────────────────────────────────────────
 .search-wrap { position: relative; flex: 1; max-width: 360px; }
 .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: #a1a1aa; pointer-events: none; }
 .search-input {
@@ -52,7 +50,6 @@
   &:focus { border-color: #111; }
 }
 
-// ── Botones ──────────────────────────────────────────────────
 .btn-primary {
   display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; background: #111;
   color: #fff; border: none; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;
@@ -69,13 +66,11 @@
 .btn-spinner { width: 11px; height: 11px; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-// ── Errores y estados ────────────────────────────────────────
 .alert-err { background: #fef2f2; border-left: 3px solid #dc2626; color: #b91c1c; padding: 10px 14px; font-size: 12px; margin-bottom: 16px; border-radius: 0 4px 4px 0; }
 .spinner-wrap { padding: 64px 0; display: flex; justify-content: center; }
 .spinner { width: 24px; height: 24px; border: 2px solid #e4e4e7; border-top-color: #111; border-radius: 50%; animation: spin 0.7s linear infinite; }
 .empty-state { padding: 80px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #a1a1aa; p { font-size: 13px; margin: 0; } }
 
-// ── GRID DE CARDS ────────────────────────────────────────────
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -99,7 +94,6 @@
     .product-card__overlay { opacity: 1; }
   }
 
-  // Imagen
   &__img-wrap {
     position: relative;
     aspect-ratio: 3 / 4;
@@ -146,7 +140,6 @@
     &:hover { border-color: #111; color: #111; }
   }
 
-  // Overlay con botones de acción
   &__overlay {
     position: absolute;
     top: 10px;
@@ -174,7 +167,6 @@
     &--del   { background: #fff; color: #dc2626; &:hover { background: #dc2626; color: #fff; } }
   }
 
-  // Badge fotos adicionales
   &__photos-badge {
     position: absolute;
     bottom: 10px;
@@ -191,7 +183,6 @@
     &:hover { background: rgba(0,0,0,0.85); }
   }
 
-  // Badge stock
   &__stock-badge {
     position: absolute;
     top: 10px;
@@ -206,7 +197,6 @@
     &--zero { background: rgba(254,242,242,0.92); color: #b91c1c; }
   }
 
-  // Info del producto
   &__info {
     padding: 14px 16px;
     display: flex;
@@ -238,7 +228,6 @@
   }
 }
 
-// ── Galería expandida ────────────────────────────────────────
 .gallery {
   display: flex;
   gap: 6px;
@@ -272,7 +261,6 @@
   }
 }
 
-// ── Vista lista ──────────────────────────────────────────────
 .tbl-wrap { background: #fff; border: 1px solid #e4e4e7; overflow-x: auto; border-radius: 8px; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
 .tbl__th {
@@ -325,14 +313,12 @@
   &--del   { color: #d4d4d8; &:hover { background: #fef2f2; border-color: #fca5a5; color: #dc2626; } }
 }
 
-// ── Toast ────────────────────────────────────────────────────
 .toast {
   position: fixed; bottom: 24px; right: 24px; background: #111; color: #fff;
   padding: 12px 18px; font-size: 11px; z-index: 300; display: flex; align-items: center; gap: 10px; border-radius: 8px;
   &__spinner { width: 12px; height: 12px; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
 }
 
-// ── Modal ────────────────────────────────────────────────────
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; animation: fade-in 0.2s ease; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .modal {

@@ -8,13 +8,11 @@ const STORAGE_KEY = 'elemental_cart';
 export class CartStore {
   private readonly itemsSig = signal<CartItem[]>(this.load());
 
-  // Public readonly signals
   items     = this.itemsSig.asReadonly();
   itemCount = computed(() => this.items().reduce((acc, i) => acc + i.quantity, 0));
   subtotal  = computed(() => this.items().reduce((acc, i) => acc + i.product.price * i.quantity, 0));
-  total     = computed(() => this.subtotal()); // Sin IVA por ahora (backend gestiona totales)
+  total     = computed(() => this.subtotal()); 
 
-  // ---- Mutations ----
 
   add(product: Product, quantity = 1, size?: string): void {
     const normSize = size ?? undefined;
@@ -53,14 +51,11 @@ export class CartStore {
 
   clear(): void { this.set([]); }
 
-  // ---- Private ----
-
   private set(items: CartItem[]): void {
     this.itemsSig.set(items);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
-      // localStorage quota exceeded — estado mantenido solo en memoria
     }
   }
 

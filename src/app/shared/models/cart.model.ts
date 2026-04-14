@@ -1,7 +1,7 @@
 import { Product } from './product.model';
 
 export interface CartItem {
-  id: number;          // product id usado como id del item
+  id: number;
   productId: number;
   product: Product;
   quantity: number;

@@ -5,7 +5,7 @@
         <img class="login-logo__icon" src="assets/img/Logo.png" alt="Elemental">
       </div>
       <h1 class="login-title">INICIA SESIÓN</h1>
-      <div class="alert-login" *ngIf="error">{{ error }}</div>
+      <div class="alert-login" *ngIf="error()">{{ error() }}</div>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="field">
           <input class="field__input" formControlName="email"
@@ -20,8 +20,8 @@
           <span class="field__error" *ngIf="touched('password')">Campo requerido</span>
         </div>
         <a class="forgot" routerLink="/forgot-password">¿Has olvidado tu contraseña?</a>
-        <button class="btn-login btn-login--primary" type="submit" [disabled]="loading">
-          {{ loading ? 'INICIANDO...' : 'INICIAR SESIÓN' }}
+        <button class="btn-login btn-login--primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'INICIANDO...' : 'INICIAR SESIÓN' }}
         </button>
         <a class="btn-login btn-login--secondary" routerLink="/register">REGÍSTRATE</a>
         <a class="privacy" href="#">Política de Privacidad</a>

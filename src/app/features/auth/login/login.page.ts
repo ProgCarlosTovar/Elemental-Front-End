@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,13 +11,12 @@ import { AuthService } from '../../../core/auth/auth.service';
   styleUrl: './login.page.scss',
 })
 export class LoginPage {
-  private fb  = inject(FormBuilder);
-  private auth = inject(AuthService);
-  private router = inject(Router);
-  private cdr = inject(ChangeDetectorRef);
+  private readonly fb     = inject(FormBuilder);
+  private readonly auth   = inject(AuthService);
+  private readonly router = inject(Router);
 
-  loading = false;
-  error: string | null = null;
+  loading = signal(false);
+  error   = signal<string | null>(null);
 
   form = this.fb.group({
     email:    ['', [Validators.required, Validators.email]],
@@ -31,21 +30,21 @@ export class LoginPage {
 
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    this.loading = true;
-    this.error   = null;
+    this.loading.set(true);
+    this.error.set(null);
 
     this.auth.login(this.form.getRawValue() as any).subscribe({
       next: () => {
-        this.loading = false;
-        this.cdr.detectChanges();
+        this.loading.set(false);
         this.router.navigateByUrl('/');
       },
       error: (e) => {
-        this.loading = false;
-        this.error = e?.status === 401 || e?.status === 403
-          ? 'Credenciales incorrectas. ¿No tienes cuenta? Regístrate abajo.'
-          : e?.error?.message ?? 'Error al iniciar sesión.';
-        this.cdr.detectChanges();
+        this.loading.set(false);
+        this.error.set(
+          e?.status === 401 || e?.status === 403
+            ? 'Credenciales incorrectas. ¿No tienes cuenta? Regístrate abajo.'
+            : e?.error?.message ?? 'Error al iniciar sesión.'
+        );
       },
     });
   }

@@ -7,15 +7,11 @@ import { MyShellComponent }    from './layouts/my-shell/my-shell.component';
 
 export const routes: Routes = [
 
-  // ════════════════════════════════════════════════
-  //  SHELL CLIENTE
-  // ════════════════════════════════════════════════
   {
     path: '',
     component: ShellComponent,
     children: [
 
-      // Público
       {
         path: '',
         loadComponent: () =>
@@ -53,7 +49,6 @@ export const routes: Routes = [
             .then(m => m.ResetPasswordPage),
       },
 
-      // Protegido USER
       {
         path: 'my',
         component: MyShellComponent,
@@ -99,13 +94,13 @@ export const routes: Routes = [
           {
             path: 'favorites',
             loadComponent: () =>
-              import('./features/favorites/favorites.page')
+              import('./features/favorites/pages/favorites.page')
                 .then(m => m.FavoritesPage),
           },
           {
             path: 'payment',
             loadComponent: () =>
-              import('./features/payment/payment.page')
+              import('./features/payment/pages/payment.page')
                 .then(m => m.PaymentPage),
           },
           {
@@ -124,9 +119,6 @@ export const routes: Routes = [
     ],
   },
 
-  // ════════════════════════════════════════════════
-  //  SHELL ADMIN  (sidebar oscuro, sin header cliente)
-  // ════════════════════════════════════════════════
   {
   path: 'admin',
   component: AdminShellComponent,

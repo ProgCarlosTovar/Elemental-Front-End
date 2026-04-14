@@ -1,6 +1,5 @@
 <div class="my-shell" [class.my-shell--no-sidebar]="!showSidebar()">
 
-  <!-- Sidebar -->
   @if (showSidebar()) {
     <aside class="my-shell__sidebar">
       <nav class="my-shell__nav">
@@ -28,7 +27,6 @@
     </aside>
   }
 
-  <!-- Contenido -->
   <main class="my-shell__content">
     <router-outlet />
   </main>

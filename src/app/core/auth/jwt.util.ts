@@ -1,6 +1,6 @@
 export interface JwtPayload {
   sub?: string;
-  role?: string;   // singular — el backend devuelve "role": "ROLE_USER"
+  role?: string;
   exp?: number;
   iat?: number;
 }
@@ -23,7 +23,7 @@ export function isExpired(token: string, nowSeconds = Math.floor(Date.now() / 10
 export interface JwtPayload {
   sub?: string;
   role?: string;
-  name?: string;  // ← añadir esta línea
+  name?: string;
   exp?: number;
   iat?: number;
 }

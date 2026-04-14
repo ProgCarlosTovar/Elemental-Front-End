@@ -126,7 +126,6 @@ $tablet:  1024px;
   }
 }
 
-// ── GRID PRINCIPAL ────────────────────────────────────────────
 .catalog__main {
   flex: 1;
   min-width: 0;
@@ -185,7 +184,6 @@ $tablet:  1024px;
   }
 }
 
-// ── CARD ──────────────────────────────────────────────────────
 .catalog__card {
   cursor: pointer;
   display: flex;
@@ -262,7 +260,6 @@ $tablet:  1024px;
   }
 }
 
-// ── LOADING ───────────────────────────────────────────────────
 .catalog__loading {
   display: flex;
   gap: 6px;
@@ -287,7 +284,6 @@ $tablet:  1024px;
   to   { transform: translateY(-8px); background: #000; }
 }
 
-// ── ERROR / VACÍO ─────────────────────────────────────────────
 .catalog__error,
 .catalog__empty {
   display: flex;

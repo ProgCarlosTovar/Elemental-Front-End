@@ -9,18 +9,17 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { environment } from '../../../../../environments/environment';
 
 @Component({
-  selector: 'app-product-detail',
   standalone: true,
   imports: [CommonModule, RouterLink, CurrencyPipe, UpperCasePipe],
   templateUrl: './product-detail.page.html',
   styleUrl: './product-detail.page.scss',
 })
 export class ProductDetailPage implements OnInit {
-  private route       = inject(ActivatedRoute);
-  private http        = inject(HttpClient);
-  private cartStore   = inject(CartStore);
-  private favoriteApi = inject(FavoriteApi);
-  private auth        = inject(AuthService);
+  private readonly route       = inject(ActivatedRoute);
+  private readonly http        = inject(HttpClient);
+  private readonly cartStore   = inject(CartStore);
+  private readonly favoriteApi = inject(FavoriteApi);
+  private readonly auth        = inject(AuthService);
 
   product      = signal<Product | null>(null);
   loading      = signal(true);
@@ -28,7 +27,7 @@ export class ProductDetailPage implements OnInit {
   showPopover  = signal(false);
   addedOk      = signal(false);
   isFav        = signal(false);
-  favLoading   = signal(false); // evita doble click mientras se llama a la API
+  favLoading   = signal(false);
 
   readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -49,11 +48,10 @@ export class ProductDetailPage implements OnInit {
       next: p => {
         this.product.set(p);
         this.loading.set(false);
-        // Si el usuario está autenticado, comprobar si ya es favorito
         if (this.auth.isAuthenticated()) {
           this.favoriteApi.getMyFavoriteIds().subscribe({
             next: ids => this.isFav.set(ids.includes(p.id)),
-            error: () => {} // silencioso, no crítico
+            error: () => {}
           });
         }
       },

@@ -1,6 +1,5 @@
 <section class="au">
 
-  <!-- ── Header ── -->
   <div class="au__header">
     <div class="au__header-left">
       <h1 class="au__title">USUARIOS</h1>
@@ -22,7 +21,6 @@
     </div>
   </div>
 
-  <!-- ── Controles ── -->
   <div class="au__controls">
     <div class="au__search-wrap">
       <svg class="au__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -43,7 +41,6 @@
     </div>
   </div>
 
-  <!-- ── Loading ── -->
   @if (loading()) {
     <div class="au__loading">
       <div class="au__spinner"></div>
@@ -51,7 +48,6 @@
     </div>
   }
 
-  <!-- ── Error ── -->
   @if (error()) {
     <div class="au__error">
       <span>{{ error() }}</span>
@@ -59,7 +55,6 @@
     </div>
   }
 
-  <!-- ── Tabla ── -->
   @if (!loading() && !error()) {
     @if (filteredUsers().length === 0) {
       <div class="au__empty">No se encontraron usuarios con ese criterio.</div>
@@ -117,9 +112,6 @@
 
 </section>
 
-<!-- ══════════════════════════════════════════════════
-     MODAL — EDICIÓN
-══════════════════════════════════════════════════ -->
 @if (editingUser()) {
   <div class="au-modal-backdrop" (click)="closeEdit()">
     <div class="au-modal" (click)="$event.stopPropagation()">
@@ -231,9 +223,6 @@
   </div>
 }
 
-<!-- ══════════════════════════════════════════════════
-     MODAL — CONFIRMAR BORRADO
-══════════════════════════════════════════════════ -->
 @if (deletingUser()) {
   <div class="au-modal-backdrop" (click)="closeDelete()">
     <div class="au-modal au-modal--danger" (click)="$event.stopPropagation()">

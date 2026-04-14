@@ -1,9 +1,8 @@
-<!-- ════ DRAWER FULLSCREEN ════ -->
+
 @if (menuOpen()) {
   <div class="sh-drawer">
     <div class="sh-drawer__body">
 
-      <!-- COLUMNA 1 — Categorías principales -->
       <nav class="sh-drawer__cats">
         @for (cat of navCategories; track cat.label) {
           <button
@@ -17,7 +16,6 @@
         }
       </nav>
 
-      <!-- COLUMNA 2 — Subcategorías -->
       @if (activeCategory() && activeCategory()!.subcategories.length > 0) {
         <div class="sh-drawer__subs" [class.sh-drawer__subs--visible]="subVisible()">
           <span class="sh-drawer__subs-header">{{ activeCategory()!.label }}</span>
@@ -35,7 +33,6 @@
 
 @if (showChrome()) {
 
-  <!-- HAMBURGER -->
   <button class="sh-hamburger" (click)="toggleMenu()" aria-label="Abrir menú">
     <span class="sh-hamburger__line"
           [class.sh-hamburger__line--top-open]="menuOpen()"></span>
@@ -45,12 +42,10 @@
           [class.sh-hamburger__line--bot-open]="menuOpen()"></span>
   </button>
 
-  <!-- LOGO CENTRADO -->
   <a class="sh-logo" routerLink="/">
     <img class="sh-logo__img" src="assets/img/Logo2.png" alt="ELEMENTAL" />
   </a>
 
-  <!-- NAV DERECHA -->
   <nav class="sh-nav-right">
 
     @if (!searchOpen()) {
@@ -83,12 +78,10 @@
 
 }
 
-<!-- CONTENIDO -->
 <main class="sh-main" [class.sh-main--fullscreen]="!showChrome()">
   <router-outlet></router-outlet>
 </main>
 
-<!-- FOOTER -->
 @if (showChrome()) {
   <footer class="sh-footer">
     <div class="sh-footer__inner">

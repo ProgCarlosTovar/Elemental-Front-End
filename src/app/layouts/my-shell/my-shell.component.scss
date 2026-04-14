@@ -8,7 +8,6 @@
 &--no-sidebar {
 grid-template-columns: 1fr;
   }
-  // ── Sidebar ──────────────────────────────────────
   &__sidebar {
     padding: 48px 32px 48px 34px;
     position: sticky;
@@ -76,9 +75,8 @@ grid-template-columns: 1fr;
     }
   }
 
-  // ── Contenido ────────────────────────────────────
   &__content {
-    min-width: 0; // evita overflow en grid
+    min-width: 0;
   }
 
   &__badge {

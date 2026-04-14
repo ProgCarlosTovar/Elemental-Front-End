@@ -1,6 +1,5 @@
 <div class="register-page">
 
-  <!-- HEADER con logo imagen -->
   <div class="register-header">
     <a routerLink="/login" class="register-header__back">
     </a>
@@ -9,11 +8,10 @@
     </a>
   </div>
 
-  <!-- CONTENIDO -->
   <div class="register-content">
     <h1 class="register-section">DATOS PERSONALES</h1>
 
-    <div class="alert-register" *ngIf="error">{{ error }}</div>
+    <div class="alert-register" *ngIf="error()">{{ error() }}</div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
@@ -73,8 +71,8 @@
         Debes aceptar las políticas de privacidad para continuar
       </span>
 
-      <button class="btn-register" type="submit" [disabled]="loading">
-        {{ loading ? 'CREANDO...' : 'CREAR CUENTA' }}
+      <button class="btn-register" type="submit" [disabled]="loading()">
+        {{ loading() ? 'CREANDO...' : 'CREAR CUENTA' }}
       </button>
 
     </form>

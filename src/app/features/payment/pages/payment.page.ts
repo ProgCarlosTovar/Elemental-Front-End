@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
-import { environment } from '../../../environments/environment';
+import { environment } from '../../../../environments/environment';
 
 interface PaymentMethod {
   id: string;
@@ -16,7 +16,6 @@ interface PaymentMethod {
 const API = `${environment.apiUrl}/api`;
 
 @Component({
-  selector: 'app-payment',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './payment.page.html',
@@ -128,23 +127,23 @@ export class PaymentPage implements OnInit, OnDestroy {
     }, 1500);
   }
 
-openConfirmDelete(id: string): void {
-  this.confirmDeleteId.set(id);
-}
+  openConfirmDelete(id: string): void {
+    this.confirmDeleteId.set(id);
+  }
 
-cancelDelete(): void {
-  this.confirmDeleteId.set(null);
-}
+  cancelDelete(): void {
+    this.confirmDeleteId.set(null);
+  }
 
-deleteMethod(id: string): void {
-  this.deletingId.set(id);
-  this.confirmDeleteId.set(null);
-  this.http.delete(`${API}/my/payment-methods/${id}`, { headers: this.headers })
-    .subscribe({
-      next:  () => { this.methods.update(list => list.filter(m => m.id !== id)); this.deletingId.set(null); },
-      error: () => this.deletingId.set(null)
-    });
-}
+  deleteMethod(id: string): void {
+    this.deletingId.set(id);
+    this.confirmDeleteId.set(null);
+    this.http.delete(`${API}/my/payment-methods/${id}`, { headers: this.headers })
+      .subscribe({
+        next:  () => { this.methods.update(list => list.filter(m => m.id !== id)); this.deletingId.set(null); },
+        error: () => this.deletingId.set(null)
+      });
+  }
 
   brandLabel(brand: string): string {
     const map: Record<string, string> = {

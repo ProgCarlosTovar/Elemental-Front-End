@@ -22,22 +22,19 @@ export interface EditUserForm {
 }
 
 @Component({
-  selector: 'app-admin-users',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './admin-users.page.html',
-  styleUrls: ['./admin-users.page.scss']
+  styleUrl: './admin-users.page.scss',
 })
 export class AdminUsersPage implements OnInit {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private readonly API = `${environment.apiUrl}/api`;
 
-  // ── Data ──────────────────────────────────────────
   users = signal<AdminUser[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
 
-  // ── Filtros ───────────────────────────────────────
   searchQuery = signal('');
   filterRole = signal<'ALL' | 'ROLE_USER' | 'ROLE_ADMIN'>('ALL');
 
@@ -59,7 +56,6 @@ export class AdminUsersPage implements OnInit {
   totalAdmins  = computed(() => this.users().filter(u => u.role === 'ROLE_ADMIN').length);
   totalClients = computed(() => this.users().filter(u => u.role === 'ROLE_USER').length);
 
-  // ── Modal edición ─────────────────────────────────
   editingUser  = signal<AdminUser | null>(null);
   editForm     = signal<EditUserForm>({ firstName: '', lastName: '', phone: '', role: '', newPassword: '' });
   saving       = signal(false);
@@ -67,14 +63,12 @@ export class AdminUsersPage implements OnInit {
   saveSuccess  = signal(false);
   showPassword = signal(false);
 
-  // ── Modal borrado ─────────────────────────────────
   deletingUser = signal<AdminUser | null>(null);
   deleting     = signal(false);
   deleteError  = signal<string | null>(null);
 
   ngOnInit(): void { this.loadUsers(); }
 
-  // ── Carga ─────────────────────────────────────────
   loadUsers(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -85,7 +79,6 @@ export class AdminUsersPage implements OnInit {
       });
   }
 
-  // ── Helpers ───────────────────────────────────────
   fullName(user: AdminUser): string {
     const parts = [user.firstName, user.lastName].filter(Boolean);
     return parts.length ? parts.join(' ') : '—';
@@ -94,7 +87,6 @@ export class AdminUsersPage implements OnInit {
   onSearch(value: string): void { this.searchQuery.set(value); }
   setFilter(role: 'ALL' | 'ROLE_USER' | 'ROLE_ADMIN'): void { this.filterRole.set(role); }
 
-  // ── Edición ───────────────────────────────────────
   openEdit(user: AdminUser): void {
     this.editingUser.set(user);
     this.editForm.set({
@@ -143,12 +135,11 @@ export class AdminUsersPage implements OnInit {
   }
 
   onPhoneInput(input: HTMLInputElement): void {
-    const clean = input.value.replace(/\D/g, '').slice(0, 9);
+    const clean = input.value.replaceAll(/\D/g, '').slice(0, 9);
     input.value = clean;
     this.updateForm('phone', clean);
   }
 
-  // ── Borrado ───────────────────────────────────────
   openDelete(user: AdminUser): void { this.deletingUser.set(user); this.deleteError.set(null); }
   closeDelete(): void { if (!this.deleting()) this.deletingUser.set(null); }
 

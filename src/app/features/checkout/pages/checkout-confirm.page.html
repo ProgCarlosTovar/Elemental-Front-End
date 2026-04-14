@@ -1,0 +1,26 @@
+<div class="container-el page confirm-page">
+  <div class="confirm-box" *ngIf="order()">
+    <div class="confirm-box__icon">✓</div>
+    <h1 class="confirm-box__title">Pedido confirmado</h1>
+    <p class="confirm-box__id">Nº {{ order()!.id }}</p>
+    <p class="confirm-box__text">
+      Hemos recibido tu pedido. Recibirás una confirmación en
+      <strong>{{ order()!.customerEmail }}</strong>.
+    </p>
+    <div class="confirm-box__detail">
+      <div class="confirm-row" *ngFor="let item of order()!.items">
+        <span>{{ item.productName }} × {{ item.quantity }}</span>
+        <span>{{ item.unitPrice * item.quantity | number:'1.2-2' }} €</span>
+      </div>
+      <hr>
+      <div class="confirm-row confirm-row--total">
+        <span>Total</span>
+        <span>{{ order()!.totalAmount | number:'1.2-2' }} €</span>
+      </div>
+    </div>
+    <div class="confirm-box__actions">
+      <a class="btn-confirm btn-confirm--primary" routerLink="/my/orders">Ver mis pedidos</a>
+      <a class="btn-confirm btn-confirm--secondary" routerLink="/">Seguir comprando</a>
+    </div>
+  </div>
+</div>

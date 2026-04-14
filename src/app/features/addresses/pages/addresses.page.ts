@@ -45,8 +45,6 @@ export class AddressesPage implements OnInit {
     });
   }
 
-  // ── Autocompletado OpenStreetMap ────────────────────────────
-
   onStreetInput(value: string) {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
     if (value.length < 4) { this.searchResults.set([]); return; }
@@ -67,8 +65,6 @@ export class AddressesPage implements OnInit {
     this.searchResults.set([]);
   }
 
-  // ── Guardar dirección ───────────────────────────────────────
-
   save() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving.set(true);
@@ -84,8 +80,6 @@ export class AddressesPage implements OnInit {
         error: () => this.saving.set(false),
       });
   }
-
-  // ── Eliminar ────────────────────────────────────────────────
 
   requestDelete(id: number) {
     this.error.set(null);

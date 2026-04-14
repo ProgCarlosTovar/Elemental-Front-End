@@ -37,7 +37,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private readonly notificationService = inject(NotificationService);
   readonly cart = inject(CartStore);
 
-  // ── Signals ────────────────────────────────────────────────
+
   loading       = signal(false);
   error         = signal<string | null>(null);
   step          = signal<'form' | 'payment'>('form');
@@ -47,19 +47,16 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   searchResults = signal<any[]>([]);
   scrollThumb   = signal(0);
 
-  // ── Direcciones guardadas ──────────────────────────────────
   savedAddresses   = signal<Address[]>([]);
   selectedAddrId   = signal<number | null>(null);
   useNewAddr       = signal(false);
   saveAddress      = signal(false);
 
-  // ── Tarjetas guardadas ─────────────────────────────────────
   savedCards     = signal<SavedCard[]>([]);
   selectedCardId = signal<string | null>(null);
   saveNewCard    = signal(false);
   useNewCard     = signal(false);
 
-  // ── Computed ───────────────────────────────────────────────
   shipping          = computed(() => this.cart.total() >= 30 ? 0 : 4.95);
   shippingLabel     = computed(() => this.cart.total() >= 30 ? 'GRATUITO' : '4,95 EUR');
   subtotal          = computed(() => this.cart.total());
@@ -69,7 +66,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   hasSavedAddresses = computed(() => this.savedAddresses().length > 0);
   showAddressForm   = computed(() => !this.hasSavedAddresses() || this.useNewAddr());
 
-  // ── Private ────────────────────────────────────────────────
   private stripe: Stripe | null = null;
   private elements: StripeElements | null = null;
   private cardElement: StripeCardElement | null = null;
@@ -87,8 +83,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     postalCode: ['', Validators.required],
     country:    ['España', Validators.required],
   });
-
-  // ── Lifecycle ──────────────────────────────────────────────
 
   ngAfterViewInit(): void {
     const el = this.itemsGridRef?.nativeElement;
@@ -108,8 +102,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.elements    = null;
     this.stripe      = null;
   }
-
-  // ── Tarjetas guardadas ─────────────────────────────────────
 
   private loadSavedCards(): void {
     this.http.get<SavedCard[]>(`${API}/my/payment-methods`).subscribe({
@@ -166,8 +158,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     return map[brand.toLowerCase()] ?? brand.toUpperCase();
   }
 
-  // ── Formulario ─────────────────────────────────────────────
-
   t(field: string): boolean {
     const c = this.addressForm.get(field)!;
     return c.invalid && (c.dirty || c.touched);
@@ -179,7 +169,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     firstInvalid?.focus();
   }
 
-  // ── Autocomplete dirección ─────────────────────────────────
 
   onStreetInput(value: string): void {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
@@ -201,7 +190,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.searchResults.set([]);
   }
 
-  // ── Fecha estimada ─────────────────────────────────────────
 
   getDeliveryDate(): string {
     const date = new Date();
@@ -215,8 +203,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
     return `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
   }
-
-  // ── Drag to scroll ─────────────────────────────────────────
 
   onMouseDown(e: MouseEvent): void {
     this.isDragging    = true;
@@ -239,10 +225,8 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.scrollThumb.set(max > 0 ? (el.scrollLeft / max) * 100 : 0);
   }
 
-  // ── Pago ───────────────────────────────────────────────────
 
   selectCard(): void {
-    // Validar formulario solo si el usuario escribe una dirección nueva
     if (this.showAddressForm()) {
       if (this.addressForm.invalid) {
         this.addressForm.markAllAsTouched();
@@ -282,12 +266,10 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       switchMap(() => {
         const base: any = { payMethod: 'TARJETA', items: [], total: this.total(), totalAmount: this.total() };
 
-        // Caso 1: dirección guardada seleccionada
         if (!this.showAddressForm() && this.selectedAddrId() !== null) {
           return this.orderApi.create({ ...base, addressId: this.selectedAddrId()! });
         }
 
-        // Caso 2: dirección nueva + checkbox guardar → guardar primero, luego pedido
         if (this.saveAddress()) {
           return this.http.post<any>(`${API}/my/addresses`, {
             street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
@@ -296,7 +278,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
           );
         }
 
-        // Caso 3: dirección nueva sin guardar → inline en el pedido
         return this.orderApi.create({
           ...base, street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
         });
@@ -312,8 +293,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       },
     });
   }
-
-  // ── Stripe ─────────────────────────────────────────────────
 
   private initStripePayment(orderId: number): void {
     this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, { orderId }).pipe(
@@ -367,7 +346,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.loading.set(true);
     this.error.set(null);
 
-    // ── Pagar con tarjeta guardada ──────────────────────────
     if (this.selectedCardId() && !this.useNewCard()) {
       const { error, paymentIntent } = await this.stripe.confirmCardPayment(
         this.clientSecret,
@@ -384,7 +362,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       return;
     }
 
-    // ── Pagar con tarjeta nueva ─────────────────────────────
     if (!this.cardElement) return;
 
     const { error, paymentIntent } = await this.stripe.confirmCardPayment(

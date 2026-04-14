@@ -1,6 +1,5 @@
 <div class="catalog">
 
-  <!-- ── SIDEBAR IZQUIERDO — Filtros verticales ─────────── -->
   <aside class="catalog__sidebar">
     <nav class="catalog__sidebar-nav">
       <button
@@ -22,7 +21,6 @@
     </nav>
   </aside>
 
-  <!-- ── GRID PRINCIPAL ────────────────────────────────── -->
   <main class="catalog__main">
 
     @if (loading()) {
@@ -50,7 +48,6 @@
           @for (product of filtered(); track product.id) {
             <div class="catalog__card" (click)="goToProduct(product.id)">
 
-              <!-- Imagen -->
               <div class="catalog__card-img">
                 @if (getImageSrc(product.imageUrl)) {
                   <img
@@ -64,7 +61,6 @@
                 }
               </div>
 
-              <!-- Info -->
               <div class="catalog__card-info">
                 <span class="catalog__card-name">{{ product.name | uppercase }}</span>
                 <span class="catalog__card-price">{{ product.price | number:'1.2-2' }} €</span>
@@ -77,5 +73,4 @@
     }
 
   </main>
-
 </div>

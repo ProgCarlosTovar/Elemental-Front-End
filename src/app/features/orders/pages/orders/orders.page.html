@@ -1,6 +1,5 @@
 <div class="or">
 
-  <!-- Header -->
   <div class="or__header">
     <h1 class="or__title">MIS PEDIDOS</h1>
     @if (!loading() && orders().length > 0) {
@@ -8,19 +7,16 @@
     }
   </div>
 
-  <!-- Loading -->
   @if (loading()) {
     <div class="or__loading">
       <div class="or__spinner"></div>
     </div>
   }
 
-  <!-- Error -->
   @if (error()) {
     <p class="or__error">{{ error() }}</p>
   }
 
-  <!-- Vacío -->
   @if (!loading() && !error() && orders().length === 0) {
     <div class="or__empty">
       <p class="or__empty-title">AÚN NO TIENES PEDIDOS</p>
@@ -29,11 +25,10 @@
     </div>
   }
 
-  <!-- Lista -->
+
   @if (!loading() && orders().length > 0) {
     <div class="or__list">
 
-      <!-- Cabecera columnas -->
       <div class="or__cols">
         <span>PEDIDO</span>
         <span>FECHA</span>

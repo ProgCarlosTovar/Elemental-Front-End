@@ -1,6 +1,3 @@
-// ══════════════════════════════════════════════════════════════
-//  ELEMENTAL · product-detail.page.scss
-// ══════════════════════════════════════════════════════════════
 
 $black:    #000;
 $white:    #fff;
@@ -12,17 +9,14 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 .pd { font-family: $font; }
 .pd__view { 
   padding: 140px 238px; 
-  // El scroll ocurre aqui — necesario para que sticky funcione
 }
 
 .pd__main-content {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  // Sin min-height aqui — el sticky funciona solo con el scroll del body
 }
 
-// ── Imagen hero ───────────────────────────────────────────────
 .pd__main-image { flex: 1; min-width: 0; }
 
 .pd__img--hero {
@@ -38,7 +32,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   background: $gray-bg;
 }
 
-// ── Sidebar ───────────────────────────────────────────────────
 .pd__sidebar {
   width: 534px;
   flex-shrink: 0;
@@ -51,10 +44,9 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .pd__sidebar-inner {
-  padding: 22vh 40px 48px;   // ~1/3 desde arriba como Zara
+  padding: 22vh 40px 48px;
 }
 
-// ── Header: nombre + precio + favorito ───────────────────────
 .pd__header-row {
   display: flex;
   align-items: flex-start;
@@ -81,7 +73,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin: 0;
 }
 
-// ── Favorito ─────────────────────────────────────────────────
 .pd__fav-btn {
   background: none;
   border: none;
@@ -99,7 +90,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   &--active svg path { fill: $black; }
 }
 
-// ── Divisor — aseguramos que sea visible ─────────────────────
 .pd__divider {
   display: block !important;
   border: none !important;
@@ -109,7 +99,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   opacity: 1 !important;
 }
 
-// ── Talla seleccionada ────────────────────────────────────────
 .pd__selected-size {
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -118,7 +107,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin-bottom: 12px;
 }
 
-// ── Botón AÑADIR ─────────────────────────────────────────────
 .pd__add-wrap {
   position: relative;
   margin-bottom: 32px;
@@ -165,7 +153,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   100% { transform: scale(1); opacity: 1; }
 }
 
-// ── Popover tallas ────────────────────────────────────────────
 .pd__popover-overlay {
   position: fixed;
   inset: 0;
@@ -231,7 +218,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   &:hover { background: #f8f8f8; }
 }
 
-// ── Descripción ───────────────────────────────────────────────
 .pd__desc {
   font-size: 11px;
   line-height: 1.9;
@@ -240,7 +226,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   letter-spacing: 0.02em;
 }
 
-// ── Imágenes secundarias ──────────────────────────────────────
 .pd__secondary-content { margin-top: 112px; }
 
 .pd__extra-images {
@@ -260,7 +245,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   display: block;
 }
 
-// ── Breadcrumb ────────────────────────────────────────────────
+
 .pd__breadcrumb {
   display: flex;
   align-items: center;
@@ -276,7 +261,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 .pd__sep { margin: 0 6px; }
 
-// ── Loading ───────────────────────────────────────────────────
 .pd-loading {
   display: flex;
   gap: 6px;

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,12 +11,12 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './forgot-password.page.scss',
 })
 export class ForgotPasswordPage {
-  private fb   = inject(FormBuilder);
-  private http = inject(HttpClient);
+  private readonly fb   = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
 
-  loading = false;
-  error: string | null = null;
-  sent = false;
+  loading = signal(false);
+  error   = signal<string | null>(null);
+  sent    = signal(false);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -29,11 +29,11 @@ export class ForgotPasswordPage {
 
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    this.loading = true;
-    this.error   = null;
+    this.loading.set(true);
+    this.error.set(null);
     this.http.post('http://localhost:8080/api/auth/forgot-password', { email: this.form.value.email }).subscribe({
-      next: () => { this.loading = false; this.sent = true; },
-      error: () => { this.loading = false; this.sent = true; }, // no revelar si email existe
+      next:  () => { this.loading.set(false); this.sent.set(true); },
+      error: () => { this.loading.set(false); this.sent.set(true); }, // no revelar si email existe
     });
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
@@ -17,15 +17,15 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   styleUrl: './reset-password.page.scss',
 })
 export class ResetPasswordPage implements OnInit {
-  private fb    = inject(FormBuilder);
-  private http  = inject(HttpClient);
-  private route = inject(ActivatedRoute);
-  private cdr = inject(ChangeDetectorRef);
+  private readonly fb    = inject(FormBuilder);
+  private readonly http  = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
 
-  loading    = false;
-  error: string | null = null;
-  done       = false;
-  tokenError = false;
+  loading    = signal(false);
+  error      = signal<string | null>(null);
+  done       = signal(false);
+  tokenError = signal(false);
+
   private token = '';
 
   form = this.fb.group({
@@ -35,7 +35,7 @@ export class ResetPasswordPage implements OnInit {
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('token') ?? '';
-    if (!this.token) this.tokenError = true;
+    if (!this.token) this.tokenError.set(true);
   }
 
   touched(field: string) {
@@ -48,21 +48,20 @@ export class ResetPasswordPage implements OnInit {
 
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    this.loading = true;
-    this.error   = null;
+    this.loading.set(true);
+    this.error.set(null);
     this.http.post('http://localhost:8080/api/auth/reset-password', {
-    token: this.token,
-    newPassword: this.form.value.password,
+      token: this.token,
+      newPassword: this.form.value.password,
     }).subscribe({
-      next: () => { this.loading = false; this.done = true; this.cdr.detectChanges();},
+      next: () => { this.loading.set(false); this.done.set(true); },
       error: (e) => {
-        this.loading = false;
+        this.loading.set(false);
         if (e?.status === 404) {
-          this.tokenError = true;
+          this.tokenError.set(true);
         } else {
-          this.error = 'Error al restablecer la contraseña.';
+          this.error.set('Error al restablecer la contraseña.');
         }
-        this.cdr.detectChanges();
       },
     });
   }
