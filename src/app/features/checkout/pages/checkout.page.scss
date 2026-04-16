@@ -10,7 +10,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   a { display: inline-block; }
 
   &__img {
-    height: 55px;
+    height: 28px;
     width: auto;
   }
 }
@@ -445,6 +445,85 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   border-left: 2px solid #c0392b;
   padding: 10px 14px;
 }
+// ── Tablet ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .co-logo {
+    padding: 0 32px;
+    margin-left: 0;
+    height: 80px;
+  }
+
+  .co-title {
+    padding: 0 32px;
+    margin-left: 0;
+    margin-top: 24px;
+  }
+
+  .co-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    padding: 15px 32px;
+    padding-bottom: 120px;
+  }
+
+  .co-left {
+    margin-left: 0;
+  }
+
+  .co-footer {
+    padding: 20px 32px;
+    gap: 24px;
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .co-logo {
+    padding: 0 20px;
+    height: 64px;
+    margin-left: 0;
+  }
+
+  .co-title {
+    padding: 0 20px;
+    margin-left: 0;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .co-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 15px 20px 140px;
+  }
+
+  .co-left { margin-left: 0; }
+
+  .co-pay-methods {
+    flex-wrap: wrap;
+  }
+
+  .co-pay-btn {
+    width: 130px;
+    height: 80px;
+  }
+
+  .co-footer {
+    padding: 16px 20px;
+    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+
+    &__left { align-items: stretch; }
+
+    &__btn {
+      padding: 14px 24px;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+}
+
 .co-address-box__free--paid {
   color: #1a1a1a;
   font-weight: 500;

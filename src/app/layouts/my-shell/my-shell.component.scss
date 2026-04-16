@@ -1,13 +1,12 @@
-
 .my-shell {
   display: grid;
   grid-template-columns: 220px 1fr;
   background: #fff;
 
-
-&--no-sidebar {
-grid-template-columns: 1fr;
+  &--no-sidebar {
+    grid-template-columns: 1fr;
   }
+
   &__sidebar {
     padding: 48px 32px 48px 34px;
     position: sticky;
@@ -16,9 +15,6 @@ grid-template-columns: 1fr;
     height: fit-content;
     width: 300px;
   }
-  &--no-sidebar {
-  grid-template-columns: 1fr;
-}
 
   &__username {
     font-size: 11px;
@@ -48,12 +44,10 @@ grid-template-columns: 1fr;
     border: none;
     background: none;
 
-    &:hover:not(&--disabled) {
-      color: #111;
-    }
+    &:hover:not(&--disabled) { color: #111; }
 
     &--active {
-      color: #000000;
+      color: #000;
       font-weight: 600;
     }
 
@@ -70,9 +64,7 @@ grid-template-columns: 1fr;
     color: #bbb;
     flex-shrink: 0;
 
-    .my-shell__link--active & {
-      color: #000000;
-    }
+    .my-shell__link--active & { color: #000; }
   }
 
   &__content {
@@ -95,4 +87,63 @@ grid-template-columns: 1fr;
     margin-left: 4px;
     line-height: 1;
   }
+}
+
+// ── Tablet ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .my-shell {
+    grid-template-columns: 180px 1fr;
+
+    &--no-sidebar { grid-template-columns: 1fr; }
+  }
+
+  .my-shell__sidebar {
+    width: 180px;
+    padding: 32px 20px 32px 24px;
+    top: 108px;
+  }
+}
+
+// ── Móvil ─────────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .my-shell {
+    display: flex;
+    flex-direction: column;
+
+    &--no-sidebar { display: flex; }
+  }
+
+  .my-shell__sidebar {
+    position: static;
+    width: 100%;
+    padding: 55px 10px 0;
+    top: 0;
+    border-bottom: 0px solid #f0f0f0;
+    background: #fff;
+    z-index: 10;
+  }
+
+  .my-shell__username { display: none; }
+
+  .my-shell__nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 12px;
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  .my-shell__link {
+    padding: 6px 14px;
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid transparent;
+
+    &--active { border-bottom-color: #000; }
+  }
+
+  .my-shell__idx { display: none; }
 }

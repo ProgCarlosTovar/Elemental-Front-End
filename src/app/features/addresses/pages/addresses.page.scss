@@ -301,3 +301,29 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+// ── Tablet ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .addr {
+    padding: 100px 48px 64px;
+    margin-right: 0;
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .addr {
+    padding: 24px 25px 64px;
+    margin-right: 0;
+
+    &__confirm {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__confirm-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+}

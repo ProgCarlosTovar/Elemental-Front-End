@@ -4,9 +4,9 @@
 
 $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-// ── Breakpoints ───────────────────────────────────────────────
-$mobile:  767px;
+$desktop: 1025px;
 $tablet:  1024px;
+$mobile:  767px;
 
 // ── LAYOUT PRINCIPAL ──────────────────────────────────────────
 .catalog {
@@ -14,13 +14,9 @@ $tablet:  1024px;
   flex-direction: row;
   min-height: 100vh;
   font-family: $font;
-
-  @media (max-width: $mobile) {
-    flex-direction: column;
-  }
 }
 
-// ── SIDEBAR IZQUIERDO ─────────────────────────────────────────
+// ── SIDEBAR (solo desktop >1024px) ────────────────────────────
 .catalog__sidebar {
   width: 280px;
   flex-shrink: 0;
@@ -29,24 +25,13 @@ $tablet:  1024px;
   height: 100vh;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-top: 80px;   // espacio para el nav fixed
+  padding-top: 80px;
   padding-left: 20px;
-
 
   &::-webkit-scrollbar { display: none; }
 
   @media (max-width: $tablet) {
-    width: 200px;
-    padding-left: 16px;
-  }
-
-  @media (max-width: $mobile) {
-    width: 100%;
-    height: auto;
-    position: static;
-    padding: 100px 16px 0;
-    overflow-x: auto;
-    overflow-y: visible;
+    display: none;
   }
 }
 
@@ -54,18 +39,8 @@ $tablet:  1024px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding-right: 0px;
-
   margin-top: 71px;
   margin-left: 10px;
-
-  @media (max-width: $mobile) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-    padding-bottom: 12px;
-  }
 }
 
 .catalog__sidebar-btn {
@@ -86,19 +61,6 @@ $tablet:  1024px;
     .catalog__sidebar-num   { color: #000; }
     .catalog__sidebar-label { color: #000; font-weight: 500; }
   }
-
-  @media (max-width: $mobile) {
-    border: 1px solid #ddd;
-    padding: 6px 12px;
-    gap: 4px;
-
-    &--active {
-      border-color: #000;
-      background: #000;
-      .catalog__sidebar-num   { color: #fff; }
-      .catalog__sidebar-label { color: #fff; }
-    }
-  }
 }
 
 .catalog__sidebar-num {
@@ -107,10 +69,6 @@ $tablet:  1024px;
   color: #bbb;
   white-space: nowrap;
   flex-shrink: 0;
-
-  @media (max-width: $mobile) {
-    display: none;
-  }
 }
 
 .catalog__sidebar-label {
@@ -119,13 +77,64 @@ $tablet:  1024px;
   text-transform: uppercase;
   color: #bbb;
   white-space: nowrap;
+}
 
-  @media (max-width: $mobile) {
-    font-size: 10px;
-    letter-spacing: 0.08em;
+// ── CHIPS tablet/móvil (ocultos en desktop) ───────────────────
+.catalog__chips {
+  display: none;
+
+  @media (max-width: $tablet) {
+    display: block;
+    position: fixed;
+    top: 48px;       // altura del header shell
+    left: 0;
+    right: 0;
+    z-index: 90;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
   }
 }
 
+.catalog__chips-inner {
+  display: flex;
+  gap: 8px;
+  padding: px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.catalog__chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border: 1px solid #ddd;
+  background: none;
+  font-family: $font;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #888;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: #000;
+    color: #000;
+  }
+
+  &--active {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+  }
+}
+
+// ── MAIN CONTENT ──────────────────────────────────────────────
 .catalog__main {
   flex: 1;
   min-width: 0;
@@ -140,18 +149,18 @@ $tablet:  1024px;
     justify-content: flex-start;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: $tablet) {
     margin-left: 0;
-    padding-top: 120px;
+    padding-top: 90px;
     justify-content: flex-start;
   }
 
-  @media (max-width: 767px) {
-    margin-left: 0;
-    padding-top: 16px;
+  @media (max-width: $mobile) {
+    padding-top: 40px;
   }
 }
 
+// ── GRID ──────────────────────────────────────────────────────
 .catalog__grid {
   display: grid;
   grid-template-columns: repeat(3, 370px);
@@ -168,22 +177,23 @@ $tablet:  1024px;
     padding: 0 24px;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: $tablet) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    row-gap: 48px;
+    gap: 24px;        // ← era 16px
+    row-gap: 64px;    // ← era 48px
     width: 100%;
-    padding: 0 24px;
+    padding: 0 24px;  // ← era 0 16px
   }
 
-  @media (max-width: 767px) {
-    grid-template-columns: repeat(2, 1fr);
+  @media (max-width: $mobile) {
+    grid-template-columns: repeat(1, 1fr);
     gap: 10px;
     row-gap: 24px;
-    padding: 0 12px 48px;
+    padding:  12px 64px;
   }
 }
 
+// ── CARD ──────────────────────────────────────────────────────
 .catalog__card {
   cursor: pointer;
   display: flex;
@@ -229,7 +239,7 @@ $tablet:  1024px;
   gap: 8px;
 
   @media (max-width: $mobile) {
-    padding: 8px 2px 12px;
+    padding: 6px 2px 10px;
   }
 }
 
@@ -254,12 +264,9 @@ $tablet:  1024px;
   color: #888;
   white-space: nowrap;
   flex-shrink: 0;
-
-  @media (max-width: $mobile) {
-    font-size: 10px;
-  }
 }
 
+// ── ESTADOS ───────────────────────────────────────────────────
 .catalog__loading {
   display: flex;
   gap: 6px;

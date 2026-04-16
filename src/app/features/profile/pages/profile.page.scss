@@ -116,10 +116,19 @@
   }
 }
 
+// ── Tablet ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .profile-layout {
+    padding: 100px 48px;
+    gap: 48px;
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .profile-layout {
     grid-template-columns: 1fr;
-    padding: 32px 24px;
+    padding: 32px 25px 25px;
     gap: 40px;
   }
 }

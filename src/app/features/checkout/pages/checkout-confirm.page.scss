@@ -100,3 +100,25 @@
     &:hover { background: #1a1a1a; color: #fff; }
   }
 }
+
+// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .confirm-page {
+    padding: 0 20px;
+  }
+
+  .confirm-box {
+    padding: 32px 0;
+
+    &__actions {
+      flex-direction: column;
+    }
+  }
+
+  .btn-confirm {
+    width: 100%;
+    text-align: center;
+    display: block;
+    box-sizing: border-box;
+  }
+}

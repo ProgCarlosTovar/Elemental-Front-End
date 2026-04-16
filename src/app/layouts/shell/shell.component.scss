@@ -1,102 +1,84 @@
+// ================================================================
+//  ELEMENTAL — shell.component.scss
+// ================================================================
 
 $header-h: 48px;
-$font:      'Helvetica Neue', Helvetica, Arial, sans-serif;
-$black:     #000;
-$white:     #fff;
-$gray-mid:  #888;
+$font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
+$black:    #000;
+$white:    #fff;
+$gray-mid: #888;
 
+$tablet: 1024px;
+$mobile: 767px;
+
+// ── Utilidades responsive ─────────────────────────────────────
+.sh-hide-mobile {
+  @media (max-width: $mobile) { display: none !important; }
+}
+.sh-show-mobile {
+  display: none !important;
+  @media (max-width: $mobile) { display: flex !important; }
+}
+
+// ── HEADER ────────────────────────────────────────────────────
 .sh-header {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  height: $header-h;
+  height: 90px;
   background: $white;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 0px solid #f0f0f0;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  padding: 0 20px;
+  padding: 27px 0 27px 75px;
   font-family: $font;
 
+  @media (max-width: $mobile) {
+    padding: 25px 0 23px 50px;
+  }
+
+  // Izquierda: hamburger + logo
   &__left {
     display: flex;
+    flex-direction: row;
     align-items: center;
+    gap: 12px;
   }
 
-  &__hamburger {
-    background: none;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 6px;
-
-    span {
-      display: block;
-      width: 22px;
-      height: 1.5px;
-      background: $black;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-
-    &--open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
-    &--open span:nth-child(2) { opacity: 0; }
-    &--open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-
-    &:hover span { opacity: 0.5; }
-  }
-
+  // Logo pegado al hamburger
   &__logo {
     display: flex;
     align-items: center;
-    justify-content: center;
     text-decoration: none;
   }
 
   &__logo-img {
-    height: 28px;
+    height: 40px;
     width: auto;
     display: block;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    color: $black;
+
+    @media (max-width: $mobile) {
+      height: 30px;
+      padding-right: 0px;
+    }
   }
 
+  // Derecha
   &__right {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 20px;
-  }
+    padding-right: 40px;
+    
 
-  &__search {
-    display: flex;
-    align-items: center;
-  }
-
-  &__search-input {
-    border: none;
-    border-bottom: 1px solid transparent;
-    background: transparent;
-    font-family: $font;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: $black;
-    width: 120px;
-    padding: 2px 0;
-    outline: none;
-    transition: border-color 0.2s, width 0.3s;
-
-    &::placeholder { color: $gray-mid; }
-
-    &:focus {
-      border-bottom-color: $black;
-      width: 180px;
+    @media (max-width: $tablet) {
+      padding-right: 20px;
     }
   }
 
+  // Links de texto
   &__link {
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -104,54 +86,239 @@ $gray-mid:  #888;
     text-decoration: none;
     color: $black;
     white-space: nowrap;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: $font;
+    padding: 0;
 
     &:hover { text-decoration: underline; }
 
-    &--cta {
-      border: 1px solid $black;
-      padding: 6px 12px;
+    &--admin {
+      color: $gray-mid;
       font-size: 10px;
-      transition: background 0.2s, color 0.2s;
+    }
 
-      &:hover {
-        background: $black;
-        color: $white;
-        text-decoration: none;
-      }
+    @media (max-width: $tablet) {
+      font-size: 11px;
+      letter-spacing: 0.06em;
     }
   }
+}
 
-  &__cart {
-    position: relative;
-    display: flex;
-    align-items: center;
-    color: $black;
-    text-decoration: none;
+// ── HAMBURGER ─────────────────────────────────────────────────
+.sh-hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
 
-    &:hover { opacity: 0.6; }
+  span {
+    display: block;
+    width: 40px;
+    height: 1.5px;
+    background: $black;
+    transition: opacity 0.2s, transform 0.2s;
   }
+
+  &--open {
+    span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    span:nth-child(2) { opacity: 0; }
+    span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  }
+
+  &:hover span { opacity: 0.5; }
+
+  @media (max-width: $mobile) {
+    padding: 4px;
+
+    span {
+      width: 27px;
+      height: 1.5px;
+    }
+  }
+}
+
+// ── BÚSQUEDA ──────────────────────────────────────────────────
+.sh-search__input {
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-family: $font;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: $black;
+  width: 140px;
+  padding: 2px 0;
+  outline: none;
+  transition: border-color 0.2s, width 0.3s;
+
+  &::placeholder { color: $gray-mid; }
+  &:focus {
+    border-bottom-color: $black;
+    width: 180px;
+  }
+
+  @media (max-width: $tablet) {
+    width: 110px;
+    &:focus { width: 140px; }
+  }
+}
+
+// ── ICONOS MÓVIL ──────────────────────────────────────────────
+.sh-nav-icons {
+  align-items: center;
+  gap: 5px;
+}
+
+.sh-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $black;
+  text-decoration: none;
+  transition: opacity 0.2s;
+
+  &:hover { opacity: 0.5; }
 
   &__badge {
     position: absolute;
-    top: -6px;
-    right: -8px;
+    top: 2px;
+    right: 2px;
     background: $black;
     color: $white;
-    font-size: 9px;
-    width: 15px;
-    height: 15px;
+    font-size: 8px;
+    font-family: $font;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: $font;
   }
 }
 
-.sh-main {
-  padding-top: $header-h;
-  min-height: calc(100vh - $header-h);
+// ── DRAWER (menú hamburguesa) ─────────────────────────────────
+.sh-drawer {
+  position: fixed;
+  inset: $header-h 0 0 0;
+  z-index: 99;
+  background: $white;
+  display: flex;
+  flex-direction: column;
+  animation: drawerIn 0.22s ease;
+  overflow-y: auto;
 
+  &--closing { animation: drawerOut 0.2s ease forwards; }
+
+  &__body {
+    display: flex;
+    flex-direction: row;
+    padding: 40px 32px;
+    gap: 60px;
+    flex: 1;
+
+    @media (max-width: $mobile) {
+      flex-direction: column;
+      padding: 24px 20px;
+      gap: 24px;
+    }
+  }
+
+  &__cats {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 160px;
+  }
+
+  &__cat-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: $font;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #bbb;
+    text-align: left;
+    padding: 0;
+    transition: color 0.2s;
+
+    &:hover { color: $black; }
+    &--active { color: $black; }
+
+    @media (max-width: $mobile) {
+      font-size: 18px;
+    }
+  }
+
+  &__cat-dot {
+    font-size: 28px;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 0.2s;
+    &--visible { opacity: 1; }
+  }
+
+  &__subs {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+
+    &--visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  &__subs-header {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $gray-mid;
+    margin-bottom: 4px;
+  }
+
+  &__sub-link {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $black;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s;
+
+    &:hover { opacity: 0.4; }
+  }
+}
+
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes drawerOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+
+// ── MAIN ──────────────────────────────────────────────────────
 :host {
   display: flex;
   flex-direction: column;
@@ -160,16 +327,8 @@ $gray-mid:  #888;
 
 .sh-main {
   flex: 1;
-  padding-top: 48px;
-
-  &--fullscreen {
-    padding-top: 0;
-  }
-}
-
-.sh-footer {
-
-}
+  padding-top: $header-h;
+  min-height: calc(100vh - $header-h);
 
   &--fullscreen {
     padding-top: 0;
@@ -177,6 +336,7 @@ $gray-mid:  #888;
   }
 }
 
+// ── FOOTER ────────────────────────────────────────────────────
 .sh-footer {
   border-top: 1px solid #f0f0f0;
   font-family: $font;
@@ -186,7 +346,13 @@ $gray-mid:  #888;
     align-items: center;
     justify-content: space-between;
     padding: 18px 24px;
-    max-width: 100%;
+
+    @media (max-width: $mobile) {
+      padding: 14px 16px;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+    }
   }
 
   &__brand {
@@ -200,22 +366,5 @@ $gray-mid:  #888;
     font-size: 10px;
     letter-spacing: 0.05em;
     color: $gray-mid;
-  }
-}
-.sh-logo {
-  position: fixed;
-  top: 25px;
-  left: 35px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  padding-left: 80px;
-  z-index: 100;
-  text-decoration: none;
-
-  &__img {
-    height: 45px;
-    width: auto;
-    display: block;
   }
 }

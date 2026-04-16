@@ -249,3 +249,46 @@
     &:hover { opacity: 0.5; }
   }
 }
+
+// ── Tablet ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .fav {
+    &__main {
+      padding: 100px 0 64px 40px;
+      margin-left: 0;
+      width: 100%;
+    }
+
+    &__grid {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 24px;
+      row-gap: 32px;
+    }
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .fav {
+    &__layout {
+      grid-template-columns: 1fr;
+    }
+
+    &__sidebar {
+      position: static;
+      padding: 24px 20px 16px;
+    }
+
+    &__main {
+      padding: 0 25px 64px;
+      margin-left: 0;
+      width: 100%;
+    }
+
+    &__grid {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 16px;
+      row-gap: 24px;
+    }
+  }
+}
