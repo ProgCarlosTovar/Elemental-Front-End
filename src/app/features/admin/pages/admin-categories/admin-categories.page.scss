@@ -6,6 +6,7 @@
     justify-content: space-between;
     margin-bottom: 24px;
     gap: 16px;
+    flex-wrap: wrap;
   }
 
   &__title {
@@ -177,6 +178,7 @@
   align-items: center;
   justify-content: center;
   animation: fade-in 0.2s ease;
+  padding: 16px;
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -201,6 +203,12 @@
   &__close  { background: transparent; border: none; cursor: pointer; color: #a1a1aa; padding: 2px; &:hover { color: #111; } }
   &__body   { padding: 24px 28px; }
   &__footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 20px; }
+
+  @media (max-width: 600px) {
+    border-radius: 10px;
+    &__header { padding: 20px 20px 16px; }
+    &__body   { padding: 20px 20px; }
+  }
 }
 
 @keyframes slide-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }

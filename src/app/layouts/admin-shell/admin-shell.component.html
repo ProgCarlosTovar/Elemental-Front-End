@@ -1,6 +1,10 @@
-<div class="as">
+<div class="as" [class.as--sidebar-open]="sidebarOpen()">
 
-  <aside class="as__sidebar">
+  @if (sidebarOpen()) {
+    <div class="as__overlay" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="as__sidebar" [class.as__sidebar--open]="sidebarOpen()">
 
     <a class="as__logo" routerLink="/">
       <img src="assets/img/Logo2.png" alt="Elemental" class="as__logo-img" />
@@ -81,6 +85,9 @@
   <main class="as__main">
 
     <header class="as__topbar">
+      <button class="as__hamburger" (click)="toggleSidebar()" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
       <div class="as__breadcrumb">
         <span class="as__breadcrumb-root">Admin</span>
         @if (currentSection()) {

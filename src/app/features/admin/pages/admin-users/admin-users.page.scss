@@ -6,6 +6,7 @@
     justify-content: space-between;
     margin-bottom: 24px;
     gap: 16px;
+    flex-wrap: wrap;
   }
 
   &__title {
@@ -25,6 +26,7 @@
   &__stats {
     display: flex;
     gap: 12px;
+    flex-wrap: wrap;
   }
 
   &__stat {
@@ -66,6 +68,8 @@
     position: relative;
     flex: 1;
     max-width: 360px;
+
+    @media (max-width: 600px) { max-width: 100%; }
   }
 
   &__search-icon {
@@ -248,6 +252,7 @@
   align-items: center;
   justify-content: center;
   animation: fade-in 0.2s ease;
+  padding: 16px;
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -268,15 +273,23 @@
     justify-content: space-between;
     padding: 24px 28px 20px;
     border-bottom: 1px solid #f4f4f5;
+
+    @media (max-width: 600px) { padding: 20px 20px 16px; }
   }
 
   &__title    { font-size: 14px; font-weight: 600; color: #111; margin: 0 0 4px; }
   &__subtitle { font-size: 11px; color: #a1a1aa; margin: 0; }
   &__close    { background: transparent; border: none; cursor: pointer; color: #a1a1aa; padding: 2px; &:hover { color: #111; } }
-  &__body     { padding: 24px 28px; }
+  &__body     { padding: 24px 28px; @media (max-width: 600px) { padding: 20px 20px; } }
   &__footer   { display: flex; justify-content: flex-end; gap: 8px; padding-top: 20px; }
 
-  &__row   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  &__row   {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+
+    @media (max-width: 480px) { grid-template-columns: 1fr; }
+  }
   &__field { margin-bottom: 20px; &--full { grid-column: 1 / -1; } }
 
   &__label {

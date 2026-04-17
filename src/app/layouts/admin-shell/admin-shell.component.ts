@@ -15,7 +15,8 @@ export class AdminShellComponent {
   readonly auth          = inject(AuthService);
   private readonly router = inject(Router);
 
-  currentPath = signal('');
+  currentPath  = signal('');
+  sidebarOpen  = signal(false);
 
   readonly navLinks = [
     { path: '/admin',            label: 'Dashboard',   icon: 'grid' },
@@ -41,8 +42,12 @@ export class AdminShellComponent {
       filter(e => e instanceof NavigationEnd)
     ).subscribe((e: any) => {
       this.currentPath.set(e.urlAfterRedirects);
+      this.sidebarOpen.set(false);
     });
   }
+
+  toggleSidebar(): void { this.sidebarOpen.update(v => !v); }
+  closeSidebar():  void { this.sidebarOpen.set(false); }
 
   logout(): void {
     this.auth.logout();

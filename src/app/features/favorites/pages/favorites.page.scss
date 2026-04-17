@@ -7,13 +7,13 @@
     min-height: calc(100vh - 60px);
   }
 
-&__sidebar {
-  padding: 48px 0 48px 48px;
-  position: sticky;
-  top: 60px;
-  align-self: start;
-  height: fit-content;
-}
+  &__sidebar {
+    padding: 48px 0 48px 48px;
+    position: sticky;
+    top: 60px;
+    align-self: start;
+    height: fit-content;
+  }
 
   &__sidebar-inner {
     display: flex;
@@ -45,19 +45,21 @@
     text-transform: uppercase;
   }
 
-&__main {
-  padding: 175px 0 80px 170px;
-  justify-content: center;
-  align-items: flex-start;
-  margin-left: -220px;
-  width: calc(100% + 220px);
-}
+  &__main {
+    padding: 175px 0 80px 170px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-left: -220px;
+    width: calc(100% + 220px);
+  }
 
   &__grid {
     display: grid;
     grid-template-columns: repeat(4, 250px);
     column-gap: 60px;
     row-gap: 40px;
+    margin: 0 auto;
   }
 
   &__card {
@@ -105,30 +107,30 @@
     }
   }
 
-&__info-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-&__bookmark {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  color: #111;
-  flex-shrink: 0;
-  transition: opacity 0.2s;
-
-  svg {
-    width: 14px;
-    height: 14px;
-    display: block;
+  &__info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  &:hover { opacity: 0.4; }
-}
+  &__bookmark {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: #111;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    &:hover { opacity: 0.4; }
+  }
 
   &__info {
     padding: 10px 0 8px;
@@ -253,14 +255,23 @@
 // ── Tablet ────────────────────────────────────────────────────
 @media (max-width: 1023px) {
   .fav {
+    &__layout {
+      grid-template-columns: 1fr; // ← oculta columna sidebar
+    }
+
+    &__sidebar {
+      display: none; // ← sidebar oculto en tablet
+    }
+
     &__main {
-      padding: 100px 0 64px 40px;
+      padding: 100px 0px 64px;
       margin-left: 0;
-      width: 100%;
+      width: 70%;
+      margin-left: 40px;
     }
 
     &__grid {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       column-gap: 24px;
       row-gap: 32px;
     }
@@ -270,23 +281,14 @@
 // ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .fav {
-    &__layout {
-      grid-template-columns: 1fr;
-    }
-
-    &__sidebar {
-      position: static;
-      padding: 24px 20px 16px;
-    }
-
     &__main {
-      padding: 0 25px 64px;
-      margin-left: 0;
-      width: 100%;
+      margin-top: -65px;
+      margin-left: 81px;
+
+      //padding: 14px 15px 64px 50px;
     }
 
     &__grid {
-      grid-template-columns: repeat(2, 1fr);
       column-gap: 16px;
       row-gap: 24px;
     }

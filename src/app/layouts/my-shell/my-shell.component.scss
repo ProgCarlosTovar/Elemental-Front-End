@@ -92,6 +92,7 @@
 // ── Tablet ────────────────────────────────────────────────────
 @media (max-width: 1023px) {
   .my-shell {
+    display: flex;     
     grid-template-columns: 180px 1fr;
 
     &--no-sidebar { grid-template-columns: 1fr; }
