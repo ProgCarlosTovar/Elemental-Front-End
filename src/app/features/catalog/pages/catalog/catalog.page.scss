@@ -4,9 +4,10 @@
 
 $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-$desktop: 1025px;
-$tablet:  1024px;
-$mobile:  767px;
+$desktop:       1025px;
+$tablet:        1024px;
+$mobile:        767px;
+$sidebar-break: 1650px;
 
 // ── LAYOUT PRINCIPAL ──────────────────────────────────────────
 .catalog {
@@ -16,7 +17,7 @@ $mobile:  767px;
   font-family: $font;
 }
 
-// ── SIDEBAR (solo desktop >1024px) ────────────────────────────
+// ── SIDEBAR (solo desktop >1650px) ────────────────────────────
 .catalog__sidebar {
   width: 280px;
   flex-shrink: 0;
@@ -27,12 +28,19 @@ $mobile:  767px;
   scrollbar-width: none;
   padding-top: 80px;
   padding-left: 20px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  &--hidden {
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
 
   &::-webkit-scrollbar { display: none; }
 
-  @media (max-width: $tablet) {
+  @media (max-width: $sidebar-break) {
     display: none;
   }
+}
 }
 
 .catalog__sidebar-nav {
@@ -83,10 +91,10 @@ $mobile:  767px;
 .catalog__chips {
   display: none;
 
-  @media (max-width: $tablet) {
+  @media (max-width: $sidebar-break) {
     display: block;
     position: fixed;
-    top: 48px;       // altura del header shell
+    top: 48px;
     left: 0;
     right: 0;
     z-index: 90;
@@ -98,7 +106,7 @@ $mobile:  767px;
 .catalog__chips-inner {
   display: flex;
   gap: 8px;
-  padding: px 16px;
+  padding: 8px 16px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -149,7 +157,7 @@ $mobile:  767px;
     justify-content: flex-start;
   }
 
-  @media (max-width: $tablet) {
+  @media (max-width: $sidebar-break) {
     margin-left: 0;
     padding-top: 90px;
     justify-content: flex-start;
@@ -177,19 +185,19 @@ $mobile:  767px;
     padding: 0 24px;
   }
 
-  @media (max-width: $tablet) {
+  @media (max-width: $sidebar-break) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 24px;        // ← era 16px
-    row-gap: 64px;    // ← era 48px
+    gap: 24px;
+    row-gap: 64px;
     width: 100%;
-    padding: 0 24px;  // ← era 0 16px
+    padding: 0 24px;
   }
 
   @media (max-width: $mobile) {
     grid-template-columns: repeat(1, 1fr);
     gap: 10px;
     row-gap: 24px;
-    padding:  12px 64px;
+    padding: 12px 64px;
   }
 }
 

@@ -37,7 +37,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private readonly notificationService = inject(NotificationService);
   readonly cart = inject(CartStore);
 
-
   loading       = signal(false);
   error         = signal<string | null>(null);
   step          = signal<'form' | 'payment'>('form');
@@ -169,7 +168,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     firstInvalid?.focus();
   }
 
-
   onStreetInput(value: string): void {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
     if (value.length < 4) { this.searchResults.set([]); return; }
@@ -189,7 +187,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     });
     this.searchResults.set([]);
   }
-
 
   getDeliveryDate(): string {
     const date = new Date();
@@ -224,7 +221,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     const max = el.scrollWidth - el.clientWidth;
     this.scrollThumb.set(max > 0 ? (el.scrollLeft / max) * 100 : 0);
   }
-
 
   selectCard(): void {
     if (this.showAddressForm()) {
@@ -264,23 +260,22 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         }))
       )),
       switchMap(() => {
-        const base: any = { payMethod: 'TARJETA', items: [], total: this.total(), totalAmount: this.total() };
+        const base: any = { payMethod: 'TARJETA' };
 
+        // Dirección guardada seleccionada — enviar addressId directamente
         if (!this.showAddressForm() && this.selectedAddrId() !== null) {
           return this.orderApi.create({ ...base, addressId: this.selectedAddrId()! });
         }
 
-        if (this.saveAddress()) {
-          return this.http.post<any>(`${API}/my/addresses`, {
-            street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
-          }).pipe(
-            switchMap(address => this.orderApi.create({ ...base, addressId: address.id }))
-          );
-        }
-
-        return this.orderApi.create({
-          ...base, street: addr.street, city: addr.city, postalCode: addr.postalCode, country: addr.country,
-        });
+        // Dirección nueva — siempre crearla primero para obtener su id
+        return this.http.post<any>(`${API}/my/addresses`, {
+          street:     addr.street,
+          city:       addr.city,
+          postalCode: addr.postalCode,
+          country:    addr.country,
+        }).pipe(
+          switchMap(address => this.orderApi.create({ ...base, addressId: address.id }))
+        );
       }),
     ).subscribe({
       next: (order: any) => {

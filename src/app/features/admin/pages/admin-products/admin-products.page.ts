@@ -21,23 +21,24 @@ export class AdminProductsPage implements OnInit {
   private readonly fb          = inject(FormBuilder);
   private readonly http        = inject(HttpClient);
 
-  products        = signal<Product[]>([]);
-  categories      = signal<Category[]>([]);
-  loading         = signal(true);
-  error           = signal<string | null>(null);
-  showForm        = signal(false);
-  editing         = signal<Product | null>(null);
-  saving          = signal(false);
-  saveError       = signal<string | null>(null);
-  uploading       = signal(false);
-  search          = signal('');
-  categoryFilter  = signal('');
-  viewMode        = signal<'grid' | 'list'>('grid');
+  products          = signal<Product[]>([]);
+  categories        = signal<Category[]>([]);
+  loading           = signal(true);
+  error             = signal<string | null>(null);
+  showForm          = signal(false);
+  editing           = signal<Product | null>(null);
+  saving            = signal(false);
+  saveError         = signal<string | null>(null);
+  uploading         = signal(false);
+  search            = signal('');
+  categoryFilter    = signal('');
+  viewMode          = signal<'grid' | 'list'>('grid');
   expandedProductId = signal<number | null>(null);
+  pendingDeleteId   = signal<number | null>(null);
 
   filtered = computed(() => {
-    const q    = this.search().toLowerCase().trim();
-    const cat  = this.categoryFilter();
+    const q   = this.search().toLowerCase().trim();
+    const cat = this.categoryFilter();
     return this.products().filter(p => {
       const matchQ   = !q || p.name.toLowerCase().includes(q);
       const matchCat = !cat || (p.categoryName ?? '') === cat;
@@ -114,10 +115,10 @@ export class AdminProductsPage implements OnInit {
     this.saveError.set(null);
     const v = this.form.value;
     const data: Partial<Product> = {
-      name: v.name ?? undefined,
+      name:       v.name ?? undefined,
       categoryId: Number(v.categoryId),
-      price: v.price ?? undefined,
-      stock: v.stock ?? undefined,
+      price:      v.price ?? undefined,
+      stock:      v.stock ?? undefined,
     };
     const req = this.editing() ? this.productApi.update(this.editing()!.id, data) : this.productApi.create(data);
     req.subscribe({
@@ -127,10 +128,20 @@ export class AdminProductsPage implements OnInit {
   }
 
   deleteProduct(id: number): void {
-    if (!confirm('¿Eliminar este producto?')) return;
+    this.pendingDeleteId.set(id);
+  }
+
+  confirmDelete(): void {
+    const id = this.pendingDeleteId();
+    if (id === null) return;
+    this.pendingDeleteId.set(null);
     this.productApi.delete(id).subscribe({
       next:  () => this.load(),
       error: () => this.error.set('Error al eliminar'),
     });
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteId.set(null);
   }
 }

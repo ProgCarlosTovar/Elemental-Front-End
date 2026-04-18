@@ -15,8 +15,9 @@ export class RegisterPage {
   private readonly auth   = inject(AuthService);
   private readonly router = inject(Router);
 
-  loading = signal(false);
-  error   = signal<string | null>(null);
+  loading      = signal(false);
+  error        = signal<string | null>(null);
+  showPassword = signal(false);
 
   form = this.fb.group({
     email:     ['', [Validators.required, Validators.email]],
@@ -28,12 +29,16 @@ export class RegisterPage {
     terms:     [false, Validators.requiredTrue],
   });
 
-  touched(field: string) {
+  touched(field: string): boolean {
     const c = this.form.get(field)!;
     return c.invalid && (c.dirty || c.touched);
   }
 
-  submit() {
+  togglePassword(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       if (this.form.get('terms')?.invalid) {

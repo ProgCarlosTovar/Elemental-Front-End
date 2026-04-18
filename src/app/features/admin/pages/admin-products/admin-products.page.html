@@ -219,6 +219,7 @@
     <div class="toast"><div class="toast__spinner"></div> Subiendo imagen...</div>
   }
 
+  <!-- Modal: editar / crear producto -->
   @if (showForm()) {
     <div class="modal-backdrop" (click)="closeForm()">
       <div class="modal" (click)="$event.stopPropagation()">
@@ -269,4 +270,34 @@
       </div>
     </div>
   }
+
+  <!-- Modal: confirmar borrado -->
+  @if (pendingDeleteId() !== null) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title">Eliminar producto</h2>
+            <p class="modal__subtitle">Esta acción no se puede deshacer</p>
+          </div>
+          <button class="modal__close" (click)="cancelDelete()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <p style="font-size:13px; color:#3f3f46; margin:0;">
+            ¿Estás seguro de que quieres eliminar este producto?
+            Se eliminarán también sus imágenes, favoritos y referencias en carritos.
+          </p>
+        </div>
+        <div class="modal__footer">
+          <button class="btn-ghost" type="button" (click)="cancelDelete()">Cancelar</button>
+          <button class="btn-danger" type="button" (click)="confirmDelete()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
 </div>

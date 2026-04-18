@@ -1,5 +1,4 @@
 <div class="register-page">
-
   <div class="register-header">
     <a routerLink="/login" class="register-header__back">
     </a>
@@ -7,12 +6,9 @@
       <img src="assets/img/Logo2.png" alt="ELEMENTAL" class="register-header__logo-img" />
     </a>
   </div>
-
   <div class="register-content">
     <h1 class="register-section">DATOS PERSONALES</h1>
-
     <div class="alert-register" *ngIf="error()">{{ error() }}</div>
-
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
       <div class="field">
@@ -22,10 +18,25 @@
         <span class="field__error" *ngIf="touched('email')">Email inválido</span>
       </div>
 
-      <div class="field">
+      <div class="field field--password">
         <input class="field__input" formControlName="password"
-               type="password" placeholder="CONTRASEÑA"
+               [type]="showPassword() ? 'text' : 'password'"
+               placeholder="CONTRASEÑA"
                [class.field__input--error]="touched('password')">
+        <button type="button" class="field__eye" (click)="togglePassword()" tabindex="-1" aria-label="Mostrar u ocultar contraseña">
+          @if (showPassword()) {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          }
+        </button>
         <span class="field__error" *ngIf="touched('password')">Mínimo 6 caracteres</span>
       </div>
 

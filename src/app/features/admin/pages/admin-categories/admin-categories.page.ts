@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CategoryApi } from '../../../../core/api/category.api';
@@ -14,17 +14,24 @@ export class AdminCategoriesPage implements OnInit {
   private readonly categoryApi = inject(CategoryApi);
   private readonly fb          = inject(FormBuilder);
 
-  categories = signal<Category[]>([]);
-  loading    = signal(true);
-  error      = signal<string | null>(null);
-  showForm   = signal(false);
-  editing    = signal<Category | null>(null);
-  saving     = signal(false);
-  saveError  = signal<string | null>(null);
+  categories      = signal<Category[]>([]);
+  loading         = signal(true);
+  error           = signal<string | null>(null);
+  showForm        = signal(false);
+  editing         = signal<Category | null>(null);
+  saving          = signal(false);
+  saveError       = signal<string | null>(null);
+  pendingDeleteId = signal<number | null>(null);
+
+  // Solo categorías raíz disponibles como padre (sin parentId)
+  rootCategories = computed(() =>
+    this.categories().filter(c => !c.parentId)
+  );
 
   form = this.fb.group({
     name:        ['', Validators.required],
     description: [''],
+    parentId:    [null as number | null],
   });
 
   ngOnInit(): void { this.load(); }
@@ -37,24 +44,54 @@ export class AdminCategoriesPage implements OnInit {
     });
   }
 
-  openForm(): void           { this.editing.set(null); this.form.reset(); this.showForm.set(true); }
-  closeForm(): void          { this.showForm.set(false); this.saveError.set(null); }
-  editCat(c: Category): void { this.editing.set(c); this.form.patchValue(c); this.showForm.set(true); }
+  openForm(): void { this.editing.set(null); this.form.reset(); this.showForm.set(true); }
+  closeForm(): void { this.showForm.set(false); this.saveError.set(null); }
+
+  editCat(c: Category): void {
+    this.editing.set(c);
+    this.form.patchValue({
+      name:        c.name,
+      description: c.description ?? '',
+      parentId:    c.parentId ?? null,
+    });
+    this.showForm.set(true);
+  }
 
   save(): void {
     if (this.form.invalid) return;
     this.saving.set(true);
+    const v = this.form.value;
+    const payload = {
+      name:        v.name,
+      description: v.description ?? '',
+      parentId:    v.parentId ? Number(v.parentId) : null,
+    };
     const req = this.editing()
-      ? this.categoryApi.update(this.editing()!.id, this.form.value as any)
-      : this.categoryApi.create(this.form.value as any);
+      ? this.categoryApi.update(this.editing()!.id, payload as any)
+      : this.categoryApi.create(payload as any);
     req.subscribe({
       next:  () => { this.saving.set(false); this.closeForm(); this.load(); },
       error: e  => { this.saving.set(false); this.saveError.set(e?.error?.message ?? 'Error'); },
     });
   }
 
-  deleteCat(id: number): void {
-    if (!confirm('¿Eliminar esta categoría?')) return;
-    this.categoryApi.delete(id).subscribe({ next: () => this.load() });
+  deleteCat(id: number): void { this.pendingDeleteId.set(id); }
+
+  confirmDelete(): void {
+    const id = this.pendingDeleteId();
+    if (id === null) return;
+    this.pendingDeleteId.set(null);
+    this.categoryApi.delete(id).subscribe({
+      next:  () => this.load(),
+      error: () => this.error.set('Error al eliminar la categoría'),
+    });
+  }
+
+  cancelDelete(): void { this.pendingDeleteId.set(null); }
+
+  // Nombre del padre para mostrar en la tabla
+  parentName(parentId: number | undefined): string {
+    if (!parentId) return '—';
+    return this.categories().find(c => c.id === parentId)?.name ?? '—';
   }
 }

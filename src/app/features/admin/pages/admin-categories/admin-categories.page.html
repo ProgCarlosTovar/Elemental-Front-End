@@ -28,15 +28,22 @@
           <tr>
             <th class="tbl__th tbl__th--id">#</th>
             <th class="tbl__th">Nombre</th>
+            <th class="tbl__th">Categoría padre</th>
             <th class="tbl__th">Descripción</th>
             <th class="tbl__th tbl__th--actions"></th>
           </tr>
         </thead>
         <tbody>
           @for (c of categories(); track c.id) {
-            <tr class="tbl__tr">
+            <tr class="tbl__tr" [class.tbl__tr--child]="!!c.parentId">
               <td class="tbl__td tbl__td--id">{{ c.id }}</td>
-              <td class="tbl__td tbl__td--name">{{ c.name }}</td>
+              <td class="tbl__td tbl__td--name">
+                @if (c.parentId) {
+                  <span class="tbl__indent">↳</span>
+                }
+                {{ c.name }}
+              </td>
+              <td class="tbl__td tbl__td--muted">{{ parentName(c.parentId) }}</td>
               <td class="tbl__td tbl__td--muted">{{ c.description ?? '—' }}</td>
               <td class="tbl__td tbl__td--actions">
                 <button class="act-btn act-btn--edit" (click)="editCat(c)" title="Editar">
@@ -57,7 +64,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="4" class="tbl__empty">No hay categorías. Crea la primera.</td>
+              <td colspan="5" class="tbl__empty">No hay categorías. Crea la primera.</td>
             </tr>
           }
         </tbody>
@@ -65,6 +72,7 @@
     </div>
   }
 
+  <!-- Modal: crear / editar categoría -->
   @if (showForm()) {
     <div class="modal-backdrop" (click)="closeForm()">
       <div class="modal" (click)="$event.stopPropagation()">
@@ -82,6 +90,20 @@
             <input class="field__input" formControlName="name" placeholder="Nombre de la categoría" />
           </div>
           <div class="field">
+            <label class="field__label">
+              Categoría padre
+              <span class="field__opt">(opcional — déjalo vacío si es categoría principal)</span>
+            </label>
+            <select class="field__select" formControlName="parentId">
+              <option [ngValue]="null">Seleccione sub categoría</option>
+              @for (c of rootCategories(); track c.id) {
+                @if (editing()?.id !== c.id) {
+                  <option [ngValue]="c.id">{{ c.name }}</option>
+                }
+              }
+            </select>
+          </div>
+          <div class="field">
             <label class="field__label">Descripción <span class="field__opt">(opcional)</span></label>
             <input class="field__input" formControlName="description" placeholder="Describe la categoría..." />
           </div>
@@ -97,4 +119,34 @@
       </div>
     </div>
   }
+
+  <!-- Modal: confirmar borrado -->
+  @if (pendingDeleteId() !== null) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title">Eliminar categoría</h2>
+            <p class="modal__subtitle">Esta acción no se puede deshacer</p>
+          </div>
+          <button class="modal__close" (click)="cancelDelete()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          <p style="font-size:13px; color:#3f3f46; margin:0;">
+            ¿Estás seguro de que quieres eliminar esta categoría?
+            Se eliminarán también todos sus productos y subcategorías asociadas.
+          </p>
+        </div>
+        <div class="modal__footer">
+          <button class="btn-ghost" type="button" (click)="cancelDelete()">Cancelar</button>
+          <button class="btn-danger" type="button" (click)="confirmDelete()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+
 </div>

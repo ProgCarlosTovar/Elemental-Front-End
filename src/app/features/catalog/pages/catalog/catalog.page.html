@@ -1,6 +1,6 @@
 <div class="catalog">
 
-  <aside class="catalog__sidebar">
+  <aside class="catalog__sidebar" [class.catalog__sidebar--hidden]="!sidebarVisible()">
     <nav class="catalog__sidebar-nav">
       <button
         class="catalog__sidebar-btn"

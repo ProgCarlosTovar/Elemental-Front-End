@@ -12,7 +12,6 @@
   align-items: center;
   gap: 0px;
   margin-bottom: 80px;
-  
 }
 
 .register-header__back {
@@ -21,6 +20,7 @@
   gap: 5px;
   cursor: pointer;
   text-decoration: none;
+
   span {
     display: block;
     width: 22px;
@@ -66,6 +66,10 @@
 
 .field {
   margin-bottom: 20px;
+
+  &--password {
+    position: relative;
+  }
 }
 
 .field__input {
@@ -88,6 +92,22 @@
 
   &:focus { border-bottom-color: #1a1a1a; }
   &--error { border-bottom-color: #c0392b; }
+}
+
+.field__eye {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #aaa;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+
+  &:hover { color: #1a1a1a; }
 }
 
 .field__error {
@@ -126,6 +146,7 @@
   input:checked ~ .checkbox__box {
     background: #1a1a1a;
     border-color: #1a1a1a;
+
     &::after {
       content: '';
       position: absolute;

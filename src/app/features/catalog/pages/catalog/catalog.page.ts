@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, HostListener } from '@angular/core';
 import { CommonModule, UpperCasePipe, DecimalPipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -48,6 +48,24 @@ export class CatalogPage implements OnInit {
       error: () => { this.error.set('Error cargando productos'); this.loading.set(false); },
     });
   }
+
+
+sidebarVisible = signal(true);
+private lastScrollY = 0;
+
+@HostListener('window:scroll')
+onScroll(): void {
+  const currentY = window.scrollY;
+  const delta    = currentY - this.lastScrollY;
+
+  if (delta > 8) {
+    this.sidebarVisible.set(false); // scroll down → ocultar
+  } else if (delta < -8) {
+    this.sidebarVisible.set(true);  // scroll up → mostrar
+  }
+
+  this.lastScrollY = currentY;
+}
 
   selectCat(id: number | null) {
     this.selectedCat.set(id);
