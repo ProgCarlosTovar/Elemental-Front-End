@@ -1,15 +1,25 @@
 import {
   Component, inject, signal, computed,
-  ViewEncapsulation, OnDestroy, ViewChild, ElementRef
+  ViewEncapsulation, OnInit, OnDestroy, ViewChild, ElementRef
 } from '@angular/core';
 import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
-import { AuthService } from '../../core/auth/auth.service';
-import { CartStore }   from '../../core/state/cart.store';
+import { AuthService }   from '../../core/auth/auth.service';
+import { CartStore }     from '../../core/state/cart.store';
+import { CategoryApi }   from '../../core/api/category.api';
+import { Category }      from '../../shared/models/product.model';
 
-interface NavSubcategory { label: string; categoryId: number; }
-interface NavCategory    { label: string; subcategories: NavSubcategory[]; }
+interface NavSubcategory {
+  label: string;
+  categoryId: number;
+}
+
+interface NavCategory {
+  label: string;
+  categoryId: number;
+  subcategories: NavSubcategory[];
+}
 
 @Component({
   selector: 'app-shell',
@@ -19,10 +29,11 @@ interface NavCategory    { label: string; subcategories: NavSubcategory[]; }
   styleUrl: './shell.component.scss',
   encapsulation: ViewEncapsulation.None,
 })
-export class ShellComponent implements OnDestroy {
-  auth   = inject(AuthService);
-  cart   = inject(CartStore);
-  router = inject(Router);
+export class ShellComponent implements OnInit, OnDestroy {
+  auth        = inject(AuthService);
+  cart        = inject(CartStore);
+  router      = inject(Router);
+  categoryApi = inject(CategoryApi);
 
   menuOpen       = signal(false);
   menuClosing    = signal(false);
@@ -31,6 +42,7 @@ export class ShellComponent implements OnDestroy {
   activeCategory = signal<NavCategory | null>(null);
   subVisible     = signal(true);
   currentUrl     = signal(this.router.url);
+  navCategories  = signal<NavCategory[]>([]);
 
   year = new Date().getFullYear();
 
@@ -43,24 +55,6 @@ export class ShellComponent implements OnDestroy {
         && !url.startsWith('/my/checkout');
   });
 
-  readonly navCategories: NavCategory[] = [
-    { label: 'HOMBRE', subcategories: [
-      { label: 'CAMISETAS',  categoryId: 1 },
-      { label: 'CAMISAS',    categoryId: 3 },
-      { label: 'PANTALONES', categoryId: 5 },
-      { label: 'ROPA',       categoryId: 4 },
-    ]},
-    { label: 'MUJER', subcategories: [
-      { label: 'CAMISETAS MUJER',  categoryId: 7 },
-      { label: 'PANTALONES MUJER', categoryId: 8 },
-      { label: 'ROPA MUJER',       categoryId: 6 },
-    ]},
-    { label: 'NIÑO', subcategories: [
-      { label: 'ROPA NIÑO', categoryId: 9 },
-    ]},
-    { label: 'VER TODO', subcategories: [] },
-  ];
-
   constructor() {
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
@@ -69,7 +63,33 @@ export class ShellComponent implements OnDestroy {
     });
   }
 
-  toggleMenu() {
+  ngOnInit(): void {
+    this.loadNavCategories();
+  }
+
+  private loadNavCategories(): void {
+    this.categoryApi.getAll().subscribe(categories => {
+      const parents = categories.filter(c => !c.parentId);
+
+      const nav: NavCategory[] = parents.map(parent => ({
+        label:      parent.name.toUpperCase(),
+        categoryId: parent.id,
+        subcategories: categories
+          .filter(c => c.parentId === parent.id)
+          .map(sub => ({
+            label:      sub.name.toUpperCase(),
+            categoryId: sub.id,
+          })),
+      }));
+
+      // Añadir VER TODO al final
+      nav.push({ label: 'VER TODO', categoryId: 0, subcategories: [] });
+
+      this.navCategories.set(nav);
+    });
+  }
+
+  toggleMenu(): void {
     if (this.menuOpen()) {
       this.closeMenu();
     } else {
@@ -77,7 +97,7 @@ export class ShellComponent implements OnDestroy {
     }
   }
 
-  closeMenu() {
+  closeMenu(): void {
     this.menuClosing.set(true);
     setTimeout(() => {
       this.menuOpen.set(false);
@@ -86,14 +106,24 @@ export class ShellComponent implements OnDestroy {
     }, 200);
   }
 
-  selectCategory(cat: NavCategory) {
+  selectCategory(cat: NavCategory): void {
+    // VER TODO — navegar sin filtro
+    if (cat.categoryId === 0) {
+      this.closeMenu();
+      setTimeout(() => this.router.navigate(['/']), 200);
+      return;
+    }
+
+    // Sin subcategorías — navegar directo a la categoría padre
     if (cat.subcategories.length === 0) {
       this.closeMenu();
       setTimeout(() => {
-        this.router.navigate(['/']);
+        this.router.navigate(['/'], { queryParams: { categoria: cat.categoryId } });
       }, 200);
       return;
     }
+
+    // Con subcategorías — mostrar el panel de subcategorías
     if (this.activeCategory()) {
       this.subVisible.set(false);
       setTimeout(() => {
@@ -106,37 +136,37 @@ export class ShellComponent implements OnDestroy {
     }
   }
 
-  goToSubcategory(sub: NavSubcategory) {
+  goToSubcategory(sub: NavSubcategory): void {
     this.closeMenu();
     setTimeout(() => {
       this.router.navigate(['/'], { queryParams: { categoria: sub.categoryId } });
     }, 200);
   }
 
-  openSearch() {
+  openSearch(): void {
     this.searchOpen.set(true);
     setTimeout(() => this.searchInputRef?.nativeElement.focus(), 50);
   }
 
-  onSearch() {
+  onSearch(): void {
     if (this.searchQuery.trim()) {
       this.router.navigate(['/'], { queryParams: { q: this.searchQuery.trim() } });
     }
     this.closeSearch();
   }
 
-  closeSearch() {
+  closeSearch(): void {
     this.searchOpen.set(false);
     this.searchQuery = '';
   }
 
-  logout() {
+  logout(): void {
     this.auth.logout();
     this.closeMenu();
     this.router.navigate(['/login']);
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     document.body.style.overflow = '';
   }
 }

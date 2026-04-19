@@ -2,7 +2,7 @@
   <div class="sh-drawer" [class.sh-drawer--closing]="menuClosing()">
     <div class="sh-drawer__body">
       <nav class="sh-drawer__cats">
-        @for (cat of navCategories; track cat.label) {
+        @for (cat of navCategories(); track cat.label) {
           <button
             class="sh-drawer__cat-btn"
             [class.sh-drawer__cat-btn--active]="activeCategory()?.label === cat.label"

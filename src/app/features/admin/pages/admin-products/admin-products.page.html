@@ -122,7 +122,7 @@
                   @if (p.stock === 0) { Sin stock } @else { Stock: {{ p.stock }} }
                 </div>
 
-                <input type="file" accept="image/*"
+                <input type="file" accept="image/*" multiple
                   [id]="'upload-' + p.id"
                   style="display:none"
                   (change)="onFileSelected($event, p)">
@@ -134,19 +134,39 @@
                 <span class="product-card__price">{{ p.price | number:'1.2-2' }} €</span>
               </div>
 
-              @if (expandedProductId() === p.id && (p.images ?? []).length > 1) {
+              <!-- Galería con drag-and-drop -->
+              @if (expandedProductId() === p.id && (p.images ?? []).length > 0) {
                 <div class="gallery">
-                  @for (img of (p.images ?? []).slice(1); track img.id) {
-                    <div class="gallery__thumb">
-                      <img [src]="img.imageUrl" [alt]="p.name">
-                      <button class="gallery__del" (click)="deleteImage(p, img)">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="7" height="7">
-                          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
-                      </button>
-                    </div>
-                  }
-                  <button class="gallery__close" (click)="toggleGallery(p.id)">Cerrar</button>
+                  <p class="gallery__hint">Arrastra para reordenar · La primera imagen es la principal</p>
+                  <div class="gallery__grid">
+                    @for (img of (p.images ?? []); track img.id; let i = $index) {
+                      <div class="gallery__thumb"
+                        draggable="true"
+                        [class.gallery__thumb--first]="i === 0"
+                        (dragstart)="onDragStart(p.id, i)"
+                        (dragover)="onDragOver($event)"
+                        (drop)="onDrop($event, p, i)">
+                        <img [src]="img.imageUrl" [alt]="p.name">
+                        @if (i === 0) {
+                          <span class="gallery__badge">Principal</span>
+                        }
+                        <button class="gallery__del" (click)="deleteImage(p, img)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="7" height="7">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                          </svg>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                  <div class="gallery__actions">
+                    <button class="gallery__add-btn" (click)="triggerUpload(p)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                      Añadir fotos
+                    </button>
+                    <button class="gallery__close" (click)="toggleGallery(p.id)">Cerrar</button>
+                  </div>
                 </div>
               }
             </div>
@@ -186,7 +206,7 @@
                       </svg>
                     </div>
                   }
-                  <input type="file" accept="image/*" [id]="'upload-' + p.id" style="display:none" (change)="onFileSelected($event, p)">
+                  <input type="file" accept="image/*" multiple [id]="'upload-' + p.id" style="display:none" (change)="onFileSelected($event, p)">
                 </td>
                 <td class="tbl__td tbl__td--name">{{ p.name }}</td>
                 <td class="tbl__td tbl__td--muted">{{ p.categoryName ?? '—' }}</td>
@@ -235,10 +255,12 @@
           </button>
         </div>
         <form [formGroup]="form" (ngSubmit)="save()" class="modal__body" novalidate>
+
           <div class="field">
             <label class="field__label">Nombre</label>
             <input class="field__input" formControlName="name" placeholder="Nombre del producto" />
           </div>
+
           <div class="field">
             <label class="field__label">Categoría</label>
             <select class="field__select" formControlName="categoryId">
@@ -248,6 +270,20 @@
               }
             </select>
           </div>
+
+          <!-- ← Campo descripción añadido -->
+          <div class="field">
+            <label class="field__label">
+              Descripción <span class="field__opt">(opcional)</span>
+            </label>
+            <textarea
+              class="field__textarea"
+              formControlName="description"
+              placeholder="Describe el producto, materiales, tallas recomendadas..."
+              rows="4">
+            </textarea>
+          </div>
+
           <div class="field-row">
             <div class="field">
               <label class="field__label">Precio (€)</label>
@@ -258,7 +294,9 @@
               <input class="field__input" formControlName="stock" type="number" placeholder="0" />
             </div>
           </div>
+
           @if (saveError()) { <div class="alert-err">{{ saveError() }}</div> }
+
           <div class="modal__footer">
             <button class="btn-ghost" type="button" (click)="closeForm()">Cancelar</button>
             <button class="btn-primary" type="submit" [disabled]="saving()">
@@ -266,6 +304,7 @@
               @else { {{ editing() ? 'Guardar cambios' : 'Crear producto' }} }
             </button>
           </div>
+
         </form>
       </div>
     </div>

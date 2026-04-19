@@ -9,7 +9,7 @@
         <span class="catalog__sidebar-num">|01|</span>
         <span class="catalog__sidebar-label">VER TODO</span>
       </button>
-      @for (cat of categories(); track cat.id; let i = $index) {
+      @for (cat of sidebarCategories(); track cat.id; let i = $index) {
         <button
           class="catalog__sidebar-btn"
           [class.catalog__sidebar-btn--active]="selectedCat() === cat.id"
@@ -47,7 +47,6 @@
         <div class="catalog__grid">
           @for (product of filtered(); track product.id) {
             <div class="catalog__card" (click)="goToProduct(product.id)">
-
               <div class="catalog__card-img">
                 @if (getImageSrc(product.imageUrl)) {
                   <img
@@ -60,12 +59,10 @@
                   </div>
                 }
               </div>
-
               <div class="catalog__card-info">
                 <span class="catalog__card-name">{{ product.name | uppercase }}</span>
                 <span class="catalog__card-price">{{ product.price | number:'1.2-2' }} €</span>
               </div>
-
             </div>
           }
         </div>
@@ -73,4 +70,5 @@
     }
 
   </main>
+
 </div>

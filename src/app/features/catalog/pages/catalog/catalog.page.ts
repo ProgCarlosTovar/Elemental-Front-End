@@ -25,49 +25,83 @@ export class CatalogPage implements OnInit {
   selectedCat = signal<number | null>(null);
   loading     = signal(true);
   error       = signal<string | null>(null);
+  sidebarVisible = signal(true);
 
-  filtered = computed(() => {
-    const cat = this.selectedCat();
-    return cat
-      ? this.products().filter(p => p.categoryId === cat)
-      : this.products();
+  private lastScrollY = 0;
+
+  // Categorías visibles en el sidebar según la selección actual
+  sidebarCategories = computed(() => {
+    const cat        = this.selectedCat();
+    const allCats    = this.categories();
+
+    // Sin selección → mostrar solo categorías raíz
+    if (!cat) {
+      return allCats.filter(c => !c.parentId);
+    }
+
+    // Si la categoría seleccionada tiene hijos → mostrar esos hijos
+    const children = allCats.filter(c => c.parentId === cat);
+    if (children.length > 0) {
+      return children;
+    }
+
+    // Si es una subcategoría → mostrar sus hermanas (mismo padre)
+    const current = allCats.find(c => c.id === cat);
+    if (current?.parentId) {
+      return allCats.filter(c => c.parentId === current.parentId);
+    }
+
+    return [];
   });
 
-  ngOnInit() {
+  // Productos filtrados incluyendo los de subcategorías del padre seleccionado
+  filtered = computed(() => {
+    const cat     = this.selectedCat();
+    const allCats = this.categories();
+
+    if (!cat) return this.products();
+
+    const childIds = allCats
+      .filter(c => c.parentId === cat)
+      .map(c => c.id);
+
+    const validIds = new Set([cat, ...childIds]);
+
+    return this.products().filter(p => p.categoryId != null && validIds.has(p.categoryId));
+  });
+
+  ngOnInit(): void {
     this.title.setTitle('Elemental');
 
     this.route.queryParams.subscribe(params => {
-      const cat = params['categoria'];
+      const cat    = params['categoria'];
       const catNum = cat ? +cat : Number.NaN;
       this.selectedCat.set(Number.isFinite(catNum) ? catNum : null);
     });
 
     this.categoryApi.getAll().subscribe(c => this.categories.set(c));
+
     this.productApi.getAll().subscribe({
       next:  p  => { this.products.set(p); this.loading.set(false); },
       error: () => { this.error.set('Error cargando productos'); this.loading.set(false); },
     });
   }
 
+  @HostListener('window:scroll')
+  onScroll(): void {
+    const currentY = window.scrollY;
+    const delta    = currentY - this.lastScrollY;
 
-sidebarVisible = signal(true);
-private lastScrollY = 0;
+    if (delta > 8) {
+      this.sidebarVisible.set(false);
+    } else if (delta < -8) {
+      this.sidebarVisible.set(true);
+    }
 
-@HostListener('window:scroll')
-onScroll(): void {
-  const currentY = window.scrollY;
-  const delta    = currentY - this.lastScrollY;
-
-  if (delta > 8) {
-    this.sidebarVisible.set(false); // scroll down → ocultar
-  } else if (delta < -8) {
-    this.sidebarVisible.set(true);  // scroll up → mostrar
+    this.lastScrollY = currentY;
   }
 
-  this.lastScrollY = currentY;
-}
-
-  selectCat(id: number | null) {
+  selectCat(id: number | null): void {
     this.selectedCat.set(id);
     this.router.navigate([], {
       queryParams: id ? { categoria: id } : {},
@@ -75,7 +109,7 @@ onScroll(): void {
     });
   }
 
-  goToProduct(id: number) {
+  goToProduct(id: number): void {
     this.router.navigate(['/products', id]);
   }
 

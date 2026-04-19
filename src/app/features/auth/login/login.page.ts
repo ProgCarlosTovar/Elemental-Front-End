@@ -15,24 +15,28 @@ export class LoginPage {
   private readonly auth   = inject(AuthService);
   private readonly router = inject(Router);
 
-  loading = signal(false);
-  error   = signal<string | null>(null);
+  loading      = signal(false);
+  error        = signal<string | null>(null);
+  showPassword = signal(false);
 
   form = this.fb.group({
     email:    ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
 
-  touched(field: string) {
+  touched(field: string): boolean {
     const c = this.form.get(field)!;
     return c.invalid && (c.dirty || c.touched);
   }
 
-  submit() {
+  togglePassword(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  submit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
     this.error.set(null);
-
     this.auth.login(this.form.getRawValue() as any).subscribe({
       next: () => {
         this.loading.set(false);

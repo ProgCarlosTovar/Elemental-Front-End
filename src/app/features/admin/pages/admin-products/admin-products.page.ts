@@ -36,6 +36,10 @@ export class AdminProductsPage implements OnInit {
   expandedProductId = signal<number | null>(null);
   pendingDeleteId   = signal<number | null>(null);
 
+  // Drag-and-drop state
+  private dragSrcProductId: number | null = null;
+  private dragSrcIndex: number | null     = null;
+
   filtered = computed(() => {
     const q   = this.search().toLowerCase().trim();
     const cat = this.categoryFilter();
@@ -49,6 +53,7 @@ export class AdminProductsPage implements OnInit {
   form = this.fb.group({
     name:       ['', Validators.required],
     categoryId: ['', Validators.required],
+    description: [''],
     price:      [0, [Validators.required, Validators.min(0)]],
     stock:      [0, [Validators.required, Validators.min(0)]],
   });
@@ -70,24 +75,41 @@ export class AdminProductsPage implements OnInit {
     this.expandedProductId.set(this.expandedProductId() === productId ? null : productId);
   }
 
-  triggerUpload(p: Product): void { document.getElementById('upload-' + p.id)?.click(); }
+  triggerUpload(p: Product): void {
+    const el = document.getElementById('upload-' + p.id) as HTMLInputElement;
+    if (el) { el.value = ''; el.click(); }
+  }
 
   onFileSelected(event: Event, product: Product): void {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
-    const formData = new FormData();
-    formData.append('file', input.files[0]);
+
+    const files = Array.from(input.files);
     this.uploading.set(true);
-    this.http.post<ProductImage>(`${API}/api/admin/products/${product.id}/images`, formData).subscribe({
-      next: (img: ProductImage) => {
+
+    const uploadNext = (index: number): void => {
+      if (index >= files.length) {
         this.uploading.set(false);
-        this.products.update(list => list.map(p =>
-          p.id === product.id ? { ...p, images: [...(p.images ?? []), img] } : p
-        ));
         input.value = '';
-      },
-      error: () => { this.uploading.set(false); this.error.set('Error al subir la imagen'); },
-    });
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', files[index]);
+      this.http.post<ProductImage>(`${API}/api/admin/products/${product.id}/images`, formData).subscribe({
+        next: (img: ProductImage) => {
+          this.products.update(list => list.map(p =>
+            p.id === product.id ? { ...p, images: [...(p.images ?? []), img] } : p
+          ));
+          uploadNext(index + 1);
+        },
+        error: () => {
+          this.uploading.set(false);
+          this.error.set(`Error al subir imagen ${index + 1} de ${files.length}`);
+        },
+      });
+    };
+
+    uploadNext(0);
   }
 
   deleteImage(product: Product, img: ProductImage): void {
@@ -100,12 +122,47 @@ export class AdminProductsPage implements OnInit {
     });
   }
 
+  // ── Drag-and-drop para reordenar imágenes ────────────────────
+  onDragStart(productId: number, index: number): void {
+    this.dragSrcProductId = productId;
+    this.dragSrcIndex     = index;
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  onDrop(event: DragEvent, product: Product, dropIndex: number): void {
+    event.preventDefault();
+    if (this.dragSrcProductId !== product.id || this.dragSrcIndex === null) return;
+    if (this.dragSrcIndex === dropIndex) return;
+
+    const images = [...(product.images ?? [])];
+    const [moved] = images.splice(this.dragSrcIndex, 1);
+    images.splice(dropIndex, 0, moved);
+
+    // Actualizar señal localmente
+    this.products.update(list => list.map(p =>
+      p.id === product.id ? { ...p, images } : p
+    ));
+
+    // Persistir en backend
+    const orderedIds = images.map(i => i.id);
+    this.http.patch(`${API}/api/admin/products/${product.id}/images/reorder`, orderedIds).subscribe({
+      error: () => this.error.set('Error al reordenar imágenes'),
+    });
+
+    this.dragSrcIndex     = null;
+    this.dragSrcProductId = null;
+  }
+
+  // ── Formulario ───────────────────────────────────────────────
   openForm(): void  { this.editing.set(null); this.form.reset({ stock: 0, price: 0 }); this.showForm.set(true); }
   closeForm(): void { this.showForm.set(false); this.saveError.set(null); }
 
   editProduct(p: Product): void {
     this.editing.set(p);
-    this.form.patchValue({ name: p.name, categoryId: p.categoryId as any, price: p.price, stock: p.stock });
+    this.form.patchValue({ name: p.name, categoryId: p.categoryId as any, description: p.description ?? '', price: p.price, stock: p.stock });
     this.showForm.set(true);
   }
 
@@ -117,6 +174,7 @@ export class AdminProductsPage implements OnInit {
     const data: Partial<Product> = {
       name:       v.name ?? undefined,
       categoryId: Number(v.categoryId),
+      description: v.description ?? undefined,
       price:      v.price ?? undefined,
       stock:      v.stock ?? undefined,
     };
@@ -127,9 +185,7 @@ export class AdminProductsPage implements OnInit {
     });
   }
 
-  deleteProduct(id: number): void {
-    this.pendingDeleteId.set(id);
-  }
+  deleteProduct(id: number): void { this.pendingDeleteId.set(id); }
 
   confirmDelete(): void {
     const id = this.pendingDeleteId();
@@ -141,7 +197,5 @@ export class AdminProductsPage implements OnInit {
     });
   }
 
-  cancelDelete(): void {
-    this.pendingDeleteId.set(null);
-  }
+  cancelDelete(): void { this.pendingDeleteId.set(null); }
 }
