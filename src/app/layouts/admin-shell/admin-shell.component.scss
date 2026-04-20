@@ -1,14 +1,13 @@
-
 $sidebar-w:  256px;
 $topbar-h:   56px;
 $font:       'Helvetica Neue', Helvetica, Arial, sans-serif;
 $bg-sidebar: #0d0d0d;
 $bg-main:    #f4f4f5;
 $white:      #fff;
-$gray-dim:   rgba(255,255,255,0.38);
-$gray-hover: rgba(255,255,255,0.07);
-$active-bg:  rgba(255,255,255,0.1);
-$border-sb:  rgba(255,255,255,0.07);
+$gray-dim:   rgba(255, 255, 255, 0.38);
+$gray-hover: rgba(255, 255, 255, 0.07);
+$active-bg:  rgba(255, 255, 255, 0.1);
+$border-sb:  rgba(255, 255, 255, 0.07);
 
 .as {
   display: flex;
@@ -45,7 +44,7 @@ $border-sb:  rgba(255,255,255,0.07);
     display: block;
     font-size: 9px;
     letter-spacing: 0.22em;
-    color: rgba(255,255,255,0.22);
+    color: rgba(255, 255, 255, 0.22);
     text-transform: uppercase;
     padding: 0 24px 14px;
     border-bottom: 1px solid $border-sb;
@@ -88,14 +87,16 @@ $border-sb:  rgba(255,255,255,0.07);
 
     &:hover {
       background: $gray-hover;
-      color: rgba(255,255,255,0.75);
+      color: rgba(255, 255, 255, 0.75);
     }
 
     &--active {
       background: $active-bg;
       color: $white;
 
-      &::before { transform: translateY(-50%) scaleY(1); }
+      &::before {
+        transform: translateY(-50%) scaleY(1);
+      }
     }
   }
 
@@ -105,13 +106,24 @@ $border-sb:  rgba(255,255,255,0.07);
     flex-shrink: 0;
     opacity: 0.7;
 
-    svg { width: 15px; height: 15px; }
+    svg {
+      width: 15px;
+      height: 15px;
+    }
 
-    .as__nav-link--active & { opacity: 1; }
-    .as__nav-link:hover & { opacity: 0.9; }
+    .as__nav-link--active & {
+      opacity: 1;
+    }
+
+    .as__nav-link:hover & {
+      opacity: 0.9;
+    }
   }
 
-  &__nav-label { line-height: 1; flex: 1; }
+  &__nav-label {
+    line-height: 1;
+    flex: 1;
+  }
 
   &__sidebar-footer {
     display: flex;
@@ -135,7 +147,7 @@ $border-sb:  rgba(255,255,255,0.07);
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.12);
+    background: rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -155,7 +167,7 @@ $border-sb:  rgba(255,255,255,0.07);
 
   &__user-name {
     font-size: 11px;
-    color: rgba(255,255,255,0.7);
+    color: rgba(255, 255, 255, 0.7);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -165,7 +177,7 @@ $border-sb:  rgba(255,255,255,0.07);
   &__user-role {
     font-size: 9px;
     letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.3);
+    color: rgba(255, 255, 255, 0.3);
     text-transform: uppercase;
   }
 
@@ -184,7 +196,7 @@ $border-sb:  rgba(255,255,255,0.07);
     border-radius: 4px;
 
     &:hover {
-      border-color: rgba(255,255,255,0.25);
+      border-color: rgba(255, 255, 255, 0.25);
       color: $white;
       background: $gray-hover;
     }
@@ -250,7 +262,9 @@ $border-sb:  rgba(255,255,255,0.07);
     text-decoration: none;
     transition: color 0.15s;
 
-    &:hover { color: #111; }
+    &:hover {
+      color: #111;
+    }
   }
 
   &__content {
@@ -258,7 +272,6 @@ $border-sb:  rgba(255,255,255,0.07);
     padding: 32px;
   }
 
-  // ── Hamburger (oculto en desktop) ────────────────────────────
   &__hamburger {
     display: none;
     flex-direction: column;
@@ -283,10 +296,11 @@ $border-sb:  rgba(255,255,255,0.07);
       transition: background 0.15s;
     }
 
-    &:hover { background: #f4f4f5; }
+    &:hover {
+      background: #f4f4f5;
+    }
   }
 
-  // ── Overlay oscuro (solo en móvil) ───────────────────────────
   &__overlay {
     display: none;
     position: fixed;
@@ -296,24 +310,35 @@ $border-sb:  rgba(255,255,255,0.07);
   }
 }
 
-// ── Responsive ───────────────────────────────────────────────────
 @media (max-width: 768px) {
   .as {
     &__sidebar {
       transform: translateX(-100%);
       transition: transform 0.25s ease;
 
-      &--open { transform: translateX(0); }
+      &--open {
+        transform: translateX(0);
+      }
     }
 
-    &__overlay { display: block; }
+    &__overlay {
+      display: block;
+    }
 
-    &__hamburger { display: flex; }
+    &__hamburger {
+      display: flex;
+    }
 
-    &__main { margin-left: 0; }
+    &__main {
+      margin-left: 0;
+    }
 
-    &__topbar { padding: 0 16px; }
+    &__topbar {
+      padding: 0 16px;
+    }
 
-    &__content { padding: 16px; }
+    &__content {
+      padding: 16px;
+    }
   }
 }

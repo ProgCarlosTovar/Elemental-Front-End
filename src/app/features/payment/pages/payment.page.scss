@@ -31,7 +31,10 @@
     transition: all 0.2s;
     font-family: inherit;
 
-    &:hover { background: #111; color: #fff; }
+    &:hover {
+      background: #111;
+      color: #fff;
+    }
   }
 
   &__loading {
@@ -54,12 +57,10 @@
     }
 
     &--white {
-      border-color: rgba(255,255,255,0.3);
+      border-color: rgba(255, 255, 255, 0.3);
       border-top-color: #fff;
     }
   }
-
-  @keyframes pm-spin { to { transform: rotate(360deg); } }
 
   &__error {
     font-size: 12px;
@@ -113,7 +114,9 @@
     transition: opacity 0.2s;
     font-family: inherit;
 
-    &:hover { opacity: 0.5; }
+    &:hover {
+      opacity: 0.5;
+    }
   }
 
   &__list {
@@ -131,12 +134,19 @@
     padding: 20px 0;
     border-bottom: 1px solid #f0f0f0;
 
-    &:last-child { border-bottom: none; }
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
   &__card-icon {
     color: #bbb;
-    svg { width: 28px; height: 28px; display: block; }
+
+    svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
   }
 
   &__card-info {
@@ -172,16 +182,26 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: #000000; 
+    color: #000000;
     padding: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: color 0.2s;
 
-    svg { width: 18px; height: 14px; display: block; }
-    &:hover:not(:disabled) { color: #c0392b; }
-    &:disabled { cursor: not-allowed; }
+    svg {
+      width: 18px;
+      height: 14px;
+      display: block;
+    }
+
+    &:hover:not(:disabled) {
+      color: #c0392b;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   &__form {
@@ -240,25 +260,36 @@
     font-family: inherit;
     transition: all 0.2s;
 
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     &--cancel {
       background: transparent;
       border-color: #e0e0e0;
       color: #888;
-      &:hover:not(:disabled) { border-color: #999; color: #333; }
+
+      &:hover:not(:disabled) {
+        border-color: #999;
+        color: #333;
+      }
     }
 
     &--save {
       background: #111;
       color: #fff;
-      &:hover:not(:disabled) { background: #333; }
+
+      &:hover:not(:disabled) {
+        background: #333;
+      }
     }
   }
+
   .pm-confirm-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
+    background: rgba(0, 0, 0, 0.45);
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -288,7 +319,12 @@
   }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 1023px) {
   .pm {
     padding: 100px 40px 64px;
@@ -299,7 +335,6 @@
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .pm {
     padding: 24px 25px 64px;

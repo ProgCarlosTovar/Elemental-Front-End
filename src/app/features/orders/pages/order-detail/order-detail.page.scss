@@ -17,7 +17,11 @@
     animation: od-spin 0.7s linear infinite;
   }
 
-  @keyframes od-spin { to { transform: rotate(360deg); } }
+  @keyframes od-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 
   &__error {
     padding: 40px 0;
@@ -50,7 +54,9 @@
     transition: color 0.2s;
     margin-bottom: 4px;
 
-    &:hover { color: #111; }
+    &:hover {
+      color: #111;
+    }
   }
 
   &__title {
@@ -74,9 +80,9 @@
     margin: 28px 0;
   }
 
-  &__section { 
-  margin-bottom: 8px;
-  padding-top: 0; 
+  &__section {
+    margin-bottom: 8px;
+    padding-top: 0;
   }
 
   &__section-title {
@@ -87,7 +93,10 @@
     margin: 0 0 20px;
   }
 
-  &__items { display: flex; flex-direction: column; }
+  &__items {
+    display: flex;
+    flex-direction: column;
+  }
 
   &__item {
     display: grid;
@@ -98,13 +107,27 @@
     font-size: 12px;
     align-items: center;
 
-    &:last-child { border-bottom: none; }
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
-  &__item-name  { font-weight: 500; color: #111; letter-spacing: 0.03em; }
-  &__item-qty   { color: #aaa; }
-  &__item-price { color: #888; font-variant-numeric: tabular-nums; }
-  &__item-sub   {
+  &__item-name {
+    font-weight: 500;
+    color: #111;
+    letter-spacing: 0.03em;
+  }
+
+  &__item-qty {
+    color: #aaa;
+  }
+
+  &__item-price {
+    color: #888;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__item-sub {
     font-weight: 500;
     color: #111;
     text-align: right;
@@ -180,14 +203,41 @@
     font-family: inherit;
     transition: background 0.2s;
 
-    &:hover:not(:disabled) { background: #333; }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      background: #333;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--ghost {
+      background: transparent;
+      border-color: #e0e0e0;
+      color: #888;
+
+      &:hover:not(:disabled) {
+        border-color: #999;
+        color: #333;
+      }
+    }
+
+    &--cancel-confirm {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+
+      &:hover:not(:disabled) {
+        background: #333;
+      }
+    }
   }
 
   &__btn-spinner {
     width: 12px;
     height: 12px;
-    border: 1px solid rgba(255,255,255,0.3);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: od-spin 0.7s linear infinite;
@@ -212,46 +262,37 @@
     &--failed     { background: #fdecea; color: #c0392b; }
     &--cancelled  { background: #f5f5f5; color: #999;   }
   }
-&__btn-cancel {
-  background: transparent;
-  border: none;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #bbb;
-  cursor: pointer;
-  padding: 0;
-  font-family: inherit;
-  transition: color 0.2s;
-  &:hover { color: #c0392b; }
-}
 
-&__cancel-text {
-  font-size: 12px;
-  color: #333;
-  letter-spacing: 0.03em;
-  margin: 0 0 16px;
-  line-height: 1.6;
-}
+  &__btn-cancel {
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #bbb;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    transition: color 0.2s;
 
-&__cancel-actions {
-  display: flex;
-  gap: 8px;
-}
+    &:hover {
+      color: #c0392b;
+    }
+  }
 
-&__btn--ghost {
-  background: transparent;
-  border-color: #e0e0e0;
-  color: #888;
-  &:hover:not(:disabled) { border-color: #999; color: #333; }
-}
+  &__cancel-text {
+    font-size: 12px;
+    color: #333;
+    letter-spacing: 0.03em;
+    margin: 0 0 16px;
+    line-height: 1.6;
+  }
 
-&__btn--cancel-confirm {
-  background: #111;
-  color: #fff;
-  border-color: #111;
-  &:hover:not(:disabled) { background: #333; }
-}
+  &__cancel-actions {
+    display: flex;
+    gap: 8px;
+  }
+
   &__cancel-wrap {
     margin-top: 24px;
     padding-top: 16px;
@@ -259,17 +300,24 @@
   }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
-@media (max-width: 1023px) {
+@media (max-width: 1280px) {
   .od {
-    padding: 100px 40px 64px;
+    margin-right: 120px;
+    padding: 140px 80px 80px;
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .od {
+    padding: 100px 40px 64px;
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 767px) {
   .od {
-    padding: 24px 25px 64px;
+    padding: 24px 20px 64px;
+    margin-right: 0;
 
     &__header {
       flex-direction: column;
@@ -285,7 +333,9 @@
       gap: 12px;
     }
 
-    &__item-qty { display: none; }
+    &__item-qty {
+      display: none;
+    }
 
     &__cancel-actions {
       flex-direction: column;

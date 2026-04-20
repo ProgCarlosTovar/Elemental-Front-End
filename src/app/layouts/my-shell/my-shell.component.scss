@@ -44,7 +44,9 @@
     border: none;
     background: none;
 
-    &:hover:not(&--disabled) { color: #111; }
+    &:hover:not(&--disabled) {
+      color: #111;
+    }
 
     &--active {
       color: #000;
@@ -64,7 +66,9 @@
     color: #bbb;
     flex-shrink: 0;
 
-    .my-shell__link--active & { color: #000; }
+    .my-shell__link--active & {
+      color: #000;
+    }
   }
 
   &__content {
@@ -89,13 +93,13 @@
   }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
 @media (max-width: 1023px) {
   .my-shell {
-    display: flex;     
     grid-template-columns: 180px 1fr;
 
-    &--no-sidebar { grid-template-columns: 1fr; }
+    &--no-sidebar {
+      grid-template-columns: 1fr;
+    }
   }
 
   .my-shell__sidebar {
@@ -105,13 +109,14 @@
   }
 }
 
-// ── Móvil ─────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .my-shell {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
 
-    &--no-sidebar { display: flex; }
+    &--no-sidebar {
+      grid-template-columns: 1fr;
+    }
   }
 
   .my-shell__sidebar {
@@ -119,12 +124,13 @@
     width: 100%;
     padding: 55px 10px 0;
     top: 0;
-    border-bottom: 0px solid #f0f0f0;
     background: #fff;
     z-index: 10;
   }
 
-  .my-shell__username { display: none; }
+  .my-shell__username {
+    display: none;
+  }
 
   .my-shell__nav {
     flex-direction: row;
@@ -133,7 +139,10 @@
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 12px;
-    &::-webkit-scrollbar { display: none; }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .my-shell__link {
@@ -143,8 +152,12 @@
     letter-spacing: 0.08em;
     border-bottom: 2px solid transparent;
 
-    &--active { border-bottom-color: #000; }
+    &--active {
+      border-bottom-color: #000;
+    }
   }
 
-  .my-shell__idx { display: none; }
+  .my-shell__idx {
+    display: none;
+  }
 }

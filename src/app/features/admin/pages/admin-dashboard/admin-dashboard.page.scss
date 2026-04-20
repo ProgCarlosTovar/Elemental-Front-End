@@ -1,4 +1,3 @@
-
 .dash {
   &__header {
     display: flex;
@@ -27,8 +26,14 @@
     gap: 16px;
     margin-bottom: 24px;
 
-    @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
-    @media (max-width: 480px)  { grid-template-columns: 1fr; gap: 12px; }
+    @media (max-width: 1100px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
   }
 
   &__grid {
@@ -36,7 +41,9 @@
     grid-template-columns: 1fr 320px;
     gap: 16px;
 
-    @media (max-width: 1100px) { grid-template-columns: 1fr; }
+    @media (max-width: 1100px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__panel {
@@ -54,8 +61,21 @@
       border-bottom: 1px solid #f4f4f5;
     }
 
-    &-title { font-size: 13px; font-weight: 600; color: #111; }
-    &-link  { font-size: 11px; color: #3b82f6; text-decoration: none; &:hover { text-decoration: underline; } }
+    &-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    &-link {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 
   &__empty {
@@ -82,7 +102,10 @@
     border-color: #d4d4d8;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
 
-    .kpi__arrow { opacity: 1; transform: translateX(2px); }
+    .kpi__arrow {
+      opacity: 1;
+      transform: translateX(2px);
+    }
   }
 
   &__icon {
@@ -94,7 +117,10 @@
     justify-content: center;
     flex-shrink: 0;
 
-    svg { width: 18px; height: 18px; }
+    svg {
+      width: 18px;
+      height: 18px;
+    }
 
     &--blue   { background: #eff6ff; color: #3b82f6; }
     &--purple { background: #f5f3ff; color: #8b5cf6; }
@@ -118,7 +144,10 @@
     line-height: 1;
   }
 
-  &__label { font-size: 11px; color: #71717a; }
+  &__label {
+    font-size: 11px;
+    color: #71717a;
+  }
 
   &__arrow {
     width: 16px;
@@ -130,7 +159,10 @@
   }
 }
 
-.orders-list { display: flex; flex-direction: column; }
+.orders-list {
+  display: flex;
+  flex-direction: column;
+}
 
 .order-row {
   display: flex;
@@ -140,7 +172,9 @@
   border-bottom: 1px solid #f4f4f5;
   gap: 12px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 
   &__left {
     display: flex;
@@ -149,11 +183,33 @@
     min-width: 0;
   }
 
-  &__id     { font-size: 11px; font-weight: 600; color: #a1a1aa; flex-shrink: 0; }
-  &__email  { font-size: 12px; color: #3f3f46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__id {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a1a1aa;
+    flex-shrink: 0;
+  }
 
-  &__right  { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  &__amount { font-size: 12px; font-weight: 600; color: #111; }
+  &__email {
+    font-size: 12px;
+    color: #3f3f46;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  &__amount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111;
+  }
 }
 
 .order-badge {
@@ -172,7 +228,11 @@
   &--cancelled { background: #f4f4f5; color: #71717a; }
 }
 
-.quick-links { display: flex; flex-direction: column; gap: 4px; }
+.quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
 .quick-link {
   display: flex;
@@ -184,7 +244,9 @@
   transition: background 0.15s;
   border-radius: 8px;
 
-  &:hover { background: #f4f4f5; }
+  &:hover {
+    background: #f4f4f5;
+  }
 
   &__icon {
     width: 34px;
@@ -197,9 +259,23 @@
     flex-shrink: 0;
     color: #71717a;
 
-    svg { width: 15px; height: 15px; }
+    svg {
+      width: 15px;
+      height: 15px;
+    }
   }
 
-  &__title { display: block; font-size: 12px; font-weight: 500; color: #111; margin-bottom: 2px; }
-  &__desc  { display: block; font-size: 11px; color: #a1a1aa; }
+  &__title {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  &__desc {
+    display: block;
+    font-size: 11px;
+    color: #a1a1aa;
+  }
 }

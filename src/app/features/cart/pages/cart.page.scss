@@ -60,7 +60,9 @@
     padding-bottom: 2px;
     transition: opacity 0.2s;
 
-    &:hover { opacity: 0.5; }
+    &:hover {
+      opacity: 0.5;
+    }
   }
 
   &__layout {
@@ -70,7 +72,10 @@
     align-items: start;
   }
 
-  &__items { display: flex; flex-direction: column; }
+  &__items {
+    display: flex;
+    flex-direction: column;
+  }
 
   &__item {
     display: grid;
@@ -80,7 +85,9 @@
     padding: 24px 0;
     border-bottom: 1px solid #f0f0f0;
 
-    &:last-child { border-bottom: none; }
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
   &__item-img {
@@ -154,8 +161,14 @@
     transition: border-color 0.2s;
     color: #111;
 
-    &:hover:not(:disabled) { border-color: #111; }
-    &:disabled { opacity: 0.3; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      border-color: #111;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
   }
 
   &__qty-val {
@@ -183,8 +196,15 @@
     padding: 4px;
     transition: color 0.2s;
 
-    svg { width: 14px; height: 14px; display: block; }
-    &:hover { color: #111; }
+    svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    &:hover {
+      color: #111;
+    }
   }
 
   &__summary {
@@ -254,7 +274,9 @@
     transition: background 0.2s;
     box-sizing: border-box;
 
-    &:hover { background: #333; }
+    &:hover {
+      background: #333;
+    }
   }
 
   &__btn-continue {
@@ -267,18 +289,18 @@
     text-decoration: none;
     transition: color 0.2s;
 
-    &:hover { color: #111; }
+    &:hover {
+      color: #111;
+    }
   }
 }
 
-// ── Pantallas medianas (1440px) ────────────────────────────────
 @media (max-width: 1440px) {
   .ct {
     padding: 120px 80px 80px;
   }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
 @media (max-width: 1023px) {
   .ct {
     padding: 100px 40px 64px;
@@ -290,10 +312,9 @@
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .ct {
-    padding: 24px 25px 64px;
+    padding: 24px 20px 64px;
   }
 
   .ct__layout {

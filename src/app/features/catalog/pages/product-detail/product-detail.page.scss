@@ -29,6 +29,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   height: auto;
   display: block;
   object-fit: unset;
+  margin: auto;
 }
 
 .pd__img--placeholder {
@@ -268,8 +269,8 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 .pd__extra-images {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 50px;
+  grid-template-columns: 2fr 2fr;
+  gap: 30px;
   padding-top: 56px;
   margin: 0 8px;
   list-style: none;

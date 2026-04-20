@@ -1,15 +1,10 @@
-// ================================================================
-//  ELEMENTAL — catalog.page.scss
-// ================================================================
-
 $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 $desktop:       1025px;
 $tablet:        1024px;
 $mobile:        767px;
-$sidebar-break: 1650px;
+$sidebar-break: 1370px;
 
-// ── LAYOUT PRINCIPAL ──────────────────────────────────────────
 .catalog {
   display: flex;
   flex-direction: row;
@@ -17,7 +12,6 @@ $sidebar-break: 1650px;
   font-family: $font;
 }
 
-// ── SIDEBAR (solo desktop >1650px) ────────────────────────────
 .catalog__sidebar {
   width: 280px;
   flex-shrink: 0;
@@ -30,17 +24,23 @@ $sidebar-break: 1650px;
   padding-left: 20px;
   transition: opacity 0.3s ease, transform 0.3s ease;
 
+  @media (max-width: $sidebar-break) {
+    display: none;
+  }
+
   &--hidden {
     opacity: 0;
     transform: translateY(-12px);
     pointer-events: none;
 
-  &::-webkit-scrollbar { display: none; }
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
-  @media (max-width: $sidebar-break) {
-    display: none;
+    @media (max-width: $sidebar-break) {
+      display: none;
+    }
   }
-}
 }
 
 .catalog__sidebar-nav {
@@ -63,11 +63,19 @@ $sidebar-break: 1650px;
   font-family: $font;
   transition: opacity 0.2s;
 
-  &:hover { opacity: 0.5; }
+  &:hover {
+    opacity: 0.5;
+  }
 
   &--active {
-    .catalog__sidebar-num   { color: #000; }
-    .catalog__sidebar-label { color: #000; font-weight: 500; }
+    .catalog__sidebar-num {
+      color: #000;
+    }
+
+    .catalog__sidebar-label {
+      color: #000;
+      font-weight: 500;
+    }
   }
 }
 
@@ -87,7 +95,6 @@ $sidebar-break: 1650px;
   white-space: nowrap;
 }
 
-// ── CHIPS tablet/móvil (ocultos en desktop) ───────────────────
 .catalog__chips {
   display: none;
 
@@ -111,7 +118,9 @@ $sidebar-break: 1650px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .catalog__chip {
@@ -142,7 +151,6 @@ $sidebar-break: 1650px;
   }
 }
 
-// ── MAIN CONTENT ──────────────────────────────────────────────
 .catalog__main {
   flex: 1;
   min-width: 0;
@@ -168,7 +176,6 @@ $sidebar-break: 1650px;
   }
 }
 
-// ── GRID ──────────────────────────────────────────────────────
 .catalog__grid {
   display: grid;
   grid-template-columns: repeat(3, 370px);
@@ -201,7 +208,6 @@ $sidebar-break: 1650px;
   }
 }
 
-// ── CARD ──────────────────────────────────────────────────────
 .catalog__card {
   cursor: pointer;
   display: flex;
@@ -274,7 +280,6 @@ $sidebar-break: 1650px;
   flex-shrink: 0;
 }
 
-// ── ESTADOS ───────────────────────────────────────────────────
 .catalog__loading {
   display: flex;
   gap: 6px;
@@ -290,13 +295,24 @@ $sidebar-break: 1650px;
   border-radius: 50%;
   animation: catBounce 0.8s infinite alternate;
 
-  &:nth-child(2) { animation-delay: 0.15s; }
-  &:nth-child(3) { animation-delay: 0.30s; }
+  &:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.30s;
+  }
 }
 
 @keyframes catBounce {
-  from { transform: translateY(0);    background: #ccc; }
-  to   { transform: translateY(-8px); background: #000; }
+  from {
+    transform: translateY(0);
+    background: #ccc;
+  }
+  to {
+    transform: translateY(-8px);
+    background: #000;
+  }
 }
 
 .catalog__error,
@@ -321,6 +337,10 @@ $sidebar-break: 1650px;
     padding: 10px 24px;
     background: none;
     cursor: pointer;
-    &:hover { background: #000; color: #fff; }
+
+    &:hover {
+      background: #000;
+      color: #fff;
+    }
   }
 }

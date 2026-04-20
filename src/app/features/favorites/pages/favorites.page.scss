@@ -129,7 +129,9 @@
       display: block;
     }
 
-    &:hover { opacity: 0.4; }
+    &:hover {
+      opacity: 0.4;
+    }
   }
 
   &__info {
@@ -203,7 +205,11 @@
     animation: fav-spin 0.7s linear infinite;
   }
 
-  @keyframes fav-spin { to { transform: rotate(360deg); } }
+  @keyframes fav-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 
   &__error {
     padding: 40px 0;
@@ -248,49 +254,64 @@
     padding-bottom: 2px;
     transition: opacity 0.2s;
 
-    &:hover { opacity: 0.5; }
+    &:hover {
+      opacity: 0.5;
+    }
   }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
-@media (max-width: 1023px) {
+@media (max-width: 1370px) {
   .fav {
     &__layout {
-      grid-template-columns: 1fr; // ← oculta columna sidebar
+      grid-template-columns: 1fr;
     }
 
     &__sidebar {
-      display: none; // ← sidebar oculto en tablet
+      display: none;
     }
 
     &__main {
-      padding: 100px 0px 64px;
+      padding: 100px 40px 64px;
       margin-left: 0;
-      width: 70%;
-      margin-left: 40px;
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    &__grid {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 24px;
+      row-gap: 32px;
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 1023px) {
+  .fav {
+    &__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .fav {
+    &__main {
+      padding: 24px 20px 64px;
     }
 
     &__grid {
       grid-template-columns: repeat(2, 1fr);
-      column-gap: 24px;
-      row-gap: 32px;
+      column-gap: 12px;
+      row-gap: 20px;
     }
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
-@media (max-width: 767px) {
+@media (max-width: 480px) {
   .fav {
-    &__main {
-      margin-top: -65px;
-      margin-left: 81px;
-
-      //padding: 14px 15px 64px 50px;
-    }
-
     &__grid {
-      column-gap: 16px;
-      row-gap: 24px;
+      grid-template-columns: 1fr;
     }
   }
 }

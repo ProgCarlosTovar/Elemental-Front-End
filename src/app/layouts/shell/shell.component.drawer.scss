@@ -1,4 +1,3 @@
-
 .hamburger-fab {
   position: fixed;
   top: 24px;
@@ -64,7 +63,9 @@
   color: #999;
   padding: 4px;
 
-  &:hover { color: #000; }
+  &:hover {
+    color: #000;
+  }
 }
 
 .drawer__nav {
@@ -85,7 +86,9 @@
   gap: 8px;
   transition: opacity 0.2s;
 
-  &:hover { opacity: 0.5; }
+  &:hover {
+    opacity: 0.5;
+  }
 }
 
 .drawer__badge {
@@ -131,12 +134,14 @@
   text-align: left;
   padding: 0;
 
-  &:hover { color: #000; }
+  &:hover {
+    color: #000;
+  }
 }
 
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0, 0, 0, 0.3);
   z-index: 250;
 }

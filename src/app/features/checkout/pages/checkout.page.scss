@@ -7,7 +7,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   align-items: center;
   margin-left: 100px;
 
-  a { display: inline-block; }
+  a {
+    display: inline-block;
+  }
 
   &__img {
     height: 28px;
@@ -88,9 +90,19 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     margin-bottom: 12px;
     letter-spacing: 0.04em;
 
-    &::placeholder { color: #aaa; text-transform: uppercase; font-size: 11px; }
-    &:focus { border-bottom-color: #000; }
-    &.is-invalid { border-bottom-color: #c0392b; }
+    &::placeholder {
+      color: #aaa;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    &:focus {
+      border-bottom-color: #000;
+    }
+
+    &.is-invalid {
+      border-bottom-color: #c0392b;
+    }
   }
 }
 
@@ -124,8 +136,13 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   border-bottom: 1px solid #f0f0f0;
   cursor: pointer;
 
-  &:hover { color: #000; }
-  &:last-child { border-bottom: none; }
+  &:hover {
+    color: #000;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .co-pay-section {
@@ -139,7 +156,10 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-.co-pay-methods { display: flex; gap: 16px; }
+.co-pay-methods {
+  display: flex;
+  gap: 16px;
+}
 
 .co-pay-btn {
   width: 160px;
@@ -152,17 +172,33 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   justify-content: center;
   transition: border-color 0.2s;
 
-  svg { width: 64px; height: 44px; color: #1a1a1a; }
+  svg {
+    width: 64px;
+    height: 44px;
+    color: #1a1a1a;
+  }
 
-  &--selected { border-color: #1a1a1a; }
-  &:hover { border-color: #1a1a1a; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &--selected {
+    border-color: #1a1a1a;
+  }
+
+  &:hover {
+    border-color: #1a1a1a;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .co-stripe-wrapper {
   border-bottom: 1px solid #ccc;
   padding: 12px 0;
-  &:focus-within { border-bottom-color: #000; }
+
+  &:focus-within {
+    border-bottom-color: #000;
+  }
 }
 
 .co-stripe-note {
@@ -186,6 +222,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin-bottom: 20px;
   font-family: $font;
 }
+
 .co-right__date {
   font-size: 11px;
   color: #666;
@@ -203,8 +240,13 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   cursor: grab;
   user-select: none;
 
-  &:active { cursor: grabbing; }
-  &::-webkit-scrollbar { display: none; }
+  &:active {
+    cursor: grabbing;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .co-item {
@@ -319,9 +361,15 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     color: #666;
     justify-content: flex-end;
 
-    span:first-child { min-width: 120px; text-align: right; }
+    span:first-child {
+      min-width: 120px;
+      text-align: right;
+    }
 
-    &--iva { color: #aaa; font-size: 10px; }
+    &--iva {
+      color: #aaa;
+      font-size: 10px;
+    }
   }
 
   &__main {
@@ -330,7 +378,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     gap: 12px;
     cursor: pointer;
 
-    &:hover { opacity: 0.7; }
+    &:hover {
+      opacity: 0.7;
+    }
   }
 
   &__summary {
@@ -357,7 +407,10 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     display: flex;
     align-items: center;
     transition: transform 0.3s ease;
-    &--open { transform: rotate(180deg); }
+
+    &--open {
+      transform: rotate(180deg);
+    }
   }
 
   &__tax {
@@ -381,8 +434,14 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     transition: background 0.2s;
     align-self: center;
 
-    &:hover:not(:disabled) { background: #333; }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      background: #333;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -434,7 +493,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-family: $font;
     transition: background 0.2s;
 
-    &:hover { background: #333; }
+    &:hover {
+      background: #333;
+    }
   }
 }
 
@@ -445,7 +506,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   border-left: 2px solid #c0392b;
   padding: 10px 14px;
 }
-// ── Tablet ────────────────────────────────────────────────────
+
 @media (max-width: 1023px) {
   .co-logo {
     padding: 0 32px;
@@ -476,7 +537,6 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .co-logo {
     padding: 0 20px;
@@ -497,7 +557,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     padding: 15px 20px 140px;
   }
 
-  .co-left { margin-left: 0; }
+  .co-left {
+    margin-left: 0;
+  }
 
   .co-pay-methods {
     flex-wrap: wrap;
@@ -514,7 +576,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     flex-direction: column;
     align-items: stretch;
 
-    &__left { align-items: stretch; }
+    &__left {
+      align-items: stretch;
+    }
 
     &__btn {
       padding: 14px 24px;
@@ -545,6 +609,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 10px;
   color: #888;
 }
+
 .co-address-error {
   display: flex;
   align-items: center;
@@ -570,8 +635,14 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .co-saved-cards {
@@ -588,9 +659,13 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   cursor: pointer;
   transition: border-color 0.2s;
 
-  &:hover { border-color: #111; }
+  &:hover {
+    border-color: #111;
+  }
 
-  &--selected { border-color: #111; }
+  &--selected {
+    border-color: #111;
+  }
 
   &__radio {
     width: 16px;
@@ -602,7 +677,9 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     justify-content: center;
     flex-shrink: 0;
 
-    .co-saved-card--selected & { border-color: #111; }
+    .co-saved-card--selected & {
+      border-color: #111;
+    }
   }
 
   &__radio-dot {
@@ -663,7 +740,11 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     flex-shrink: 0;
     transition: border-color 0.2s, background 0.2s;
 
-    svg { width: 10px; height: 10px; stroke: #fff; }
+    svg {
+      width: 10px;
+      height: 10px;
+      stroke: #fff;
+    }
 
     &--checked {
       background: #111;
