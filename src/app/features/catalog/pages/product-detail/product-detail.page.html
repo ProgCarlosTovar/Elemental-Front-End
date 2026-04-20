@@ -17,9 +17,16 @@
 
       <div class="pd__main-image">
         @if (allImages().length > 0) {
-          <img class="pd__img pd__img--hero"
-               [src]="getImageSrc(allImages()[0])"
-               [alt]="product()!.name" loading="eager" />
+          <button
+            type="button"
+            class="pd__zoom-trigger pd__zoom-trigger--hero"
+            (click)="openZoom(0)"
+            [attr.aria-label]="'Ampliar imagen de ' + product()!.name">
+            <img class="pd__img pd__img--hero"
+                 [src]="getImageSrc(allImages()[0])"
+                 [alt]="product()!.name" loading="eager" />
+            <span class="pd__zoom-hint">Click para ampliar</span>
+          </button>
         } @else {
           <div class="pd__img pd__img--placeholder"></div>
         }
@@ -97,10 +104,17 @@
         <ul class="pd__extra-images">
           @for (imgUrl of allImages().slice(1); track $index) {
             <li class="pd__extra-item">
-              <img class="pd__img"
-                   [src]="getImageSrc(imgUrl)"
-                   [alt]="product()!.name + ' – detalle ' + ($index + 1)"
-                   loading="lazy" />
+              <button
+                type="button"
+                class="pd__zoom-trigger"
+                (click)="openZoom($index + 1)"
+                [attr.aria-label]="'Ampliar imagen detalle ' + ($index + 1) + ' de ' + product()!.name">
+                <img class="pd__img"
+                     [src]="getImageSrc(imgUrl)"
+                     [alt]="product()!.name + ' – detalle ' + ($index + 1)"
+                     loading="lazy" />
+                <span class="pd__zoom-hint">Click para ampliar</span>
+              </button>
             </li>
           }
         </ul>
@@ -125,5 +139,49 @@
   </div>
 
 </div>
+
+@if (zoomedImageIndex() !== null) {
+  <div
+    class="pd__lightbox"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Vista ampliada de ' + product()!.name"
+    (click)="closeZoom()">
+    <button
+      type="button"
+      class="pd__lightbox-close"
+      (click)="closeZoom()"
+      aria-label="Cerrar zoom">
+      ✕
+    </button>
+
+    @if (allImages().length > 1) {
+      <button
+        type="button"
+        class="pd__lightbox-nav pd__lightbox-nav--prev"
+        (click)="$event.stopPropagation(); showPreviousZoomImage()"
+        aria-label="Imagen anterior">
+        ‹
+      </button>
+    }
+
+    <div class="pd__lightbox-content" (click)="$event.stopPropagation()">
+      <img
+        class="pd__lightbox-image"
+        [src]="getImageSrc(allImages()[zoomedImageIndex()!])"
+        [alt]="product()!.name + ' ampliado'" />
+    </div>
+
+    @if (allImages().length > 1) {
+      <button
+        type="button"
+        class="pd__lightbox-nav pd__lightbox-nav--next"
+        (click)="$event.stopPropagation(); showNextZoomImage()"
+        aria-label="Imagen siguiente">
+        ›
+      </button>
+    }
+  </div>
+}
 
 }

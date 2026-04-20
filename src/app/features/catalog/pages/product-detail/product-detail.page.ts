@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, HostListener } from '@angular/core';
 import { CommonModule, CurrencyPipe, UpperCasePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -28,6 +28,7 @@ export class ProductDetailPage implements OnInit {
   addedOk      = signal(false);
   isFav        = signal(false);
   favLoading   = signal(false);
+  zoomedImageIndex = signal<number | null>(null);
 
   readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -63,6 +64,58 @@ export class ProductDetailPage implements OnInit {
     if (!url) return '/assets/placeholder.jpg';
     if (url.startsWith('http')) return url;
     return `${environment.apiUrl}/uploads/${url}`;
+  }
+
+  openZoom(index: number): void {
+    const images = this.allImages();
+    if (index < 0 || index >= images.length) return;
+
+    this.zoomedImageIndex.set(index);
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeZoom(): void {
+    this.zoomedImageIndex.set(null);
+    document.body.style.overflow = '';
+  }
+
+  showPreviousZoomImage(): void {
+    const currentIndex = this.zoomedImageIndex();
+    const images = this.allImages();
+    if (currentIndex === null || images.length < 2) return;
+
+    const previousIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+    this.zoomedImageIndex.set(previousIndex);
+  }
+
+  showNextZoomImage(): void {
+    const currentIndex = this.zoomedImageIndex();
+    const images = this.allImages();
+    if (currentIndex === null || images.length < 2) return;
+
+    const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
+    this.zoomedImageIndex.set(nextIndex);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.zoomedImageIndex() !== null) {
+      this.closeZoom();
+    }
+  }
+
+  @HostListener('document:keydown.arrowleft')
+  onArrowLeftKey(): void {
+    if (this.zoomedImageIndex() !== null) {
+      this.showPreviousZoomImage();
+    }
+  }
+
+  @HostListener('document:keydown.arrowright')
+  onArrowRightKey(): void {
+    if (this.zoomedImageIndex() !== null) {
+      this.showNextZoomImage();
+    }
   }
 
   toggleFav(): void {
@@ -114,5 +167,9 @@ export class ProductDetailPage implements OnInit {
       this.addedOk.set(false);
       this.selectedSize.set(null);
     }, 2000);
+  }
+
+  ngOnDestroy(): void {
+    document.body.style.overflow = '';
   }
 }
