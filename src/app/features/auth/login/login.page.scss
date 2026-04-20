@@ -93,8 +93,13 @@
     letter-spacing: 0.12em;
   }
 
-  &:focus { border-bottom-color: #1a1a1a; }
-  &--error { border-bottom-color: #c0392b; }
+  &:focus {
+    border-bottom-color: #1a1a1a;
+  }
+
+  &--error {
+    border-bottom-color: #c0392b;
+  }
 }
 
 .field__eye {
@@ -110,7 +115,9 @@
   align-items: center;
   transition: color 0.2s;
 
-  &:hover { color: #1a1a1a; }
+  &:hover {
+    color: #1a1a1a;
+  }
 }
 
 .field__error {
@@ -149,8 +156,14 @@
   color: #fff;
   border: none;
 
-  &:hover:not(:disabled) { background: #333; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:hover:not(:disabled) {
+    background: #333;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .btn-login--secondary {
@@ -158,7 +171,10 @@
   color: #1a1a1a;
   border: 1px solid #1a1a1a;
 
-  &:hover { background: #1a1a1a; color: #fff; }
+  &:hover {
+    background: #1a1a1a;
+    color: #fff;
+  }
 }
 
 .privacy {
@@ -168,17 +184,17 @@
   text-decoration: underline;
   margin-top: 16px;
 
-  &:hover { color: #000; }
+  &:hover {
+    color: #000;
+  }
 }
 
-// ── Tablet ────────────────────────────────────────────────────
 @media (max-width: 1023px) {
   .login-split__form {
     padding: 40px 40px;
   }
 }
 
-// ── Mobile ────────────────────────────────────────────────────
 @media (max-width: 767px) {
   .login-split {
     grid-template-columns: 1fr;
