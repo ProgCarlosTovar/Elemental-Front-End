@@ -17,6 +17,8 @@ export interface Order {
   customerEmail: string;
   status: OrderStatus;
   payMethod?: string;
+  cardBrand?: string;
+  cardLast4?: string;
   totalAmount: number;
   total?: number;
   items: OrderDetail[];

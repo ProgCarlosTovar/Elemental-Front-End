@@ -344,9 +344,29 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     setTimeout(() => this.cardElement?.mount('#stripe-card-element'), 50);
   }
 
-  private async finalizeSuccessfulPayment(orderId: number): Promise<void> {
+  private selectedSavedCard(): SavedCard | null {
+    const selectedId = this.selectedCardId();
+    if (!selectedId) return null;
+    return this.savedCards().find(card => card.id === selectedId) ?? null;
+  }
+
+  private paymentMethodIdFromIntent(paymentIntent: { payment_method?: string | { id?: string } | null }): string | null {
+    const method = paymentIntent.payment_method;
+    if (typeof method === 'string') return method;
+    return method?.id ?? null;
+  }
+
+  private async finalizeSuccessfulPayment(
+    orderId: number,
+    snapshot?: { paymentMethodId?: string | null; cardBrand?: string | null; cardLast4?: string | null }
+  ): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${API}/my/payments/confirm`, { orderId })
+      this.http.post<void>(`${API}/my/payments/confirm`, {
+        orderId,
+        paymentMethodId: snapshot?.paymentMethodId ?? null,
+        cardBrand: snapshot?.cardBrand ?? null,
+        cardLast4: snapshot?.cardLast4 ?? null,
+      })
     );
     this.cart.clear();
     this.notificationService.refresh();
@@ -378,7 +398,12 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         this.loading.set(false);
         if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
         if (paymentIntent?.status === 'succeeded') {
-          await this.finalizeSuccessfulPayment(orderId);
+          const selectedCard = this.selectedSavedCard();
+          await this.finalizeSuccessfulPayment(orderId, {
+            paymentMethodId: this.paymentMethodIdFromIntent(paymentIntent) ?? selectedCard?.id ?? null,
+            cardBrand: selectedCard?.brand ?? null,
+            cardLast4: selectedCard?.last4 ?? null,
+          });
         }
         return;
       }
@@ -405,7 +430,9 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       }
 
       if (paymentIntent?.status === 'succeeded') {
-        await this.finalizeSuccessfulPayment(orderId);
+        await this.finalizeSuccessfulPayment(orderId, {
+          paymentMethodId: this.paymentMethodIdFromIntent(paymentIntent),
+        });
       }
     } catch (e: any) {
       this.loading.set(false);

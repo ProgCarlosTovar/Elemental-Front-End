@@ -106,7 +106,12 @@ export class OrderDetailPage implements OnInit, OnDestroy {
 
     if (paymentIntent?.status === 'succeeded') {
       await firstValueFrom(
-        this.http.post<void>(`${API}/my/payments/confirm`, { orderId: this.order()!.id })
+        this.http.post<void>(`${API}/my/payments/confirm`, {
+          orderId: this.order()!.id,
+          paymentMethodId: typeof paymentIntent.payment_method === 'string'
+            ? paymentIntent.payment_method
+            : paymentIntent.payment_method?.id ?? null,
+        })
       );
       this.router.navigateByUrl(`/my/checkout/confirm/${this.order()!.id}`);
     }
@@ -134,6 +139,41 @@ export class OrderDetailPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() { this.cardElement?.destroy(); }
+
+  paymentMethodLabel(order: Order): string {
+    if (order.cardBrand && order.cardLast4) {
+      return `${this.brandLabel(order.cardBrand)} terminada en ${order.cardLast4}`;
+    }
+    const payMethod = (order.payMethod ?? '').trim();
+    if (payMethod) {
+      return this.payMethodLabelFromCode(payMethod);
+    }
+    if (order.status !== 'FAILED' && order.status !== 'CANCELLED') {
+      return 'Tarjeta';
+    }
+    return '—';
+  }
+
+  private brandLabel(brand: string): string {
+    const map: Record<string, string> = {
+      visa: 'VISA',
+      mastercard: 'Mastercard',
+      amex: 'American Express',
+      discover: 'Discover',
+    };
+    return map[brand.toLowerCase()] ?? brand.toUpperCase();
+  }
+
+  private payMethodLabelFromCode(payMethod: string): string {
+    const normalized = payMethod.toUpperCase();
+    const map: Record<string, string> = {
+      TARJETA: 'Tarjeta',
+      CARD: 'Tarjeta',
+      PAYPAL: 'PayPal',
+      BIZUM: 'Bizum',
+    };
+    return map[normalized] ?? `${payMethod.charAt(0).toUpperCase()}${payMethod.slice(1).toLowerCase()}`;
+  }
 
   statusLabel(s: string): string {
     const map: Record<string, string> = {

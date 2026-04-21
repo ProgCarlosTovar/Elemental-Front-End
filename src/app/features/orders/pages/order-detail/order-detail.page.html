@@ -109,7 +109,7 @@
       <div class="od__info">
         <div class="od__info-item">
           <span class="od__info-label">Método de pago</span>
-          <span class="od__info-value">{{ order()!.payMethod || '—' }}</span>
+          <span class="od__info-value">{{ paymentMethodLabel(order()!) }}</span>
         </div>
         <div class="od__info-item">
           <span class="od__info-label">Email</span>
