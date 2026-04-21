@@ -22,6 +22,16 @@
   </aside>
 
   <main class="catalog__main">
+    @if (hasSearch()) {
+      <div class="catalog__search-meta">
+        <span class="catalog__search-label">BÚSQUEDA</span>
+        <h1 class="catalog__search-title">“{{ searchQuery() }}”</h1>
+        <p class="catalog__search-count">
+          {{ filtered().length }} resultado@if (filtered().length !== 1) {s }
+        </p>
+      </div>
+    }
+
     <div class="catalog__chips">
       <div class="catalog__chips-inner">
         <button
@@ -59,7 +69,11 @@
     @if (!loading() && !error()) {
       @if (filtered().length === 0) {
         <div class="catalog__empty">
-          No hay productos en esta categoría
+          @if (hasSearch()) {
+            No hay resultados para “{{ searchQuery() }}”
+          } @else {
+            No hay productos en esta categoría
+          }
         </div>
       } @else {
         <div class="catalog__grid">

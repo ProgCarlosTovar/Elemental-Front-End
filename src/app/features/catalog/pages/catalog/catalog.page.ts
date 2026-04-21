@@ -23,11 +23,13 @@ export class CatalogPage implements OnInit {
   products    = signal<Product[]>([]);
   categories  = signal<Category[]>([]);
   selectedCat = signal<number | null>(null);
+  searchQuery = signal('');
   loading     = signal(true);
   error       = signal<string | null>(null);
   sidebarVisible = signal(true);
 
   private lastScrollY = 0;
+  private lastLoadedQuery: string | null = null;
 
   // Categorías visibles en el sidebar según la selección actual
   sidebarCategories = computed(() => {
@@ -70,20 +72,49 @@ export class CatalogPage implements OnInit {
     return this.products().filter(p => p.categoryId != null && validIds.has(p.categoryId));
   });
 
+  hasSearch = computed(() => this.searchQuery().length > 0);
+
   ngOnInit(): void {
     this.title.setTitle('Elemental');
 
     this.route.queryParams.subscribe(params => {
       const cat    = params['categoria'];
       const catNum = cat ? +cat : Number.NaN;
+      const query = String(params['q'] ?? '').trim();
+
       this.selectedCat.set(Number.isFinite(catNum) ? catNum : null);
+      this.searchQuery.set(query);
+
+      if (query !== this.lastLoadedQuery) {
+        this.lastLoadedQuery = query;
+        this.loadProducts(query);
+      }
+
+      this.title.setTitle(
+        query ? `Resultados para "${query}" | Elemental` : 'Elemental'
+      );
     });
 
     this.categoryApi.getAll().subscribe(c => this.categories.set(c));
+  }
 
-    this.productApi.getAll().subscribe({
-      next:  p  => { this.products.set(p); this.loading.set(false); },
-      error: () => { this.error.set('Error cargando productos'); this.loading.set(false); },
+  private loadProducts(query: string): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    const request$ = query
+      ? this.productApi.search(query)
+      : this.productApi.getAll();
+
+    request$.subscribe({
+      next: products => {
+        this.products.set(products);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Error cargando productos');
+        this.loading.set(false);
+      },
     });
   }
 
@@ -103,8 +134,18 @@ export class CatalogPage implements OnInit {
 
   selectCat(id: number | null): void {
     this.selectedCat.set(id);
+    const queryParams: Record<string, string | number> = {};
+    const currentQuery = this.searchQuery().trim();
+
+    if (id) {
+      queryParams['categoria'] = id;
+    }
+    if (currentQuery) {
+      queryParams['q'] = currentQuery;
+    }
+
     this.router.navigate([], {
-      queryParams: id ? { categoria: id } : {},
+      queryParams,
       replaceUrl: true,
     });
   }

@@ -46,19 +46,64 @@
     <!-- Derecha: nav -->
     <nav class="sh-header__right">
 
-      @if (!searchOpen()) {
-        <button class="sh-header__link sh-hide-mobile" (click)="openSearch()">BUSCAR</button>
-      } @else {
-        <input
-          #searchInput
-          class="sh-search__input"
-          type="text"
-          placeholder="BUSCAR..."
-          [(ngModel)]="searchQuery"
-          (keydown.enter)="onSearch()"
-          (keydown.escape)="closeSearch()"
-          (blur)="closeSearch()" />
-      }
+      <div #searchArea class="sh-search-area">
+        @if (!searchOpen()) {
+          <button class="sh-header__link sh-hide-mobile" (click)="openSearch()">BUSCAR</button>
+        } @else {
+          <div class="sh-search">
+            <input
+              #searchInput
+              class="sh-search__input"
+              type="text"
+              placeholder="BUSCAR..."
+              [ngModel]="searchQuery"
+              (ngModelChange)="onSearchInput($event)"
+              (keydown.enter)="onSearch()"
+              (keydown.escape)="closeSearch()" />
+
+            @if (searchLoading() || searchQuery.trim().length >= 2) {
+              <div class="sh-search__panel">
+                @if (searchLoading()) {
+                  <div class="sh-search__state">Buscando...</div>
+                } @else {
+                  @if (searchSuggestions().length > 0) {
+                    <div class="sh-search__results">
+                      @for (product of searchSuggestions(); track product.id) {
+                        <button
+                          type="button"
+                          class="sh-search__suggestion"
+                          (click)="selectSuggestion(product)">
+                          <div class="sh-search__thumb">
+                            @if (getImageSrc(product.imageUrl)) {
+                              <img [src]="getImageSrc(product.imageUrl)" [alt]="product.name" loading="lazy" />
+                            } @else {
+                              <span>{{ product.name[0] }}</span>
+                            }
+                          </div>
+                          <div class="sh-search__content">
+                            <span class="sh-search__name">{{ product.name }}</span>
+                            <span class="sh-search__meta">
+                              {{ product.categoryName || 'Producto' }} · {{ product.price | number:'1.2-2' }} €
+                            </span>
+                          </div>
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <div class="sh-search__state">No hay coincidencias todavía</div>
+                  }
+                }
+
+                @if (searchQuery.trim()) {
+                  <button type="button" class="sh-search__submit" (click)="onSearch()">
+                    Ver todos los resultados de “{{ searchQuery.trim() }}”
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
 
       @if (auth.isAuthenticated()) {
         @if (auth.isAdmin()) {
