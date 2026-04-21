@@ -16,16 +16,15 @@
     <div class="pd__main-content">
 
       <div class="pd__main-image">
-        @if (allImages().length > 0) {
+        @if (galleryImages().length > 0) {
           <button
             type="button"
             class="pd__zoom-trigger pd__zoom-trigger--hero"
             (click)="openZoom(0)"
             [attr.aria-label]="'Ampliar imagen de ' + product()!.name">
             <img class="pd__img pd__img--hero"
-                 [src]="getImageSrc(allImages()[0])"
+                 [src]="getImageSrc(galleryImages()[0].previewUrl)"
                  [alt]="product()!.name" loading="eager" />
-            <span class="pd__zoom-hint">Click para ampliar</span>
           </button>
         } @else {
           <div class="pd__img pd__img--placeholder"></div>
@@ -99,10 +98,10 @@
 
     </div>
 
-    @if (allImages().length > 1) {
+    @if (galleryImages().length > 1) {
       <div class="pd__secondary-content">
         <ul class="pd__extra-images">
-          @for (imgUrl of allImages().slice(1); track $index) {
+          @for (image of galleryImages().slice(1); track $index) {
             <li class="pd__extra-item">
               <button
                 type="button"
@@ -110,10 +109,9 @@
                 (click)="openZoom($index + 1)"
                 [attr.aria-label]="'Ampliar imagen detalle ' + ($index + 1) + ' de ' + product()!.name">
                 <img class="pd__img"
-                     [src]="getImageSrc(imgUrl)"
+                     [src]="getImageSrc(image.previewUrl)"
                      [alt]="product()!.name + ' – detalle ' + ($index + 1)"
                      loading="lazy" />
-                <span class="pd__zoom-hint">Click para ampliar</span>
               </button>
             </li>
           }
@@ -146,7 +144,7 @@
     role="dialog"
     aria-modal="true"
     [attr.aria-label]="'Vista ampliada de ' + product()!.name"
-    (click)="closeZoom()">
+    [class.pd__lightbox--fullscreen]="isZoomFullscreen()">
     <button
       type="button"
       class="pd__lightbox-close"
@@ -155,7 +153,7 @@
       ✕
     </button>
 
-    @if (allImages().length > 1) {
+    @if (galleryImages().length > 1) {
       <button
         type="button"
         class="pd__lightbox-nav pd__lightbox-nav--prev"
@@ -165,14 +163,41 @@
       </button>
     }
 
-    <div class="pd__lightbox-content" (click)="$event.stopPropagation()">
-      <img
-        class="pd__lightbox-image"
-        [src]="getImageSrc(allImages()[zoomedImageIndex()!])"
-        [alt]="product()!.name + ' ampliado'" />
+    <div class="pd__lightbox-shell">
+      @if (galleryImages().length > 1) {
+        <aside class="pd__lightbox-thumbs" aria-label="Miniaturas del producto">
+          @for (image of galleryImages(); track $index) {
+            <button
+              type="button"
+              class="pd__lightbox-thumb"
+              [class.pd__lightbox-thumb--active]="zoomedImageIndex() === $index"
+              (click)="selectZoomImage($index)"
+              [attr.aria-label]="'Ver imagen ' + ($index + 1) + ' de ' + galleryImages().length">
+              <img
+                [src]="getImageSrc(image.previewUrl)"
+                [alt]="product()!.name + ' miniatura ' + ($index + 1)" />
+            </button>
+          }
+        </aside>
+      }
+
+      <div class="pd__lightbox-stage">
+        <button
+          type="button"
+          class="pd__lightbox-content"
+          [class.pd__lightbox-content--fullscreen]="isZoomFullscreen()"
+          (click)="toggleZoomFullscreen()"
+          [attr.aria-label]="isZoomFullscreen() ? 'Reducir imagen' : 'Ampliar imagen a pantalla completa'">
+          <img
+            class="pd__lightbox-image"
+            [class.pd__lightbox-image--fullscreen]="isZoomFullscreen()"
+            [src]="getImageSrc(galleryImages()[zoomedImageIndex()!].zoomUrl)"
+            [alt]="product()!.name + ' ampliado'" />
+        </button>
+      </div>
     </div>
 
-    @if (allImages().length > 1) {
+    @if (galleryImages().length > 1) {
       <button
         type="button"
         class="pd__lightbox-nav pd__lightbox-nav--next"

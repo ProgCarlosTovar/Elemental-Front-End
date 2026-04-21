@@ -25,47 +25,22 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .pd__zoom-trigger {
-  position: relative;
   width: 100%;
-  border: 0;
+  border:0;
   background: transparent;
-  padding: 0;
+  padding:0;
   cursor: zoom-in;
   display: block;
-  text-align: left;
 
   &:focus-visible {
     outline: 2px solid $black;
     outline-offset: 6px;
-  }
-
-  &:hover .pd__zoom-hint,
-  &:focus-visible .pd__zoom-hint {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .pd__zoom-trigger--hero {
   width: 80%;
   margin: 0 auto;
-}
-
-.pd__zoom-hint {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  color: $black;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: 8px 12px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
 }
 
 .pd__img--hero {
@@ -96,7 +71,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .pd__sidebar-inner {
-  padding: 30vh 0px 48px;
+  padding: 30vh 0 48px;
 }
 
 .pd__header-row {
@@ -125,7 +100,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 13px;
   font-weight: 400;
   color: $black;
-  margin: 0;
+  margin:0;
 }
 
 .pd__fav-btn {
@@ -133,7 +108,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   border: none;
   outline: none;
   cursor: pointer;
-  padding: 0;
+  padding:0;
   flex-shrink: 0;
   line-height: 1;
   margin-top: 2px;
@@ -159,7 +134,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 .pd__divider {
   display: block !important;
   border: none !important;
-  border-top: 1px solid #d8d8d8 !important;
+  border-top: 1px solid #000000 !important;
   margin: 0 0 24px !important;
   width: 100% !important;
   opacity: 1 !important;
@@ -317,7 +292,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   padding-top: 56px;
   margin: 0 8px;
   list-style: none;
-  padding-left: 0;
+  padding-left:0;
 }
 
 .pd__extra-item img {
@@ -331,59 +306,140 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: rgba(0, 0, 0, 0.88);
+  background: rgba(255, 255, 255, 0.97);
   display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 12px 18px 12px 24px;
+  overflow: hidden;
+}
+
+.pd__lightbox--fullscreen {
+  overflow: hidden;
+}
+
+.pd__lightbox-shell {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.pd__lightbox-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+.pd__lightbox-thumb {
+  border: 1px solid transparent;
+  background: #f5f5f5;
+  padding:0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+
+  &:hover,
+  &:focus-visible,
+  &--active {
+    border-color: $black;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $black;
+    outline-offset: 2px;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    display: block;
+  }
+}
+
+.pd__lightbox-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
+  height: calc(100vh - 24px);
+  overflow: hidden;
 }
 
 .pd__lightbox-content {
-  max-width: min(88vw, 1200px);
-  max-height: 88vh;
+  width: 100%;
+  height: calc(100vh - 24px);
+  border:0;
+  background: transparent;
+  padding: 0 56px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.pd__lightbox-content--fullscreen {
+  height: 100%;
+  min-height: 0;
+  align-items: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .pd__lightbox-image {
   display: block;
-  max-width: 100%;
-  max-height: 88vh;
+  max-width: min(100%, 1480px);
+  max-height: calc(100vh - 24px);
   object-fit: contain;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.pd__lightbox-image--fullscreen {
+  max-width: min(100%, 1680px);
+  max-height: none;
+  width: 100%;
+  height: auto;
 }
 
 .pd__lightbox-close,
 .pd__lightbox-nav {
   position: absolute;
-  border: 0;
-  background: rgba(255, 255, 255, 0.14);
-  color: $white;
+  border:0;
+  background: rgba(255, 255, 255, 0.88);
+  color: $black;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  z-index: 2;
   transition: background 0.2s ease, transform 0.2s ease;
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 1);
     transform: scale(1.04);
   }
 
   &:focus-visible {
-    outline: 2px solid $white;
+    outline: 2px solid $black;
     outline-offset: 3px;
   }
 }
 
 .pd__lightbox-close {
-  top: 24px;
-  right: 24px;
+  top: 18px;
+  right: 18px;
   width: 44px;
   height: 44px;
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .pd__lightbox-nav {
@@ -395,11 +451,11 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .pd__lightbox-nav--prev {
-  left: 24px;
+  left: 104px;
 }
 
 .pd__lightbox-nav--next {
-  right: 24px;
+  right: 18px;
 }
 
 .pd__breadcrumb {
@@ -557,7 +613,34 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 
   .pd__lightbox {
-    padding: 20px 12px;
+    padding: 12px 10px;
+  }
+
+  .pd__lightbox-shell {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pd__lightbox-thumbs {
+    order: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-right: 0;
+    padding-bottom: 4px;
+  }
+
+  .pd__lightbox-thumb {
+    min-width: 64px;
+  }
+
+  .pd__lightbox-content {
+    height: calc(100vh - 132px);
+    padding: 0 36px;
+  }
+
+  .pd__lightbox-content--fullscreen {
+    min-height: 0;
   }
 
   .pd__lightbox-close {
@@ -578,13 +661,5 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   .pd__lightbox-nav--next {
     right: 8px;
-  }
-
-  .pd__zoom-hint {
-    right: 12px;
-    bottom: 12px;
-    font-size: 9px;
-    opacity: 1;
-    transform: none;
   }
 }

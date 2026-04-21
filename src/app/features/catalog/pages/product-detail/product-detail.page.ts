@@ -29,16 +29,25 @@ export class ProductDetailPage implements OnInit {
   isFav        = signal(false);
   favLoading   = signal(false);
   zoomedImageIndex = signal<number | null>(null);
+  isZoomFullscreen = signal(false);
 
   readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
 
-  allImages = computed((): string[] => {
+  readonly galleryImages = computed((): Array<{ previewUrl: string; zoomUrl: string }> => {
     const p = this.product();
     if (!p) return [];
-    const list: string[] = [];
-    if (p.imageUrl) list.push(p.imageUrl);
-    p.images?.forEach((img: ProductImage) => list.push(img.imageUrl));
-    return list;
+
+    const images = p.images ?? [];
+    if (images.length > 0) {
+      return images.map((img: ProductImage) => ({
+        previewUrl: img.imageUrl,
+        zoomUrl: img.zoomImageUrl || img.imageUrl,
+      }));
+    }
+
+    if (!p.imageUrl) return [];
+
+    return [{ previewUrl: p.imageUrl, zoomUrl: p.imageUrl }];
   });
 
   ngOnInit(): void {
@@ -67,21 +76,36 @@ export class ProductDetailPage implements OnInit {
   }
 
   openZoom(index: number): void {
-    const images = this.allImages();
+    const images = this.galleryImages();
     if (index < 0 || index >= images.length) return;
 
     this.zoomedImageIndex.set(index);
+    this.isZoomFullscreen.set(false);
     document.body.style.overflow = 'hidden';
   }
 
   closeZoom(): void {
     this.zoomedImageIndex.set(null);
+    this.isZoomFullscreen.set(false);
     document.body.style.overflow = '';
+  }
+
+  selectZoomImage(index: number): void {
+    const images = this.galleryImages();
+    if (index < 0 || index >= images.length) return;
+
+    this.zoomedImageIndex.set(index);
+    this.isZoomFullscreen.set(false);
+  }
+
+  toggleZoomFullscreen(): void {
+    if (this.zoomedImageIndex() === null) return;
+    this.isZoomFullscreen.update(value => !value);
   }
 
   showPreviousZoomImage(): void {
     const currentIndex = this.zoomedImageIndex();
-    const images = this.allImages();
+    const images = this.galleryImages();
     if (currentIndex === null || images.length < 2) return;
 
     const previousIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
@@ -90,7 +114,7 @@ export class ProductDetailPage implements OnInit {
 
   showNextZoomImage(): void {
     const currentIndex = this.zoomedImageIndex();
-    const images = this.allImages();
+    const images = this.galleryImages();
     if (currentIndex === null || images.length < 2) return;
 
     const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;

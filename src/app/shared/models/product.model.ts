@@ -1,6 +1,7 @@
 export interface ProductImage {
   id: number;
   imageUrl: string;
+  zoomImageUrl?: string;
   sortOrder: number;
 }
 
