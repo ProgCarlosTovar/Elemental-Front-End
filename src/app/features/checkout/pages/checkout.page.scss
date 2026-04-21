@@ -12,7 +12,7 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 
   &__img {
-    height: 28px;
+    height: 40px;
     width: auto;
   }
 }
@@ -511,19 +511,19 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   .co-logo {
     padding: 0 32px;
     margin-left: 0;
-    height: 80px;
+    height: 56px;
   }
 
   .co-title {
     padding: 0 32px;
     margin-left: 0;
-    margin-top: 24px;
+    margin-top: 10px;
   }
 
   .co-layout {
     grid-template-columns: 1fr 1fr;
     gap: 40px;
-    padding: 15px 32px;
+    padding: 10px 32px;
     padding-bottom: 120px;
   }
 
@@ -540,21 +540,21 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 @media (max-width: 767px) {
   .co-logo {
     padding: 0 20px;
-    height: 64px;
+    height: 44px;
     margin-left: 0;
   }
 
   .co-title {
     padding: 0 20px;
     margin-left: 0;
-    margin-top: 16px;
+    margin-top: 8px;
     font-size: 12px;
   }
 
   .co-layout {
     grid-template-columns: 1fr;
     gap: 32px;
-    padding: 15px 20px 140px;
+    padding: 8px 20px 140px;
   }
 
   .co-left {

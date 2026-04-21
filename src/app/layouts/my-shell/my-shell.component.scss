@@ -1,19 +1,23 @@
 .my-shell {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   background: #fff;
+  min-width: 0;
 
   &--no-sidebar {
     grid-template-columns: 1fr;
   }
 
   &__sidebar {
+    box-sizing: border-box;
     padding: 48px 32px 48px 34px;
     position: sticky;
     top: 175px;
     align-self: start;
     height: fit-content;
-    width: 300px;
+    width: 100%;
+    max-width: 220px;
+    min-width: 0;
   }
 
   &__username {
@@ -28,6 +32,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 
   &__link {
@@ -43,6 +48,7 @@
     cursor: pointer;
     border: none;
     background: none;
+    min-width: 0;
 
     &:hover:not(&--disabled) {
       color: #111;
@@ -73,6 +79,7 @@
 
   &__content {
     min-width: 0;
+    overflow-x: hidden;
   }
 
   &__badge {
@@ -95,22 +102,6 @@
 
 @media (max-width: 1023px) {
   .my-shell {
-    grid-template-columns: 180px 1fr;
-
-    &--no-sidebar {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .my-shell__sidebar {
-    width: 180px;
-    padding: 32px 20px 32px 24px;
-    top: 108px;
-  }
-}
-
-@media (max-width: 767px) {
-  .my-shell {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
 
@@ -122,10 +113,10 @@
   .my-shell__sidebar {
     position: static;
     width: 100%;
-    padding: 55px 10px 0;
-    top: 0;
+    max-width: none;
+    padding: 30px 32px 12px;
     background: #fff;
-    z-index: 10;
+    border-bottom: 1px solid #f0f0f0;
   }
 
   .my-shell__username {
@@ -135,10 +126,12 @@
   .my-shell__nav {
     flex-direction: row;
     flex-wrap: nowrap;
-    gap: 0;
+    gap: 8px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
-    padding-bottom: 12px;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
 
     &::-webkit-scrollbar {
       display: none;
@@ -146,18 +139,48 @@
   }
 
   .my-shell__link {
-    padding: 6px 14px;
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 9px 13px;
     white-space: nowrap;
     font-size: 10px;
     letter-spacing: 0.08em;
-    border-bottom: 2px solid transparent;
+    line-height: 1;
+    border: 1px solid #e4e4e4;
+    border-radius: 999px;
+    background: #fff;
+    scroll-snap-align: start;
 
     &--active {
-      border-bottom-color: #000;
+      border-color: #000;
+      background: #f3f3f3;
+      color: #111;
+      font-weight: 600;
     }
   }
 
   .my-shell__idx {
     display: none;
+  }
+
+  .my-shell__badge {
+    margin-left: 6px;
+  }
+}
+
+@media (max-width: 767px) {
+  .my-shell__sidebar {
+    padding: 24px 16px 10px;
+  }
+
+  .my-shell__nav {
+    gap: 7px;
+    padding-bottom: 0;
+  }
+
+  .my-shell__link {
+    padding: 8px 11px;
+    font-size: 9px;
+    letter-spacing: 0.07em;
   }
 }

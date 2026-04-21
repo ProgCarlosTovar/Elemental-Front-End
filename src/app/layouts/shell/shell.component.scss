@@ -369,6 +369,19 @@ $mobile: 767px;
     padding-top: 0;
     min-height: 100vh;
   }
+
+  @media (max-width: $tablet) {
+    &:not(.sh-main--fullscreen) {
+      padding-top: 90px;
+      min-height: calc(100vh - 90px);
+    }
+  }
+}
+
+@media (max-width: $tablet) {
+  .sh-drawer {
+    inset: 90px 0 0 0;
+  }
 }
 
 .sh-footer {

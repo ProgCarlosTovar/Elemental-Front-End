@@ -8,7 +8,7 @@ import { OrderApi } from '../../../core/api/order.api';
 import { AddressApi } from '../../../core/api/address.api';
 import { Address } from '../../../shared/models/order.model';
 import { NotificationService } from '../../../core/state/notification.service';
-import { forkJoin, from, of, switchMap } from 'rxjs';
+import { firstValueFrom, forkJoin, of, switchMap } from 'rxjs';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../environments/environment';
 
@@ -222,34 +222,66 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     this.scrollThumb.set(max > 0 ? (el.scrollLeft / max) * 100 : 0);
   }
 
-  selectCard(): void {
+  private validateCheckoutBeforePayment(): boolean {
     if (this.showAddressForm()) {
       if (this.addressForm.invalid) {
         this.addressForm.markAllAsTouched();
         this.scrollToFirstError();
         this.error.set('Debes introducir una dirección de envío antes de continuar.');
-        return;
+        return false;
       }
     }
-    if (this.cart.items().length === 0) return;
-    if (this.step() === 'payment') return;
+
+    if (this.cart.items().length === 0) return false;
 
     const sinStock = this.cart.items().filter(i => i.product.stock === 0);
     if (sinStock.length > 0) {
       this.error.set(`Sin stock: ${sinStock.map(i => i.product.name).join(', ')}. Elimínalos del carrito.`);
-      return;
+      return false;
     }
 
-    this.loading.set(true);
     this.error.set(null);
+    return true;
+  }
 
+  private async ensureStripeLoaded(): Promise<boolean> {
+    if (this.stripe) return true;
+    this.stripe = await loadStripe(STRIPE_PK);
+    if (!this.stripe) {
+      this.error.set('Error iniciando el pago. Inténtalo de nuevo.');
+      return false;
+    }
+    return true;
+  }
+
+  selectCard(): void {
+    if (!this.validateCheckoutBeforePayment()) return;
+    if (this.step() === 'payment') return;
+
+    this.step.set('payment');
+
+    void (async () => {
+      const stripeReady = await this.ensureStripeLoaded();
+      if (!stripeReady) {
+        this.step.set('form');
+        return;
+      }
+
+      if (!this.hasSavedCards() || this.useNewCard()) {
+        this.useNewCard.set(true);
+        setTimeout(() => this.mountCardElement(), 100);
+      }
+    })();
+  }
+
+  private async createPendingOrder(): Promise<number> {
     const addr  = this.addressForm.value;
     const items = [...this.cart.items().filter(i => i.product.stock > 0)];
 
-    this.http.get<any>(`${API}/my/cart`).pipe(
+    const order = await firstValueFrom(this.http.get<any>(`${API}/my/cart`).pipe(
       switchMap(cartResponse => {
         const existing: any[] = cartResponse.items ?? [];
-        if (existing.length === 0) return of(null);
+        if (existing.length === 0) return of([]);
         return forkJoin(existing.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`)));
       }),
       switchMap(() => forkJoin(
@@ -277,40 +309,17 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
           switchMap(address => this.orderApi.create({ ...base, addressId: address.id }))
         );
       }),
-    ).subscribe({
-      next: (order: any) => {
-        this.orderId.set(order.id);
-        this.initStripePayment(order.id);
-      },
-      error: (e: any) => {
-        this.loading.set(false);
-        this.error.set(e?.error?.message ?? 'Error procesando el pedido.');
-      },
-    });
+    ));
+
+    this.orderId.set(order.id);
+    return order.id;
   }
 
-  private initStripePayment(orderId: number): void {
-    this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, { orderId }).pipe(
-      switchMap(({ clientSecret }) => {
-        this.clientSecret = clientSecret;
-        return from(loadStripe(STRIPE_PK));
-      }),
-    ).subscribe({
-      next: stripeInstance => {
-        this.loading.set(false);
-        this.step.set('payment');
-        this.stripe = stripeInstance;
-
-        if (!this.hasSavedCards() || this.useNewCard()) {
-          this.useNewCard.set(true);
-          setTimeout(() => this.mountCardElement(), 100);
-        }
-      },
-      error: () => {
-        this.loading.set(false);
-        this.error.set('Error iniciando el pago. Inténtalo de nuevo.');
-      },
-    });
+  private async initStripePayment(orderId: number): Promise<void> {
+    const { clientSecret } = await firstValueFrom(
+      this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, { orderId })
+    );
+    this.clientSecret = clientSecret;
   }
 
   private mountCardElement(): void {
@@ -336,47 +345,66 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   }
 
   async confirmPayment(): Promise<void> {
-    if (!this.stripe) return;
+    if (!this.validateCheckoutBeforePayment()) return;
+
+    const stripeReady = await this.ensureStripeLoaded();
+    if (!stripeReady || !this.stripe) return;
 
     this.loading.set(true);
     this.error.set(null);
 
-    if (this.selectedCardId() && !this.useNewCard()) {
+    try {
+      const orderId = this.orderId() ?? await this.createPendingOrder();
+
+      if (!this.clientSecret) {
+        await this.initStripePayment(orderId);
+      }
+
+      if (this.selectedCardId() && !this.useNewCard()) {
+        const { error, paymentIntent } = await this.stripe.confirmCardPayment(
+          this.clientSecret,
+          { payment_method: this.selectedCardId()! }
+        );
+
+        this.loading.set(false);
+        if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
+        if (paymentIntent?.status === 'succeeded') {
+          this.cart.clear();
+          this.notificationService.refresh();
+          this.showSuccess.set(true);
+        }
+        return;
+      }
+
+      if (!this.cardElement) {
+        setTimeout(() => this.mountCardElement(), 100);
+        this.loading.set(false);
+        this.error.set('Completa los datos de la tarjeta antes de realizar el pago.');
+        return;
+      }
+
       const { error, paymentIntent } = await this.stripe.confirmCardPayment(
         this.clientSecret,
-        { payment_method: this.selectedCardId()! }
+        { payment_method: { card: this.cardElement } }
       );
 
       this.loading.set(false);
       if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
+
+      if (this.saveNewCard() && paymentIntent.payment_method) {
+        this.http.post(`${API}/my/payment-methods`, {
+          paymentMethodId: paymentIntent.payment_method
+        }).subscribe();
+      }
+
       if (paymentIntent?.status === 'succeeded') {
         this.cart.clear();
         this.notificationService.refresh();
         this.showSuccess.set(true);
       }
-      return;
-    }
-
-    if (!this.cardElement) return;
-
-    const { error, paymentIntent } = await this.stripe.confirmCardPayment(
-      this.clientSecret,
-      { payment_method: { card: this.cardElement } }
-    );
-
-    this.loading.set(false);
-    if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
-
-    if (this.saveNewCard() && paymentIntent.payment_method) {
-      this.http.post(`${API}/my/payment-methods`, {
-        paymentMethodId: paymentIntent.payment_method
-      }).subscribe();
-    }
-
-    if (paymentIntent?.status === 'succeeded') {
-      this.cart.clear();
-      this.notificationService.refresh();
-      this.showSuccess.set(true);
+    } catch (e: any) {
+      this.loading.set(false);
+      this.error.set(e?.error?.message ?? 'Error procesando el pedido.');
     }
   }
 }
