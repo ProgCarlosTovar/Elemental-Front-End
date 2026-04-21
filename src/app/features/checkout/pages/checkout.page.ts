@@ -344,6 +344,15 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     setTimeout(() => this.cardElement?.mount('#stripe-card-element'), 50);
   }
 
+  private async finalizeSuccessfulPayment(orderId: number): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${API}/my/payments/confirm`, { orderId })
+    );
+    this.cart.clear();
+    this.notificationService.refresh();
+    this.showSuccess.set(true);
+  }
+
   async confirmPayment(): Promise<void> {
     if (!this.validateCheckoutBeforePayment()) return;
 
@@ -369,9 +378,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         this.loading.set(false);
         if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
         if (paymentIntent?.status === 'succeeded') {
-          this.cart.clear();
-          this.notificationService.refresh();
-          this.showSuccess.set(true);
+          await this.finalizeSuccessfulPayment(orderId);
         }
         return;
       }
@@ -398,9 +405,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       }
 
       if (paymentIntent?.status === 'succeeded') {
-        this.cart.clear();
-        this.notificationService.refresh();
-        this.showSuccess.set(true);
+        await this.finalizeSuccessfulPayment(orderId);
       }
     } catch (e: any) {
       this.loading.set(false);

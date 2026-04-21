@@ -30,7 +30,7 @@ export class OrdersPage implements OnInit {
       PAID:       'Pagado',
       FAILED:     'Fallido',
       PROCESSING: 'En proceso',
-      SHIPPED:    'Enviado',
+      SHIPPED:    'En reparto',
       DELIVERED:  'Entregado',
       CANCELLED:  'Cancelado',
     };

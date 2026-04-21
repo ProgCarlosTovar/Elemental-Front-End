@@ -40,7 +40,7 @@ export class AdminDashboardPage implements OnInit {
   }
 
   statusLabel(s: string): string {
-    const map: Record<string, string> = { PENDING: 'Pendiente', PAID: 'Pagado', FAILED: 'Fallido', SHIPPED: 'Enviado', DELIVERED: 'Entregado', CANCELLED: 'Cancelado' };
+    const map: Record<string, string> = { PENDING: 'Pendiente', PAID: 'Pagado', FAILED: 'Fallido', SHIPPED: 'En reparto', DELIVERED: 'Entregado', CANCELLED: 'Cancelado' };
     return map[s] ?? s;
   }
 }

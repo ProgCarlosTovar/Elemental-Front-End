@@ -5,6 +5,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { OrderApi } from '../../../../core/api/order.api';
 import { Order } from '../../../../shared/models/order.model';
+import { firstValueFrom } from 'rxjs';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../../environments/environment';
 
@@ -104,6 +105,9 @@ export class OrderDetailPage implements OnInit, OnDestroy {
     }
 
     if (paymentIntent?.status === 'succeeded') {
+      await firstValueFrom(
+        this.http.post<void>(`${API}/my/payments/confirm`, { orderId: this.order()!.id })
+      );
       this.router.navigateByUrl(`/my/checkout/confirm/${this.order()!.id}`);
     }
   }
@@ -137,7 +141,7 @@ export class OrderDetailPage implements OnInit, OnDestroy {
       PAID:       'Pagado',
       FAILED:     'Fallido',
       PROCESSING: 'En proceso',
-      SHIPPED:    'Enviado',
+      SHIPPED:    'En reparto',
       DELIVERED:  'Entregado',
       CANCELLED:  'Cancelado',
     };

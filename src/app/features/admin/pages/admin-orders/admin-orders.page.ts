@@ -22,7 +22,7 @@ export class AdminOrdersPage implements OnInit {
     { value: 'PENDING',   label: 'Pendiente' },
     { value: 'PAID',      label: 'Pagado' },
     { value: 'FAILED',    label: 'Fallido' },
-    { value: 'SHIPPED',   label: 'Enviado' },
+    { value: 'SHIPPED',   label: 'En reparto' },
     { value: 'DELIVERED', label: 'Entregado' },
     { value: 'CANCELLED', label: 'Cancelado' },
   ];
