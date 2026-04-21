@@ -22,6 +22,24 @@
   </aside>
 
   <main class="catalog__main">
+    <div class="catalog__chips">
+      <div class="catalog__chips-inner">
+        <button
+          class="catalog__chip"
+          [class.catalog__chip--active]="selectedCat() === null"
+          (click)="selectCat(null)">
+          Ver todo
+        </button>
+        @for (cat of sidebarCategories(); track cat.id) {
+          <button
+            class="catalog__chip"
+            [class.catalog__chip--active]="selectedCat() === cat.id"
+            (click)="selectCat(cat.id)">
+            {{ cat.name | uppercase }}
+          </button>
+        }
+      </div>
+    </div>
 
     @if (loading()) {
       <div class="catalog__loading">

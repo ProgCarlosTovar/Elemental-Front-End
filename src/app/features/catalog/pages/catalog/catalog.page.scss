@@ -1,27 +1,37 @@
 $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-$desktop:       1025px;
+$desktop:       1280px;
 $tablet:        1024px;
 $mobile:        767px;
-$sidebar-break: 1370px;
+$sidebar-break: 1360px;
 
 .catalog {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 56px);
   min-height: 100vh;
   font-family: $font;
+  padding: clamp(104px, 10vw, 136px) clamp(20px, 3vw, 40px) 48px;
+  align-items: start;
+
+  @media (max-width: $sidebar-break) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 108px;
+  }
+
+  @media (max-width: $mobile) {
+    padding: 92px 16px 32px;
+  }
 }
 
 .catalog__sidebar {
-  width: 280px;
-  flex-shrink: 0;
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 96px;
+  max-height: calc(100vh - 116px);
   overflow-y: auto;
   scrollbar-width: none;
-  padding-top: 80px;
-  padding-left: 20px;
+  padding-right: 8px;
   transition: opacity 0.3s ease, transform 0.3s ease;
 
   @media (max-width: $sidebar-break) {
@@ -46,9 +56,7 @@ $sidebar-break: 1370px;
 .catalog__sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 71px;
-  margin-left: 10px;
+  gap: 14px;
 }
 
 .catalog__sidebar-btn {
@@ -79,6 +87,11 @@ $sidebar-break: 1370px;
   }
 }
 
+.catalog__main {
+  min-width: 0;
+  width: min(100%, 1320px);
+}
+
 .catalog__sidebar-num {
   font-size: 12px;
   letter-spacing: 0.05em;
@@ -100,20 +113,19 @@ $sidebar-break: 1370px;
 
   @media (max-width: $sidebar-break) {
     display: block;
-    position: fixed;
-    top: 48px;
-    left: 0;
-    right: 0;
-    z-index: 90;
-    background: #fff;
-    border-bottom: 1px solid #f0f0f0;
+    min-width: 0;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: $mobile) {
+    margin-bottom: 20px;
   }
 }
 
 .catalog__chips-inner {
   display: flex;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 4px 0;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -127,9 +139,10 @@ $sidebar-break: 1370px;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  padding: 5px 14px;
+  padding: 9px 14px;
   border: 1px solid #ddd;
-  background: none;
+  border-radius: 999px;
+  background: #fff;
   font-family: $font;
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -151,60 +164,28 @@ $sidebar-break: 1370px;
   }
 }
 
-.catalog__main {
-  flex: 1;
-  min-width: 0;
-  padding-top: 150px;
-  display: flex;
-  justify-content: center;
-  margin-left: -280px;
-
-  @media (max-width: 1400px) {
-    margin-left: -200px;
-    padding-top: 150px;
-    justify-content: flex-start;
-  }
-
-  @media (max-width: $sidebar-break) {
-    margin-left: 0;
-    padding-top: 90px;
-    justify-content: flex-start;
-  }
-
-  @media (max-width: $mobile) {
-    padding-top: 40px;
-  }
-}
-
 .catalog__grid {
   display: grid;
-  grid-template-columns: repeat(3, 370px);
-  gap: 60px;
-  row-gap: 140px;
-  width: fit-content;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(18px, 2vw, 28px);
+  row-gap: clamp(32px, 4vw, 72px);
+  width: 100%;
   align-self: flex-start;
 
-  @media (max-width: 1400px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-    row-gap: 80px;
-    width: 100%;
-    padding: 0 24px;
+  @media (max-width: $desktop) {
+    column-gap: 22px;
+    row-gap: 56px;
   }
 
-  @media (max-width: $sidebar-break) {
+  @media (max-width: $tablet) {
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    row-gap: 64px;
-    width: 100%;
-    padding: 0 24px;
+    row-gap: 48px;
   }
 
   @media (max-width: $mobile) {
-    grid-template-columns: repeat(1, 1fr);
-    gap: 10px;
-    row-gap: 24px;
-    padding: 12px 64px;
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
 
@@ -212,6 +193,7 @@ $sidebar-break: 1370px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 
   &:hover .catalog__card-img img {
     transform: scale(1.03);
@@ -223,6 +205,7 @@ $sidebar-break: 1370px;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   background: #f4f4f4;
+  border-radius: 2px;
 
   img {
     width: 100%;
@@ -249,17 +232,17 @@ $sidebar-break: 1370px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 10px 4px 20px;
-  gap: 8px;
+  gap: 12px;
+  padding: 12px 2px 6px;
 
   @media (max-width: $mobile) {
-    padding: 6px 2px 10px;
+    padding-top: 10px;
   }
 }
 
 .catalog__card-name {
-  font-size: 10px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   color: #1a1a1a;
   text-transform: uppercase;
   flex: 1;
@@ -269,13 +252,13 @@ $sidebar-break: 1370px;
   text-overflow: ellipsis;
 
   @media (max-width: $mobile) {
-    font-size: 9px;
+    font-size: 10px;
   }
 }
 
 .catalog__card-price {
-  font-size: 10px;
-  color: #888;
+  font-size: 11px;
+  color: #666;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -321,12 +304,14 @@ $sidebar-break: 1370px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 40vh;
+  min-height: 36vh;
   gap: 20px;
   font-size: 11px;
   letter-spacing: 0.08em;
   color: #888;
   text-transform: uppercase;
+  text-align: center;
+  padding: 24px;
 
   button {
     font-family: $font;
