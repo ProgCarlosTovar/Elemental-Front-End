@@ -23,7 +23,15 @@ export class AdminDashboardPage implements OnInit {
   allOrders  = signal<Order[]>([]);
 
   revenue      = computed(() => this.allOrders().filter(o => ['PAID','DELIVERED','SHIPPED'].includes(o.status)).reduce((s, o) => s + (o.totalAmount ?? 0), 0));
-  recentOrders = computed(() => [...this.allOrders()].slice(0, 6));
+  recentOrders = computed(() =>
+    [...this.allOrders()]
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt ?? a.createDate ?? 0).getTime();
+        const dateB = new Date(b.createdAt ?? b.createDate ?? 0).getTime();
+        return dateB - dateA;
+      })
+      .slice(0, 6)
+  );
 
   ngOnInit(): void {
     this.productApi.getAll().subscribe(p  => this.products.set(p.length));

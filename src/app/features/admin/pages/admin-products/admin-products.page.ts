@@ -98,7 +98,13 @@ export class AdminProductsPage implements OnInit {
       this.http.post<ProductImage>(`${API}/api/admin/products/${product.id}/images`, formData).subscribe({
         next: (img: ProductImage) => {
           this.products.update(list => list.map(p =>
-            p.id === product.id ? { ...p, images: [...(p.images ?? []), img] } : p
+            p.id === product.id
+              ? {
+                  ...p,
+                  imageUrl: p.imageUrl || img.imageUrl,
+                  images: [...(p.images ?? []), img]
+                }
+              : p
           ));
           uploadNext(index + 1);
         },
@@ -116,7 +122,13 @@ export class AdminProductsPage implements OnInit {
     if (!confirm('¿Eliminar esta imagen?')) return;
     this.http.delete(`${API}/api/admin/products/${product.id}/images/${img.id}`).subscribe({
       next: () => this.products.update(list => list.map(p =>
-        p.id === product.id ? { ...p, images: (p.images ?? []).filter((i: ProductImage) => i.id !== img.id) } : p
+        p.id === product.id
+          ? {
+              ...p,
+              images: (p.images ?? []).filter((i: ProductImage) => i.id !== img.id),
+              imageUrl: (p.images ?? []).filter((i: ProductImage) => i.id !== img.id)[0]?.imageUrl
+            }
+          : p
       )),
       error: () => this.error.set('Error al eliminar la imagen'),
     });
@@ -143,7 +155,7 @@ export class AdminProductsPage implements OnInit {
 
     // Actualizar señal localmente
     this.products.update(list => list.map(p =>
-      p.id === product.id ? { ...p, images } : p
+      p.id === product.id ? { ...p, images, imageUrl: images[0]?.imageUrl } : p
     ));
 
     // Persistir en backend

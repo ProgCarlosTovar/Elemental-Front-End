@@ -335,10 +335,58 @@ $border-sb:  rgba(255, 255, 255, 0.07);
 
     &__topbar {
       padding: 0 16px;
+      gap: 10px;
     }
 
     &__content {
       padding: 16px;
+    }
+
+    &__breadcrumb {
+      min-width: 0;
+      flex: 1;
+      justify-content: center;
+    }
+
+    &__breadcrumb-root,
+    &__breadcrumb-page {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__store-link {
+      flex-shrink: 0;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .as {
+    &__topbar {
+      padding: 0 12px;
+    }
+
+    &__content {
+      padding: 12px;
+    }
+
+    &__breadcrumb-root {
+      display: none;
+    }
+
+    &__breadcrumb-chevron {
+      display: none;
+    }
+
+    &__store-link {
+      font-size: 0;
+      gap: 0;
     }
   }
 }

@@ -25,6 +25,7 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .pd__zoom-trigger {
+  position: relative;
   width: 100%;
   border:0;
   background: transparent;
@@ -36,6 +37,42 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
     outline: 2px solid $black;
     outline-offset: 6px;
   }
+}
+
+.pd__zoom-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  pointer-events: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke: $black;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+}
+
+.pd__zoom-trigger:hover .pd__zoom-badge,
+.pd__zoom-trigger:focus-visible .pd__zoom-badge {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .pd__zoom-trigger--hero {
@@ -590,6 +627,15 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   .pd__zoom-trigger--hero {
     width: 100%;
+  }
+
+  .pd__zoom-badge {
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+    transform: none;
   }
 
   .pd__sidebar {

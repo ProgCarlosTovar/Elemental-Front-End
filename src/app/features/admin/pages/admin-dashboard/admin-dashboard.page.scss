@@ -4,6 +4,10 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 28px;
+
+    @media (max-width: 767px) {
+      margin-bottom: 20px;
+    }
   }
 
   &__title {
@@ -52,6 +56,10 @@
     padding: 24px;
     border-radius: 10px;
 
+    @media (max-width: 767px) {
+      padding: 18px;
+    }
+
     &-header {
       display: flex;
       align-items: center;
@@ -59,6 +67,12 @@
       margin-bottom: 20px;
       padding-bottom: 16px;
       border-bottom: 1px solid #f4f4f5;
+
+      @media (max-width: 640px) {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
     }
 
     &-title {
@@ -97,6 +111,11 @@
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s, box-shadow 0.2s;
+
+  @media (max-width: 767px) {
+    padding: 16px;
+    gap: 12px;
+  }
 
   &:hover {
     border-color: #d4d4d8;
@@ -172,6 +191,11 @@
   border-bottom: 1px solid #f4f4f5;
   gap: 12px;
 
+  @media (max-width: 767px) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   &:last-child {
     border-bottom: none;
   }
@@ -181,6 +205,10 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
+
+    @media (max-width: 767px) {
+      width: 100%;
+    }
   }
 
   &__id {
@@ -196,6 +224,10 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+
+    @media (max-width: 767px) {
+      max-width: 100%;
+    }
   }
 
   &__right {
@@ -203,6 +235,11 @@
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+
+    @media (max-width: 767px) {
+      width: 100%;
+      justify-content: space-between;
+    }
   }
 
   &__amount {
@@ -244,6 +281,11 @@
   transition: background 0.15s;
   border-radius: 8px;
 
+  @media (max-width: 767px) {
+    gap: 12px;
+    padding: 10px;
+  }
+
   &:hover {
     background: #f4f4f5;
   }
@@ -277,5 +319,22 @@
     display: block;
     font-size: 11px;
     color: #a1a1aa;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-row__left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .order-row__right {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dash__panel-link {
+    align-self: flex-start;
   }
 }

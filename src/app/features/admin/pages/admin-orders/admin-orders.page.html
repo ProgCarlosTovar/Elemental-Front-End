@@ -45,17 +45,17 @@
         <tbody>
           @for (o of filtered(); track o.id) {
             <tr class="tbl__tr">
-              <td class="tbl__td tbl__td--id">#{{ o.id }}</td>
-              <td class="tbl__td tbl__td--email">{{ o.customerEmail }}</td>
-              <td class="tbl__td tbl__td--muted">{{ (o.createdAt ?? o.createDate) | date:'dd/MM/yy HH:mm' }}</td>
-              <td class="tbl__td tbl__td--num">{{ o.totalAmount | number:'1.2-2' }} €</td>
-              <td class="tbl__td">
+              <td class="tbl__td tbl__td--id" data-label="ID">#{{ o.id }}</td>
+              <td class="tbl__td tbl__td--email" data-label="Cliente">{{ o.customerEmail }}</td>
+              <td class="tbl__td tbl__td--muted" data-label="Fecha">{{ (o.createdAt ?? o.createDate) | date:'dd/MM/yy HH:mm' }}</td>
+              <td class="tbl__td tbl__td--num" data-label="Total">{{ o.totalAmount | number:'1.2-2' }} €</td>
+              <td class="tbl__td" data-label="Estado">
                 <span class="status-badge" [class]="'status-badge--' + o.status.toLowerCase()">
                   <span class="status-badge__dot"></span>
                   {{ statusLabel(o.status) }}
                 </span>
               </td>
-              <td class="tbl__td tbl__td--select">
+              <td class="tbl__td tbl__td--select" data-label="Cambiar estado">
                 <select class="status-select" [value]="o.status" (change)="changeStatus(o.id, $any($event.target).value)">
                   @for (s of statuses; track s.value) {
                     <option [value]="s.value" [selected]="s.value === o.status">{{ s.label }}</option>

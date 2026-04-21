@@ -74,18 +74,18 @@
           <tbody>
             @for (user of filteredUsers(); track user.id) {
               <tr class="au__tr">
-                <td class="au__td au__td--id">{{ user.id }}</td>
-                <td class="au__td au__td--email">{{ user.email }}</td>
-                <td class="au__td">{{ fullName(user) }}</td>
-                <td class="au__td au__td--phone">{{ user.phone ?? '—' }}</td>
-                <td class="au__td">
+                <td class="au__td au__td--id" data-label="ID">{{ user.id }}</td>
+                <td class="au__td au__td--email" data-label="Email">{{ user.email }}</td>
+                <td class="au__td" data-label="Nombre">{{ fullName(user) }}</td>
+                <td class="au__td au__td--phone" data-label="Teléfono">{{ user.phone ?? '—' }}</td>
+                <td class="au__td" data-label="Rol">
                   <span class="au__badge"
                     [class.au__badge--admin]="user.role === 'ROLE_ADMIN'"
                     [class.au__badge--user]="user.role === 'ROLE_USER'">
                     {{ user.role === 'ROLE_ADMIN' ? 'Admin' : 'Cliente' }}
                   </span>
                 </td>
-                <td class="au__td au__td--actions">
+                <td class="au__td au__td--actions" data-label="Acciones">
                   <button class="au__action au__action--edit" (click)="openEdit(user)" title="Editar">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>

@@ -134,12 +134,14 @@
   border: 1px solid #e4e4e7;
   overflow-x: auto;
   border-radius: 10px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tbl {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+  min-width: 820px;
 }
 
 .tbl__th {
@@ -418,5 +420,127 @@
       border-color: #111;
       background-color: #fff;
     }
+  }
+}
+
+@media (max-width: 767px) {
+  .pg__head {
+    margin-bottom: 20px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tbl-wrap {
+    border-radius: 8px;
+  }
+
+  .tbl__th,
+  .tbl__td {
+    white-space: nowrap;
+  }
+
+  .tbl__td--name {
+    min-width: 180px;
+  }
+
+  .tbl__td--muted {
+    min-width: 160px;
+  }
+
+  .modal__footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 479px) {
+  .modal__footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal__footer .btn-ghost,
+  .modal__footer .btn-primary,
+  .modal__footer .btn-danger {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .tbl-wrap {
+    background: transparent;
+    border: none;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .tbl,
+  .tbl thead,
+  .tbl tbody,
+  .tbl__tr,
+  .tbl__td {
+    display: block;
+    width: 100%;
+  }
+
+  .tbl {
+    min-width: 0;
+  }
+
+  .tbl thead {
+    display: none;
+  }
+
+  .tbl__tr {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .tbl__td {
+    display: grid;
+    grid-template-columns: minmax(110px, 128px) 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    white-space: normal;
+    border-bottom: 1px solid #f4f4f5;
+
+    &::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .tbl__td--name,
+  .tbl__td--muted {
+    min-width: 0;
+  }
+
+  .tbl__td--actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    &::before {
+      margin-right: auto;
+    }
+  }
+
+  .tbl__indent {
+    margin-right: 4px;
   }
 }

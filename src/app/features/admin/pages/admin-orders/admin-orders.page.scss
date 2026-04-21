@@ -1,4 +1,8 @@
 .pg {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+
   &__head {
     display: flex;
     align-items: flex-start;
@@ -22,12 +26,17 @@
     margin: 0;
   }
 
+  &__head > div {
+    min-width: 0;
+  }
+
   &__toolbar {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-bottom: 24px;
     flex-wrap: wrap;
+    min-width: 0;
 
     @media (max-width: 600px) {
       flex-direction: column;
@@ -38,8 +47,10 @@
 
 .search-wrap {
   position: relative;
+  width: 100%;
   max-width: 300px;
   flex-shrink: 0;
+  min-width: 0;
 
   @media (max-width: 600px) {
     max-width: 100%;
@@ -82,6 +93,7 @@
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .filter-tab {
@@ -142,11 +154,13 @@
   background: #fff;
   border: 1px solid #e4e4e7;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 10px;
 }
 
 .tbl {
   width: 100%;
+  min-width: 860px;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -317,5 +331,122 @@
   &:focus {
     border-color: #111;
     background-color: #fff;
+  }
+}
+
+@media (max-width: 767px) {
+  .pg__head {
+    align-items: stretch;
+  }
+
+  .pg__toolbar {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .search-wrap {
+    max-width: 100%;
+  }
+
+  .filter-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .filter-tab {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 10px;
+  }
+
+  .tbl-wrap {
+    background: transparent;
+    border: none;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .tbl,
+  .tbl thead,
+  .tbl tbody,
+  .tbl__tr,
+  .tbl__td {
+    display: block;
+    width: 100%;
+  }
+
+  .tbl {
+    min-width: 0;
+  }
+
+  .tbl thead {
+    display: none;
+  }
+
+  .tbl__tr {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  }
+
+  .tbl__td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+    white-space: normal;
+    border-bottom: 1px solid #f4f4f5;
+
+    &::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .tbl__td--email {
+    min-width: 0;
+    max-width: none;
+    overflow: visible;
+    text-overflow: initial;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .tbl__td--num {
+    text-align: left;
+  }
+
+  .status-badge {
+    max-width: 100%;
+  }
+
+  .status-select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .search-input {
+    font-size: 16px;
+  }
+
+  .filter-tabs {
+    grid-template-columns: 1fr;
   }
 }
