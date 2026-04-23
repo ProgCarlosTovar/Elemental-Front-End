@@ -159,6 +159,11 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
     opacity: 0.4;
   }
 
+  &:disabled {
+    cursor: wait;
+    opacity: 0.45;
+  }
+
   &:focus {
     outline: none;
   }
@@ -495,88 +500,9 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
   right: 18px;
 }
 
-.pd__breadcrumb {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 238px;
-  margin-top: 48px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: $gray-mid;
-
-  a {
-    color: $gray-mid;
-    text-decoration: none;
-
-    &:hover {
-      color: $black;
-    }
-  }
-}
-
-.pd__sep {
-  margin: 0 6px;
-}
-
-.pd-loading {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-  min-height: 60vh;
-
-  &__dot {
-    width: 6px;
-    height: 6px;
-    background: #ccc;
-    border-radius: 50%;
-    animation: bounce 0.8s infinite alternate;
-
-    &:nth-child(2) {
-      animation-delay: 0.15s;
-    }
-
-    &:nth-child(3) {
-      animation-delay: 0.30s;
-    }
-  }
-}
-
-@keyframes bounce {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-8px);
-    background: $black;
-  }
-}
-
-.pd-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 60vh;
-  gap: 16px;
-  font-size: 12px;
-  color: $gray-mid;
-
-  a {
-    color: $black;
-    text-decoration: underline;
-  }
-}
-
 @media (max-width: 1280px) {
   .pd__view {
     padding: 80px 40px;
-  }
-
-  .pd__breadcrumb {
-    padding: 18px 40px;
-    margin-top: 24px;
   }
 
   .pd__sidebar {
@@ -593,11 +519,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
     padding: 60px 24px;
   }
 
-  .pd__breadcrumb {
-    padding: 18px 24px;
-    margin-top: 16px;
-  }
-
   .pd__sidebar {
     width: 280px;
   }
@@ -610,11 +531,6 @@ $font:     'Helvetica Neue', Helvetica, Arial, sans-serif;
 @media (max-width: 767px) {
   .pd__view {
     padding: 16px 0;
-  }
-
-  .pd__breadcrumb {
-    padding: 12px 20px;
-    margin-top: 0;
   }
 
   .pd__main-content {

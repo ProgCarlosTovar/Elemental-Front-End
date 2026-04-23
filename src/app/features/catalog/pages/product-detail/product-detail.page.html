@@ -48,10 +48,12 @@
               <p class="pd__price">{{ product()!.price | currency:'EUR':'symbol':'1.2-2' }}</p>
             </div>
             <button
+              type="button"
               class="pd__fav-btn"
               [class.pd__fav-btn--active]="isFav()"
+              [disabled]="favLoading()"
               (click)="toggleFav()"
-              aria-label="Añadir a favoritos">
+              [attr.aria-label]="isFav() ? 'Quitar de favoritos' : 'Añadir a favoritos'">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                    xmlns="http://www.w3.org/2000/svg">
                 <path d="M5 3h14v18l-7-4-7 4V3z"
@@ -153,6 +155,56 @@
   </div>
 
 </div>
+
+@if (showFavoriteNotice()) {
+  <div class="pd__fav-toast" aria-live="polite">
+    {{ favoriteNoticeText() }}
+  </div>
+}
+
+@if (showLoginModal()) {
+  <div
+    class="pd__auth-modal-backdrop"
+    (click)="closeLoginModal()"
+    role="presentation">
+    <div
+      class="pd__auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Iniciar sesión para favoritos"
+      aria-describedby="favorites-login-description"
+      (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="pd__auth-modal-close"
+        (click)="closeLoginModal()"
+        aria-label="Cerrar modal">
+        ✕
+      </button>
+
+      <p
+        id="favorites-login-description"
+        class="pd__auth-modal-text">
+        Para poder agregar este producto a favoritos, primero debes iniciar sesión.
+      </p>
+
+      <div class="pd__auth-modal-actions">
+        <button
+          type="button"
+          class="pd__auth-modal-btn pd__auth-modal-btn--primary"
+          (click)="goToLogin()">
+          INICIAR SESIÓN
+        </button>
+        <button
+          type="button"
+          class="pd__auth-modal-btn pd__auth-modal-btn--ghost"
+          (click)="closeLoginModal()">
+          SEGUIR VIENDO
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
 @if (zoomedImageIndex() !== null) {
   <div

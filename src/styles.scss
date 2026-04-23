@@ -538,3 +538,248 @@ $z-nav:       900;
     color: #888;
   }
 }
+
+.pd__fav-toast {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1250;
+  padding: 14px 18px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--black);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(14px);
+  animation: pd-fav-toast-in 0.22s ease;
+}
+
+@keyframes pd-fav-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.pd__auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1240;
+  background: rgba(15, 15, 15, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pd__auth-modal {
+  position: relative;
+  width: min(460px, 100%);
+  padding: 32px 28px 28px;
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
+  animation: pd-auth-modal-in 0.18s ease;
+}
+
+@keyframes pd-auth-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pd__auth-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--black);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.pd__auth-modal-eyebrow {
+  margin: 0 0 12px;
+  color: var(--gray-dark);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pd__auth-modal-title {
+  margin: 0 0 12px;
+  color: var(--black);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 400;
+}
+
+.pd__auth-modal-text {
+  margin: 0;
+  color: #444;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pd__auth-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pd__auth-modal-btn {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--black);
+  background: var(--white);
+  color: var(--black);
+  font-family: var(--font-family);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.pd__auth-modal-btn--primary {
+  background: var(--black);
+  color: var(--white);
+}
+
+.pd__auth-modal-btn--primary:hover {
+  opacity: 0.85;
+}
+
+.pd__auth-modal-btn--ghost:hover {
+  background: #f7f7f7;
+}
+
+.pd__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 238px;
+  margin-top: 48px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--gray-dark);
+}
+
+.pd__breadcrumb a {
+  color: var(--gray-dark);
+  text-decoration: none;
+}
+
+.pd__breadcrumb a:hover {
+  color: var(--black);
+}
+
+.pd__sep {
+  margin: 0 6px;
+}
+
+.pd-loading {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.pd-loading__dot {
+  width: 6px;
+  height: 6px;
+  background: #ccc;
+  border-radius: 50%;
+  animation: pd-bounce 0.8s infinite alternate;
+}
+
+.pd-loading__dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.pd-loading__dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes pd-bounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+    background: var(--black);
+  }
+}
+
+.pd-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--gray-dark);
+}
+
+.pd-error a {
+  color: var(--black);
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .pd__fav-toast {
+    top: 16px;
+    width: calc(100% - 32px);
+    text-align: center;
+  }
+
+  .pd__auth-modal {
+    padding: 28px 20px 20px;
+  }
+
+  .pd__auth-modal-title {
+    font-size: 20px;
+  }
+
+  .pd__auth-modal-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 1280px) {
+  .pd__breadcrumb {
+    padding: 18px 40px;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .pd__breadcrumb {
+    padding: 18px 24px;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pd__breadcrumb {
+    padding: 12px 20px;
+    margin-top: 0;
+  }
+}

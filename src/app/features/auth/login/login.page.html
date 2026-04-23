@@ -1,9 +1,9 @@
 <div class="login-split">
   <div class="login-split__form">
     <div class="login-box">
-      <div class="login-logo">
+      <a class="login-logo" routerLink="/" aria-label="Volver al catálogo principal">
         <img class="login-logo__icon" src="assets/img/Logo.png" alt="Elemental">
-      </div>
+      </a>
       <h1 class="login-title">INICIA SESIÓN</h1>
       <div class="alert-login" *ngIf="error()">{{ error() }}</div>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

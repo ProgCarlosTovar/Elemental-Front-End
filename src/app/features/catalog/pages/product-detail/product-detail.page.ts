@@ -1,12 +1,13 @@
-import { Component, OnInit, signal, computed, inject, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, computed, inject, HostListener } from '@angular/core';
 import { CommonModule, CurrencyPipe, UpperCasePipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Product, ProductImage } from '../../../../shared/models/product.model';
 import { CartStore } from '../../../../core/state/cart.store';
 import { FavoriteApi } from '../../../../core/api/favorite.api';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { environment } from '../../../../../environments/environment';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   standalone: true,
@@ -14,20 +15,26 @@ import { environment } from '../../../../../environments/environment';
   templateUrl: './product-detail.page.html',
   styleUrl: './product-detail.page.scss',
 })
-export class ProductDetailPage implements OnInit {
+export class ProductDetailPage implements OnInit, OnDestroy {
   private readonly route       = inject(ActivatedRoute);
+  private readonly router      = inject(Router);
   private readonly http        = inject(HttpClient);
   private readonly cartStore   = inject(CartStore);
   private readonly favoriteApi = inject(FavoriteApi);
   private readonly auth        = inject(AuthService);
+  private favoriteNoticeTimeoutId: number | null = null;
+  private addToCartTimeoutId: number | null = null;
 
-  product      = signal<Product | null>(null);
-  loading      = signal(true);
-  selectedSize = signal<string | null>(null);
-  showPopover  = signal(false);
-  addedOk      = signal(false);
-  isFav        = signal(false);
-  favLoading   = signal(false);
+  product            = signal<Product | null>(null);
+  loading            = signal(true);
+  selectedSize       = signal<string | null>(null);
+  showPopover        = signal(false);
+  addedOk            = signal(false);
+  isFav              = signal(false);
+  favLoading         = signal(false);
+  showFavoriteNotice = signal(false);
+  favoriteNoticeText = signal('');
+  showLoginModal     = signal(false);
   zoomedImageIndex = signal<number | null>(null);
   isZoomFullscreen = signal(false);
 
@@ -123,6 +130,11 @@ export class ProductDetailPage implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.showLoginModal()) {
+      this.closeLoginModal();
+      return;
+    }
+
     if (this.zoomedImageIndex() !== null) {
       this.closeZoom();
     }
@@ -143,7 +155,12 @@ export class ProductDetailPage implements OnInit {
   }
 
   toggleFav(): void {
-    if (!this.auth.isAuthenticated() || this.favLoading()) return;
+    if (this.favLoading()) return;
+
+    if (!this.auth.isAuthenticated()) {
+      this.openLoginModal();
+      return;
+    }
 
     const p = this.product();
     if (!p) return;
@@ -151,16 +168,34 @@ export class ProductDetailPage implements OnInit {
     this.favLoading.set(true);
 
     if (this.isFav()) {
-      this.favoriteApi.removeFavorite(p.id).subscribe({
-        next:  () => { this.isFav.set(false); this.favLoading.set(false); },
-        error: () => this.favLoading.set(false)
-      });
+      this.favoriteApi.removeFavorite(p.id)
+        .pipe(finalize(() => this.favLoading.set(false)))
+        .subscribe({
+          next: () => this.isFav.set(false),
+          error: () => {}
+        });
     } else {
-      this.favoriteApi.addFavorite(p.id).subscribe({
-        next:  () => { this.isFav.set(true); this.favLoading.set(false); },
-        error: () => this.favLoading.set(false)
-      });
+      this.favoriteApi.addFavorite(p.id)
+        .pipe(finalize(() => this.favLoading.set(false)))
+        .subscribe({
+          next: () => {
+            this.isFav.set(true);
+            this.showFavoriteAddedNotice();
+          },
+          error: () => {}
+        });
     }
+  }
+
+  closeLoginModal(): void {
+    this.showLoginModal.set(false);
+  }
+
+  goToLogin(): void {
+    this.closeLoginModal();
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: this.router.url }
+    });
   }
 
   onAddClick(): void {
@@ -187,13 +222,45 @@ export class ProductDetailPage implements OnInit {
     if (!p) return;
     this.cartStore.add(p, 1, size);
     this.addedOk.set(true);
-    setTimeout(() => {
+    this.clearAddToCartTimeout();
+    this.addToCartTimeoutId = window.setTimeout(() => {
       this.addedOk.set(false);
       this.selectedSize.set(null);
+      this.addToCartTimeoutId = null;
     }, 2000);
   }
 
+  private openLoginModal(): void {
+    this.showLoginModal.set(true);
+  }
+
+  private showFavoriteAddedNotice(): void {
+    this.favoriteNoticeText.set('Producto añadido a favoritos.');
+    this.showFavoriteNotice.set(true);
+    this.clearFavoriteNoticeTimeout();
+    this.favoriteNoticeTimeoutId = window.setTimeout(() => {
+      this.showFavoriteNotice.set(false);
+      this.favoriteNoticeTimeoutId = null;
+    }, 2500);
+  }
+
+  private clearFavoriteNoticeTimeout(): void {
+    if (this.favoriteNoticeTimeoutId !== null) {
+      window.clearTimeout(this.favoriteNoticeTimeoutId);
+      this.favoriteNoticeTimeoutId = null;
+    }
+  }
+
+  private clearAddToCartTimeout(): void {
+    if (this.addToCartTimeoutId !== null) {
+      window.clearTimeout(this.addToCartTimeoutId);
+      this.addToCartTimeoutId = null;
+    }
+  }
+
   ngOnDestroy(): void {
+    this.clearFavoriteNoticeTimeout();
+    this.clearAddToCartTimeout();
     document.body.style.overflow = '';
   }
 }

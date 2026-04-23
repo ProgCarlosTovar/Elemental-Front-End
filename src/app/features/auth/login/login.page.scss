@@ -31,6 +31,18 @@
   align-items: center;
   margin-bottom: 12px;
   margin-top: -40px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 6px;
+  }
 }
 
 .login-logo__icon {

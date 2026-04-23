@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
@@ -14,6 +14,7 @@ export class LoginPage {
   private readonly fb     = inject(FormBuilder);
   private readonly auth   = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route  = inject(ActivatedRoute);
 
   loading      = signal(false);
   error        = signal<string | null>(null);
@@ -40,7 +41,7 @@ export class LoginPage {
     this.auth.login(this.form.getRawValue() as any).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigateByUrl('/');
+        this.router.navigateByUrl(this.getSafeReturnUrl());
       },
       error: (e) => {
         this.loading.set(false);
@@ -51,5 +52,10 @@ export class LoginPage {
         );
       },
     });
+  }
+
+  private getSafeReturnUrl(): string {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
+    return returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/';
   }
 }
