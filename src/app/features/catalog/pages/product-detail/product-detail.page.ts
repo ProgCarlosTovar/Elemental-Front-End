@@ -11,6 +11,10 @@ import { finalize } from 'rxjs/operators';
 
 type AuthModalContext = 'favorite' | 'cart';
 
+const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const SHOE_SIZES = Array.from({ length: 8 }, (_, index) => String(index + 37));
+const SHOE_CATEGORY_KEYWORDS = ['zapato', 'calzado', 'zapatilla', 'bota', 'botin'];
+
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink, CurrencyPipe, UpperCasePipe],
@@ -41,7 +45,10 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   zoomedImageIndex = signal<number | null>(null);
   isZoomFullscreen = signal(false);
 
-  readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
+  readonly availableSizes = computed(() => {
+    const p = this.product();
+    return this.isShoeProduct(p) ? SHOE_SIZES : CLOTHING_SIZES;
+  });
 
   readonly loginModalContent = computed(() => {
     const content: Record<AuthModalContext, { label: string; descriptionId: string; text: string }> = {
@@ -261,6 +268,20 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   private openLoginModal(context: AuthModalContext): void {
     this.loginModalContext.set(context);
     this.showLoginModal.set(true);
+  }
+
+  private isShoeProduct(product: Product | null): boolean {
+    if (!product?.categoryName) return false;
+
+    const categoryName = this.normalizeText(product.categoryName);
+    return SHOE_CATEGORY_KEYWORDS.some(keyword => categoryName.includes(keyword));
+  }
+
+  private normalizeText(value: string): string {
+    return value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 
   private showFavoriteAddedNotice(): void {

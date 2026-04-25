@@ -69,6 +69,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   private elements: StripeElements | null = null;
   private cardElement: StripeCardElement | null = null;
   private clientSecret = '';
+  private intentSavePaymentMethod: boolean | null = null;
   private isDragging = false;
   private startX = 0;
   private scrollLeftPos = 0;
@@ -315,11 +316,15 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     return order.id;
   }
 
-  private async initStripePayment(orderId: number): Promise<void> {
+  private async initStripePayment(orderId: number, savePaymentMethod: boolean): Promise<void> {
     const { clientSecret } = await firstValueFrom(
-      this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, { orderId })
+      this.http.post<{ clientSecret: string }>(`${API}/my/payments/intent`, {
+        orderId,
+        savePaymentMethod,
+      })
     );
     this.clientSecret = clientSecret;
+    this.intentSavePaymentMethod = savePaymentMethod;
   }
 
   private mountCardElement(): void {
@@ -384,9 +389,10 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
 
     try {
       const orderId = this.orderId() ?? await this.createPendingOrder();
+      const shouldSaveNewCard = this.useNewCard() && this.saveNewCard();
 
-      if (!this.clientSecret) {
-        await this.initStripePayment(orderId);
+      if (!this.clientSecret || this.intentSavePaymentMethod !== shouldSaveNewCard) {
+        await this.initStripePayment(orderId, shouldSaveNewCard);
       }
 
       if (this.selectedCardId() && !this.useNewCard()) {
@@ -422,12 +428,6 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
 
       this.loading.set(false);
       if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
-
-      if (this.saveNewCard() && paymentIntent.payment_method) {
-        this.http.post(`${API}/my/payment-methods`, {
-          paymentMethodId: paymentIntent.payment_method
-        }).subscribe();
-      }
 
       if (paymentIntent?.status === 'succeeded') {
         await this.finalizeSuccessfulPayment(orderId, {

@@ -88,7 +88,7 @@
                   <button class="pd__popover-close" (click)="closePopover()">✕</button>
                 </div>
                 <ul class="pd__popover-sizes">
-                  @for (size of sizes; track size) {
+                  @for (size of availableSizes(); track size) {
                     <li class="pd__popover-item" (click)="selectSizeFromPopover(size)">
                       {{ size }}
                     </li>
