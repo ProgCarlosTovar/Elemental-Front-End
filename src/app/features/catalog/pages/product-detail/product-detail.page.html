@@ -171,8 +171,8 @@
       class="pd__auth-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Iniciar sesión para favoritos"
-      aria-describedby="favorites-login-description"
+      [attr.aria-label]="loginModalContent().label"
+      [attr.aria-describedby]="loginModalContent().descriptionId"
       (click)="$event.stopPropagation()">
       <button
         type="button"
@@ -183,9 +183,9 @@
       </button>
 
       <p
-        id="favorites-login-description"
+        [id]="loginModalContent().descriptionId"
         class="pd__auth-modal-text">
-        Para poder agregar este producto a favoritos, primero debes iniciar sesión.
+        {{ loginModalContent().text }}
       </p>
 
       <div class="pd__auth-modal-actions">
@@ -194,12 +194,6 @@
           class="pd__auth-modal-btn pd__auth-modal-btn--primary"
           (click)="goToLogin()">
           INICIAR SESIÓN
-        </button>
-        <button
-          type="button"
-          class="pd__auth-modal-btn pd__auth-modal-btn--ghost"
-          (click)="closeLoginModal()">
-          SEGUIR VIENDO
         </button>
       </div>
     </div>

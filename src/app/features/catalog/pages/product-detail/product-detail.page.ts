@@ -9,6 +9,8 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { environment } from '../../../../../environments/environment';
 import { finalize } from 'rxjs/operators';
 
+type AuthModalContext = 'favorite' | 'cart';
+
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink, CurrencyPipe, UpperCasePipe],
@@ -35,10 +37,28 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   showFavoriteNotice = signal(false);
   favoriteNoticeText = signal('');
   showLoginModal     = signal(false);
+  loginModalContext  = signal<AuthModalContext>('favorite');
   zoomedImageIndex = signal<number | null>(null);
   isZoomFullscreen = signal(false);
 
   readonly sizes: string[] = ['XS', 'S', 'M', 'L', 'XL'];
+
+  readonly loginModalContent = computed(() => {
+    const content: Record<AuthModalContext, { label: string; descriptionId: string; text: string }> = {
+      favorite: {
+        label: 'Iniciar sesión para favoritos',
+        descriptionId: 'favorites-login-description',
+        text: 'Para poder agregar este producto a favoritos, primero debes iniciar sesión.',
+      },
+      cart: {
+        label: 'Iniciar sesión para comprar',
+        descriptionId: 'cart-login-description',
+        text: 'Para realizar la compra de este producto primero debes de iniciar sesion.',
+      },
+    };
+
+    return content[this.loginModalContext()];
+  });
 
   readonly galleryImages = computed((): Array<{ previewUrl: string; zoomUrl: string }> => {
     const p = this.product();
@@ -157,10 +177,7 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   toggleFav(): void {
     if (this.favLoading()) return;
 
-    if (!this.auth.isAuthenticated()) {
-      this.openLoginModal();
-      return;
-    }
+    if (!this.ensureAuthenticated('favorite')) return;
 
     const p = this.product();
     if (!p) return;
@@ -200,6 +217,8 @@ export class ProductDetailPage implements OnInit, OnDestroy {
 
   onAddClick(): void {
     if (this.addedOk()) return;
+    if (!this.ensureAuthenticated('cart')) return;
+
     if (this.selectedSize()) {
       this.confirmAdd(this.selectedSize()!);
     } else {
@@ -218,6 +237,8 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   }
 
   private confirmAdd(size: string): void {
+    if (!this.ensureAuthenticated('cart')) return;
+
     const p = this.product();
     if (!p) return;
     this.cartStore.add(p, 1, size);
@@ -230,7 +251,15 @@ export class ProductDetailPage implements OnInit, OnDestroy {
     }, 2000);
   }
 
-  private openLoginModal(): void {
+  private ensureAuthenticated(context: AuthModalContext): boolean {
+    if (this.auth.isAuthenticated()) return true;
+
+    this.openLoginModal(context);
+    return false;
+  }
+
+  private openLoginModal(context: AuthModalContext): void {
+    this.loginModalContext.set(context);
     this.showLoginModal.set(true);
   }
 
