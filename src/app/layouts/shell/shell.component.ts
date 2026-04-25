@@ -194,11 +194,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   }
 
   onSearch(): void {
-    const query = this.searchQuery.trim();
-    this.router.navigate(['/'], {
-      queryParams: query ? { q: query } : {},
-    });
-    this.closeSearch(false);
+    this.navigateToCatalogSearch(this.searchQuery);
   }
 
   onSearchInput(value: string): void {
@@ -208,7 +204,7 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   selectSuggestion(product: Product): void {
     this.closeSearch(false);
-    this.router.navigate(['/products', product.id]);
+    this.navigateWithRefreshIfNeeded(this.router.createUrlTree(['/products', product.id]));
   }
 
   closeSearch(restoreFromUrl = true): void {
@@ -230,6 +226,30 @@ export class ShellComponent implements OnInit, OnDestroy {
     if (!url) return '';
     if (url.startsWith('http')) return url;
     return `${environment.apiUrl}/uploads/${url}`;
+  }
+
+  private navigateToCatalogSearch(rawQuery: string): void {
+    const query = rawQuery.trim();
+    const urlTree = this.router.createUrlTree(['/'], {
+      queryParams: query ? { q: query } : {},
+    });
+
+    this.closeSearch(false);
+    this.navigateWithRefreshIfNeeded(urlTree);
+  }
+
+  private navigateWithRefreshIfNeeded(urlTree: ReturnType<Router['createUrlTree']>): void {
+    if (this.shouldForceReloadNavigation()) {
+      window.location.assign(this.router.serializeUrl(urlTree));
+      return;
+    }
+
+    void this.router.navigateByUrl(urlTree);
+  }
+
+  private shouldForceReloadNavigation(): boolean {
+    const currentUrl = this.currentUrl();
+    return currentUrl.startsWith('/my/orders');
   }
 
   private syncSearchFromUrl(url: string): void {

@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, HostListener } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule, UpperCasePipe, DecimalPipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -6,6 +6,8 @@ import { ProductApi } from '../../../../core/api/product.api';
 import { CategoryApi } from '../../../../core/api/category.api';
 import { Product, Category } from '../../../../shared/models/product.model';
 import { environment } from '../../../../../environments/environment';
+import { Subject, of } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 @Component({
   standalone: true,
@@ -13,12 +15,13 @@ import { environment } from '../../../../../environments/environment';
   templateUrl: './catalog.page.html',
   styleUrl: './catalog.page.scss',
 })
-export class CatalogPage implements OnInit {
+export class CatalogPage implements OnInit, OnDestroy {
   private readonly productApi  = inject(ProductApi);
   private readonly categoryApi = inject(CategoryApi);
   private readonly router      = inject(Router);
   private readonly route       = inject(ActivatedRoute);
   private readonly title       = inject(Title);
+  private readonly destroy$    = new Subject<void>();
 
   products    = signal<Product[]>([]);
   categories  = signal<Category[]>([]);
@@ -29,7 +32,6 @@ export class CatalogPage implements OnInit {
   sidebarVisible = signal(true);
 
   private lastScrollY = 0;
-  private lastLoadedQuery: string | null = null;
 
   // Categorías visibles en el sidebar según la selección actual
   sidebarCategories = computed(() => {
@@ -77,45 +79,66 @@ export class CatalogPage implements OnInit {
   ngOnInit(): void {
     this.title.setTitle('Elemental');
 
-    this.route.queryParams.subscribe(params => {
-      const cat    = params['categoria'];
-      const catNum = cat ? +cat : Number.NaN;
-      const query = String(params['q'] ?? '').trim();
+    this.route.queryParamMap
+      .pipe(
+        map(params => {
+          const cat = params.get('categoria');
+          const catNum = cat ? Number(cat) : Number.NaN;
+          const query = (params.get('q') ?? '').trim();
 
-      this.selectedCat.set(Number.isFinite(catNum) ? catNum : null);
-      this.searchQuery.set(query);
+          return {
+            selectedCat: Number.isFinite(catNum) ? catNum : null,
+            query,
+          };
+        }),
+        tap(({ selectedCat, query }) => {
+          this.selectedCat.set(selectedCat);
+          this.searchQuery.set(query);
+          this.title.setTitle(query ? `Resultados para "${query}" | Elemental` : 'Elemental');
+        }),
+        map(({ query }) => query),
+        distinctUntilChanged(),
+        tap(() => {
+          this.loading.set(true);
+          this.error.set(null);
+        }),
+        switchMap(query =>
+          this.getProductsRequest(query).pipe(
+            catchError(() => {
+              this.error.set('Error cargando productos');
+              this.loading.set(false);
+              return of<Product[]>([]);
+            })
+          )
+        ),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(products => {
+        this.products.set(products);
+        this.loading.set(false);
+      });
 
-      if (query !== this.lastLoadedQuery) {
-        this.lastLoadedQuery = query;
-        this.loadProducts(query);
-      }
-
-      this.title.setTitle(
-        query ? `Resultados para "${query}" | Elemental` : 'Elemental'
-      );
-    });
-
-    this.categoryApi.getAll().subscribe(c => this.categories.set(c));
+    this.categoryApi.getAll()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(c => this.categories.set(c));
   }
 
-  private loadProducts(query: string): void {
+  reloadProducts(): void {
     this.loading.set(true);
     this.error.set(null);
 
-    const request$ = query
-      ? this.productApi.search(query)
-      : this.productApi.getAll();
-
-    request$.subscribe({
-      next: products => {
-        this.products.set(products);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Error cargando productos');
-        this.loading.set(false);
-      },
-    });
+    this.getProductsRequest(this.searchQuery())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: products => {
+          this.products.set(products);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Error cargando productos');
+          this.loading.set(false);
+        }
+      });
   }
 
   @HostListener('window:scroll')
@@ -158,5 +181,14 @@ export class CatalogPage implements OnInit {
     if (!url) return '';
     if (url.startsWith('http')) return url;
     return `${environment.apiUrl}/uploads/${url}`;
+  }
+
+  private getProductsRequest(query: string) {
+    return query ? this.productApi.search(query) : this.productApi.getAll();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
