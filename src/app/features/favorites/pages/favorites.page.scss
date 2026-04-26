@@ -2,17 +2,12 @@
   background: #fff;
 
   &__layout {
-    display: grid;
-    grid-template-columns: 220px 1fr;
+    display: block;
     min-height: calc(100vh - 60px);
   }
 
   &__sidebar {
-    padding: 48px 0 48px 48px;
-    position: sticky;
-    top: 60px;
-    align-self: start;
-    height: fit-content;
+    display: none;
   }
 
   &__sidebar-inner {
@@ -46,12 +41,8 @@
   }
 
   &__main {
-    padding: 175px 0 80px 170px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    margin-left: -220px;
-    width: calc(100% + 220px);
+    padding: 175px 210px 80px;
+    width: 100%;
   }
 
   &__grid {
@@ -59,7 +50,7 @@
     grid-template-columns: repeat(4, 250px);
     column-gap: 60px;
     row-gap: 40px;
-    margin: 0 auto;
+    margin: 0;
   }
 
   &__card {
@@ -262,19 +253,9 @@
 
 @media (max-width: 1370px) {
   .fav {
-    &__layout {
-      grid-template-columns: 1fr;
-    }
-
-    &__sidebar {
-      display: none;
-    }
-
     &__main {
       padding: 100px 40px 64px;
-      margin-left: 0;
       width: 100%;
-      justify-content: flex-start;
     }
 
     &__grid {
