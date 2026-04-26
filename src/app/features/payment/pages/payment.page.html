@@ -1,12 +1,5 @@
 <div class="pm">
 
-<div class="pm__header">
-  <h1 class="pm__title">MÉTODO DE PAGO</h1>
-  @if (!loading() && !showForm() && methods().length > 0) {
-    <button class="pm__add-btn" (click)="openForm()">+ Añadir tarjeta</button>
-  }
-</div>
-
   @if (loading()) {
     <div class="pm__loading"><div class="pm__spinner"></div></div>
   }
@@ -16,98 +9,132 @@
   }
 
   @if (cardSuccess()) {
-    <p class="pm__success">✓ Tarjeta guardada correctamente</p>
+    <p class="pm__success">Tarjeta guardada correctamente</p>
   }
 
-  @if (!loading() && !error()) {
-
-    @if (methods().length === 0 && !showForm()) {
-      <div class="pm__empty">
-        <p class="pm__empty-title">NO TIENES TARJETAS GUARDADAS</p>
-        <p class="pm__empty-sub">Añade una tarjeta para agilizar tus compras</p>
-        <button class="pm__empty-btn" (click)="openForm()">Añadir tarjeta</button>
-      </div>
-    }
-
-    @if (methods().length > 0) {
-      <div class="pm__list">
-        @for (method of methods(); track method.id) {
-          <div class="pm__card">
-            <div class="pm__card-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                <rect x="1" y="4" width="22" height="16" rx="2"/>
-                <line x1="1" y1="10" x2="23" y2="10"/>
-              </svg>
-            </div>
-            <div class="pm__card-info">
-              <p class="pm__card-brand">{{ brandLabel(method.brand) }}</p>
-              <p class="pm__card-number">•••• •••• •••• {{ method.last4 }}</p>
-              <p class="pm__card-exp">Expira {{ method.expMonth }}/{{ method.expYear }}</p>
-            </div>
-            <button
-                class="pm__card-delete"
+  @if (!loading() && !error() && !showForm()) {
+    <div class="pm__wallet">
+      @if (methods().length > 0) {
+        <div class="pm__cards">
+          @for (method of methods(); track method.id) {
+            <article class="pm-card">
+              <div>
+                <p class="pm-card__brand">{{ brandLabel(method.brand) }}</p>
+                <p class="pm-card__number">**** **** **** {{ method.last4 }}</p>
+              </div>
+              <div class="pm-card__logo" aria-hidden="true">
+                <span></span>
+                <span></span>
+              </div>
+              <button
+                class="pm-card__delete"
+                type="button"
                 [disabled]="deletingId() === method.id"
                 (click)="openConfirmDelete(method.id)"
-                title="Eliminar tarjeta">
-              @if (deletingId() === method.id) {
-                <div class="pm__spinner pm__spinner--sm"></div>
-              } @else {
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-              }
-            </button>
-          </div>
-        }
-      </div>
-    }
+                aria-label="Eliminar tarjeta">
+                ×
+              </button>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="pm__empty">
+          <p class="pm__empty-title">NO TIENES TARJETAS GUARDADAS</p>
+          <p class="pm__empty-sub">Añade una tarjeta para agilizar tus compras</p>
+        </div>
+      }
 
+      <button class="pm__outline-btn pm__outline-btn--compact" type="button" (click)="openForm()">
+        AÑADIR
+      </button>
+    </div>
   }
 
   @if (showForm()) {
-    <div class="pm__form">
-      <h2 class="pm__form-title">NUEVA TARJETA</h2>
-      <p class="pm__form-sub">Tus datos están protegidos por Stripe</p>
+    <form class="pm-form" (ngSubmit)="saveCard()" novalidate>
+      <h1 class="pm-form__title">AÑADIR TARJETA BANCARIA</h1>
+      <p class="pm-form__copy">
+        Conserva tu tarjeta, es probable que en algún momento necesites volver a introducir datos.
+      </p>
 
-      <div class="pm__stripe-wrap">
-        <div id="stripe-card-payment"></div>
-      </div>
+      <label class="pm-field" [class.pm-field--error]="cardNumberError()">
+        <span class="pm-field__label">NÚMERO DE TARJETA</span>
+        <span class="pm-field__control" id="stripe-card-number"></span>
+      </label>
 
-      @if (cardError()) {
-        <p class="pm__card-error">{{ cardError() }}</p>
+      @if (cardNumberError()) {
+        <p class="pm-field__error">
+          <span aria-hidden="true">ⓘ</span>
+          {{ cardNumberError() }}
+        </p>
       }
 
-      <div class="pm__form-actions">
-        <button class="pm__btn pm__btn--cancel" (click)="closeForm()" [disabled]="savingCard()">
-          Cancelar
-        </button>
-        <button class="pm__btn pm__btn--save" (click)="saveCard()" [disabled]="savingCard()">
-          @if (savingCard()) {
-            <span class="pm__spinner pm__spinner--sm pm__spinner--white"></span> Guardando...
-          } @else {
-            Guardar tarjeta
+      <div class="pm-form__row">
+        <label class="pm-field" [class.pm-field--error]="cardExpiryError()">
+          <span class="pm-field__label">MES / AÑO</span>
+          <span class="pm-field__control" id="stripe-card-expiry"></span>
+          @if (cardExpiryError()) {
+            <span class="pm-field__inline-error">
+              <span aria-hidden="true">ⓘ</span>
+              {{ cardExpiryError() }}
+            </span>
           }
+        </label>
+
+        <label class="pm-field" [class.pm-field--error]="cardCvcError()">
+          <span class="pm-field__label">NÚMERO DE CVV2</span>
+          <span class="pm-field__control" id="stripe-card-cvc"></span>
+          @if (cardCvcError()) {
+            <span class="pm-field__inline-error">
+              <span aria-hidden="true">ⓘ</span>
+              {{ cardCvcError() }}
+            </span>
+          }
+        </label>
+      </div>
+
+      <label class="pm-field">
+        <span class="pm-field__label">TITULAR DE LA TARJETA</span>
+        <input class="pm-field__input" type="text" name="cardholderName" [(ngModel)]="cardholderName">
+      </label>
+
+      <button
+        class="pm-form__cvv"
+        type="button"
+        (click)="toggleCvvHelp()">
+        <span aria-hidden="true">ⓘ</span>
+        ¿Qué es el CVV2?
+      </button>
+
+      @if (showCvvHelp()) {
+        <div class="pm-form__tooltip">
+          CVV2 es un número de 3 o 4 cifras único para cada tarjeta
+        </div>
+      }
+
+      <div class="pm-form__actions">
+        <button class="pm__outline-btn" type="submit" [disabled]="savingCard()">
+          {{ savingCard() ? 'AÑADIENDO...' : 'AÑADIR' }}
         </button>
+        <button class="pm__ghost-btn" type="button" (click)="closeForm()" [disabled]="savingCard()">
+          CANCELAR
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (confirmDeleteId()) {
+    <div class="pm-confirm-backdrop" (click)="cancelDelete()">
+      <div class="pm-confirm" (click)="$event.stopPropagation()">
+        <p class="pm-confirm__text">¿Estás seguro de que quieres eliminar esta tarjeta?</p>
+        <div class="pm-confirm__actions">
+          <button class="pm__outline-btn" type="button" (click)="cancelDelete()">Cancelar</button>
+          <button class="pm__outline-btn" type="button" (click)="deleteMethod(confirmDeleteId()!)">
+            {{ deletingId() ? 'Eliminando...' : 'Eliminar' }}
+          </button>
+        </div>
       </div>
     </div>
   }
-  @if (confirmDeleteId()) {
-  <div class="pm-confirm-backdrop" (click)="cancelDelete()">
-    <div class="pm-confirm" (click)="$event.stopPropagation()">
-      <p class="pm-confirm__text">¿Estás seguro de que quieres eliminar esta tarjeta?</p>
-      <div class="pm-confirm__actions">
-        <button class="pm__btn pm__btn--cancel" (click)="cancelDelete()">Cancelar</button>
-        <button class="pm__btn pm__btn--save" (click)="deleteMethod(confirmDeleteId()!)">
-          @if (deletingId()) {
-            <span class="pm__spinner pm__spinner--sm pm__spinner--white"></span> Eliminando...
-          } @else {
-            Eliminar
-          }
-        </button>
-      </div>
-    </div>
-  </div>
-}
 
 </div>

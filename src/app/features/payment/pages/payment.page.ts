@@ -1,8 +1,15 @@
 import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
-import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
+import {
+  loadStripe,
+  Stripe,
+  StripeCardCvcElement,
+  StripeCardExpiryElement,
+  StripeCardNumberElement
+} from '@stripe/stripe-js';
 import { environment } from '../../../../environments/environment';
 
 interface PaymentMethod {
@@ -17,7 +24,7 @@ const API = `${environment.apiUrl}/api`;
 
 @Component({
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './payment.page.html',
   styleUrl: './payment.page.scss',
 })
@@ -32,12 +39,19 @@ export class PaymentPage implements OnInit, OnDestroy {
   showForm    = signal(false);
   savingCard  = signal(false);
   cardError   = signal<string | null>(null);
+  cardNumberError = signal<string | null>(null);
+  cardExpiryError = signal<string | null>(null);
+  cardCvcError    = signal<string | null>(null);
   cardSuccess = signal(false);
   deletingId  = signal<string | null>(null);
   confirmDeleteId = signal<string | null>(null);
+  showCvvHelp = signal(false);
+  cardholderName = '';
 
-  private stripe:      Stripe | null = null;
-  private cardElement: StripeCardElement | null = null;
+  private stripe: Stripe | null = null;
+  private cardNumberElement: StripeCardNumberElement | null = null;
+  private cardExpiryElement: StripeCardExpiryElement | null = null;
+  private cardCvcElement: StripeCardCvcElement | null = null;
   private clientSecret = '';
 
   ngOnInit(): void {
@@ -57,6 +71,7 @@ export class PaymentPage implements OnInit, OnDestroy {
   async openForm(): Promise<void> {
     this.showForm.set(true);
     this.cardError.set(null);
+    this.clearFieldErrors();
     this.cardSuccess.set(false);
 
     this.http.post<{ clientSecret: string }>(
@@ -68,18 +83,32 @@ export class PaymentPage implements OnInit, OnDestroy {
         if (!this.stripe) return;
 
         const elements = this.stripe.elements({ locale: 'es' });
-        this.cardElement = elements.create('card', {
-          style: {
-            base: {
-              fontFamily: 'inherit',
-              fontSize: '13px',
-              color: '#1a1a1a',
-              '::placeholder': { color: '#aaa' }
-            }
+        const style = {
+          base: {
+            fontFamily: 'inherit',
+            fontSize: '16px',
+            color: '#111',
+            '::placeholder': { color: 'transparent' }
           },
-          hidePostalCode: true,
-        });
-        setTimeout(() => this.cardElement!.mount('#stripe-card-payment'), 100);
+          invalid: {
+            color: '#ff2b2b',
+          }
+        };
+
+        this.destroyStripeElements();
+        this.cardNumberElement = elements.create('cardNumber', { style, showIcon: false });
+        this.cardExpiryElement = elements.create('cardExpiry', { style });
+        this.cardCvcElement = elements.create('cardCvc', { style });
+
+        this.cardNumberElement.on('change', e => this.cardNumberError.set(e.error?.message ?? null));
+        this.cardExpiryElement.on('change', e => this.cardExpiryError.set(e.error?.message ?? null));
+        this.cardCvcElement.on('change', e => this.cardCvcError.set(e.error?.message ?? null));
+
+        setTimeout(() => {
+          this.cardNumberElement!.mount('#stripe-card-number');
+          this.cardExpiryElement!.mount('#stripe-card-expiry');
+          this.cardCvcElement!.mount('#stripe-card-cvc');
+        }, 100);
       },
       error: () => this.cardError.set('Error iniciando el formulario. Inténtalo de nuevo.')
     });
@@ -89,22 +118,29 @@ export class PaymentPage implements OnInit, OnDestroy {
     if (this.savingCard()) return;
     this.showForm.set(false);
     this.cardError.set(null);
-    this.cardElement?.destroy();
-    this.cardElement = null;
+    this.clearFieldErrors();
+    this.cardholderName = '';
+    this.destroyStripeElements();
     this.clientSecret = '';
   }
 
   async saveCard(): Promise<void> {
-    if (!this.stripe || !this.cardElement || !this.clientSecret) return;
+    if (!this.stripe || !this.cardNumberElement || !this.clientSecret) return;
     this.savingCard.set(true);
     this.cardError.set(null);
+    this.clearFieldErrors();
 
     const { error } = await this.stripe.confirmCardSetup(this.clientSecret, {
-      payment_method: { card: this.cardElement }
+      payment_method: {
+        card: this.cardNumberElement,
+        billing_details: {
+          name: this.cardholderName.trim() || undefined,
+        }
+      }
     });
 
     if (error) {
-      this.cardError.set(error.message ?? 'Error guardando la tarjeta.');
+      this.setStripeFieldError(error.code, error.message ?? 'Error guardando la tarjeta.');
       this.savingCard.set(false);
       return;
     }
@@ -112,8 +148,8 @@ export class PaymentPage implements OnInit, OnDestroy {
     this.savingCard.set(false);
     this.cardSuccess.set(true);
     this.showForm.set(false);
-    this.cardElement?.destroy();
-    this.cardElement = null;
+    this.cardholderName = '';
+    this.destroyStripeElements();
     this.clientSecret = '';
 
     setTimeout(() => {
@@ -128,6 +164,10 @@ export class PaymentPage implements OnInit, OnDestroy {
 
   cancelDelete(): void {
     this.confirmDeleteId.set(null);
+  }
+
+  toggleCvvHelp(): void {
+    this.showCvvHelp.update(value => !value);
   }
 
   deleteMethod(id: string): void {
@@ -149,6 +189,35 @@ export class PaymentPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.cardElement?.destroy();
+    this.destroyStripeElements();
+  }
+
+  private destroyStripeElements(): void {
+    this.cardNumberElement?.destroy();
+    this.cardExpiryElement?.destroy();
+    this.cardCvcElement?.destroy();
+    this.cardNumberElement = null;
+    this.cardExpiryElement = null;
+    this.cardCvcElement = null;
+  }
+
+  private clearFieldErrors(): void {
+    this.cardNumberError.set(null);
+    this.cardExpiryError.set(null);
+    this.cardCvcError.set(null);
+  }
+
+  private setStripeFieldError(code: string | undefined, message: string): void {
+    if (code?.includes('expiry')) {
+      this.cardExpiryError.set(message);
+      return;
+    }
+
+    if (code?.includes('cvc')) {
+      this.cardCvcError.set(message);
+      return;
+    }
+
+    this.cardNumberError.set(message);
   }
 }
