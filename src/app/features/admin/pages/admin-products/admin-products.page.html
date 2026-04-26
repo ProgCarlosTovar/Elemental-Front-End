@@ -35,11 +35,11 @@
       </svg>
       <input class="search-input" type="text" placeholder="Buscar por nombre..."
         [value]="search()"
-        (input)="search.set($any($event.target).value)" />
+        (input)="onSearchInput($event)" />
     </div>
     <select class="filter-select"
       [value]="categoryFilter()"
-      (change)="categoryFilter.set($any($event.target).value)">
+      (change)="onCategoryFilterChange($event)">
       <option value="">Todas las categorías</option>
       @for (c of categories(); track c.id) {
         <option [value]="c.name">{{ c.name }}</option>
@@ -124,7 +124,7 @@
 
                 <input type="file" accept="image/*" multiple
                   [id]="'upload-' + p.id"
-                  style="display:none"
+                  class="file-input"
                   (change)="onFileSelected($event, p)">
               </div>
 
@@ -206,7 +206,7 @@
                       </svg>
                     </div>
                   }
-                  <input type="file" accept="image/*" multiple [id]="'upload-' + p.id" style="display:none" (change)="onFileSelected($event, p)">
+                  <input type="file" accept="image/*" multiple [id]="'upload-' + p.id" class="file-input" (change)="onFileSelected($event, p)">
                 </td>
                 <td class="tbl__td tbl__td--name">{{ p.name }}</td>
                 <td class="tbl__td tbl__td--muted">{{ p.categoryName ?? '—' }}</td>
@@ -326,7 +326,7 @@
           </button>
         </div>
         <div class="modal__body">
-          <p style="font-size:13px; color:#3f3f46; margin:0;">
+          <p class="modal__confirm-text">
             ¿Estás seguro de que quieres eliminar este producto?
             Se eliminarán también sus imágenes, favoritos y referencias en carritos.
           </p>

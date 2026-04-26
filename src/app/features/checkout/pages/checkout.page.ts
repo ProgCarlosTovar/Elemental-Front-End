@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { CartStore } from '../../../core/state/cart.store';
 import { OrderApi } from '../../../core/api/order.api';
 import { AddressApi } from '../../../core/api/address.api';
-import { Address } from '../../../shared/models/order.model';
+import { Address, OrderRequest } from '../../../shared/models/order.model';
 import { NotificationService } from '../../../core/state/notification.service';
 import { firstValueFrom, forkJoin, of, switchMap } from 'rxjs';
 import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
@@ -21,6 +21,25 @@ interface SavedCard {
   last4: string;
   expMonth: number;
   expYear: number;
+}
+
+interface NominatimAddress {
+  road?: string;
+  house_number?: string;
+  city?: string;
+  town?: string;
+  village?: string;
+  postcode?: string;
+}
+
+interface NominatimResult {
+  place_id: number;
+  address: NominatimAddress;
+  display_name: string;
+}
+
+interface BackendCartResponse {
+  items?: Array<{ id: number }>;
 }
 
 @Component({
@@ -43,7 +62,7 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
   orderId       = signal<number | null>(null);
   showSuccess   = signal(false);
   showBreakdown = signal(false);
-  searchResults = signal<any[]>([]);
+  searchResults = signal<NominatimResult[]>([]);
   scrollThumb   = signal(0);
 
   savedAddresses   = signal<Address[]>([]);
@@ -169,17 +188,18 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     firstInvalid?.focus();
   }
 
-  onStreetInput(value: string): void {
+  onStreetInput(event: Event): void {
+    const value = this.inputValue(event);
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
     if (value.length < 4) { this.searchResults.set([]); return; }
     this.searchTimeout = setTimeout(() => {
-      this.http.get<any[]>(
+      this.http.get<NominatimResult[]>(
         `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=es&q=${encodeURIComponent(value)}`
       ).subscribe(results => this.searchResults.set(results.slice(0, 5)));
     }, 400);
   }
 
-  selectAddress(result: any): void {
+  selectAddress(result: NominatimResult): void {
     const addr = result.address;
     this.addressForm.patchValue({
       street:     `${addr.road ?? ''} ${addr.house_number ?? ''}`.trim(),
@@ -279,11 +299,11 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     const addr  = this.addressForm.value;
     const items = [...this.cart.items().filter(i => i.product.stock > 0)];
 
-    const order = await firstValueFrom(this.http.get<any>(`${API}/my/cart`).pipe(
+    const order = await firstValueFrom(this.http.get<BackendCartResponse>(`${API}/my/cart`).pipe(
       switchMap(cartResponse => {
-        const existing: any[] = cartResponse.items ?? [];
+        const existing = cartResponse.items ?? [];
         if (existing.length === 0) return of([]);
-        return forkJoin(existing.map((i: any) => this.http.delete(`${API}/my/cart/items/${i.id}`)));
+        return forkJoin(existing.map(i => this.http.delete(`${API}/my/cart/items/${i.id}`)));
       }),
       switchMap(() => forkJoin(
         items.map(i => this.http.post(`${API}/my/cart/items`, {
@@ -293,15 +313,13 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
         }))
       )),
       switchMap(() => {
-        const base: any = { payMethod: 'TARJETA' };
+        const base: OrderRequest = { payMethod: 'TARJETA' };
 
-        // Dirección guardada seleccionada — enviar addressId directamente
         if (!this.showAddressForm() && this.selectedAddrId() !== null) {
           return this.orderApi.create({ ...base, addressId: this.selectedAddrId()! });
         }
 
-        // Dirección nueva — siempre crearla primero para obtener su id
-        return this.http.post<any>(`${API}/my/addresses`, {
+        return this.http.post<Address>(`${API}/my/addresses`, {
           street:     addr.street,
           city:       addr.city,
           postalCode: addr.postalCode,
@@ -359,6 +377,12 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
     const method = paymentIntent.payment_method;
     if (typeof method === 'string') return method;
     return method?.id ?? null;
+  }
+
+  private async savePaymentMethod(paymentMethodId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${API}/my/payment-methods`, { paymentMethodId })
+    );
   }
 
   private async finalizeSuccessfulPayment(
@@ -430,13 +454,38 @@ export class CheckoutPage implements OnDestroy, AfterViewInit {
       if (error) { this.error.set(error.message ?? 'Error en el pago.'); return; }
 
       if (paymentIntent?.status === 'succeeded') {
+        const paymentMethodId = this.paymentMethodIdFromIntent(paymentIntent);
+
         await this.finalizeSuccessfulPayment(orderId, {
-          paymentMethodId: this.paymentMethodIdFromIntent(paymentIntent),
+          paymentMethodId,
         });
+
+        if (shouldSaveNewCard && paymentMethodId) {
+          await this.trySavePaymentMethod(paymentMethodId);
+        }
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.loading.set(false);
-      this.error.set(e?.error?.message ?? 'Error procesando el pedido.');
+      const message = this.getErrorMessage(e);
+      this.error.set(message ?? 'Error procesando el pedido.');
+    }
+  }
+
+  private getErrorMessage(error: unknown): string | null {
+    if (typeof error !== 'object' || error === null || !('error' in error)) return null;
+    const response = error as { error?: { message?: unknown } };
+    return typeof response.error?.message === 'string' ? response.error.message : null;
+  }
+
+  private inputValue(event: Event): string {
+    return event.target instanceof HTMLInputElement ? event.target.value : '';
+  }
+
+  private async trySavePaymentMethod(paymentMethodId: string): Promise<void> {
+    try {
+      await this.savePaymentMethod(paymentMethodId);
+    } catch {
+      this.error.set('Compra realizada, pero no se pudo guardar la tarjeta en métodos de pago.');
     }
   }
 }

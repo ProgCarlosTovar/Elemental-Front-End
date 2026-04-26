@@ -40,7 +40,7 @@ export class AdminShellComponent {
 
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
-    ).subscribe((e: any) => {
+    ).subscribe(e => {
       this.currentPath.set(e.urlAfterRedirects);
       this.sidebarOpen.set(false);
     });

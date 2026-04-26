@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+
+const API = `${environment.apiUrl}/api`;
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
@@ -50,7 +53,7 @@ export class ResetPasswordPage implements OnInit {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
     this.error.set(null);
-    this.http.post('http://localhost:8080/api/auth/reset-password', {
+    this.http.post(`${API}/auth/reset-password`, {
       token: this.token,
       newPassword: this.form.value.password,
     }).subscribe({

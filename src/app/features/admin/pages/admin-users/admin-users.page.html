@@ -31,7 +31,7 @@
         type="text"
         placeholder="Buscar por email o nombre..."
         [value]="searchQuery()"
-        (input)="onSearch($any($event.target).value)"
+        (input)="onSearchInput($event)"
       />
     </div>
     <div class="au__filters">
@@ -135,14 +135,14 @@
             <label class="au-modal__label">Nombre</label>
             <input class="au-modal__input" type="text"
               [value]="editForm().firstName"
-              (input)="updateForm('firstName', $any($event.target).value)"
+              (input)="onFormInput('firstName', $event)"
               placeholder="—" />
           </div>
           <div class="au-modal__field">
             <label class="au-modal__label">Apellidos</label>
             <input class="au-modal__input" type="text"
               [value]="editForm().lastName"
-              (input)="updateForm('lastName', $any($event.target).value)"
+              (input)="onFormInput('lastName', $event)"
               placeholder="—" />
           </div>
         </div>
@@ -152,7 +152,7 @@
             <label class="au-modal__label">Teléfono</label>
             <input class="au-modal__input" type="tel"
               [value]="editForm().phone"
-              (input)="onPhoneInput($any($event.target))"
+              (input)="onPhoneInput($event)"
               maxlength="9"
               pattern="[0-9]{9}"
               placeholder="600 000 000" />
@@ -161,7 +161,7 @@
             <label class="au-modal__label">Rol</label>
             <select class="au-modal__select"
               [value]="editForm().role"
-              (change)="updateForm('role', $any($event.target).value)">
+              (change)="onRoleChange($event)">
               <option value="ROLE_USER">Cliente</option>
               <option value="ROLE_ADMIN">Admin</option>
             </select>
@@ -178,7 +178,7 @@
             <input class="au-modal__input"
               [type]="showPassword() ? 'text' : 'password'"
               [value]="editForm().newPassword"
-              (input)="updateForm('newPassword', $any($event.target).value)"
+              (input)="onFormInput('newPassword', $event)"
               placeholder="Dejar vacío para no cambiar" />
             <button class="au-modal__pw-toggle" type="button" (click)="showPassword.set(!showPassword())">
               @if (showPassword()) {

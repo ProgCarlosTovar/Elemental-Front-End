@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { RegisterRequest } from '../../../shared/models/user.model';
 
 @Component({
   standalone: true,
@@ -48,7 +49,15 @@ export class RegisterPage {
     }
     this.loading.set(true);
     this.error.set(null);
-    this.auth.register(this.form.getRawValue() as any).subscribe({
+    const { email, password, firstName, lastName, phone } = this.form.getRawValue();
+    const payload: RegisterRequest = {
+      email: email ?? '',
+      password: password ?? '',
+      firstName: firstName ?? '',
+      lastName: lastName ?? '',
+      phone: phone ?? '',
+    };
+    this.auth.register(payload).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: (e) => {
         this.loading.set(false);

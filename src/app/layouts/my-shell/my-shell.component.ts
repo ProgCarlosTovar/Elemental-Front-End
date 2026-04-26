@@ -47,7 +47,7 @@ export class MyShellComponent implements OnInit {
   constructor() {
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
-    ).subscribe((e: any) => {
+    ).subscribe(e => {
       this.currentUrl.set(e.urlAfterRedirects);
       this.notificationService.refresh();
     });

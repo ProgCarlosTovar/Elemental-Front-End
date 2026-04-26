@@ -5,6 +5,21 @@ import { HttpClient } from '@angular/common/http';
 import { AddressApi } from '../../../core/api/address.api';
 import { Address } from '../../../shared/models/order.model';
 
+interface NominatimAddress {
+  road?: string;
+  house_number?: string;
+  city?: string;
+  town?: string;
+  village?: string;
+  postcode?: string;
+}
+
+interface NominatimResult {
+  place_id: number;
+  address: NominatimAddress;
+  display_name: string;
+}
+
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
@@ -23,7 +38,7 @@ export class AddressesPage implements OnInit {
   deletingId      = signal<number | null>(null);
   confirmDeleteId = signal<number | null>(null);
   error           = signal<string | null>(null);
-  searchResults   = signal<any[]>([]);
+  searchResults   = signal<NominatimResult[]>([]);
 
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -45,17 +60,18 @@ export class AddressesPage implements OnInit {
     });
   }
 
-  onStreetInput(value: string) {
+  onStreetInput(event: Event) {
+    const value = this.inputValue(event);
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
     if (value.length < 4) { this.searchResults.set([]); return; }
     this.searchTimeout = setTimeout(() => {
-      this.http.get<any[]>(
+      this.http.get<NominatimResult[]>(
         `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=es&q=${encodeURIComponent(value)}`
       ).subscribe(res => this.searchResults.set(res.slice(0, 5)));
     }, 400);
   }
 
-  selectSuggestion(result: any) {
+  selectSuggestion(result: NominatimResult) {
     const a = result.address;
     this.form.patchValue({
       street:     `${a.road ?? ''} ${a.house_number ?? ''}`.trim(),
@@ -118,5 +134,9 @@ export class AddressesPage implements OnInit {
   hasError(field: string): boolean {
     const c = this.form.get(field)!;
     return c.invalid && (c.dirty || c.touched);
+  }
+
+  private inputValue(event: Event): string {
+    return event.target instanceof HTMLInputElement ? event.target.value : '';
   }
 }

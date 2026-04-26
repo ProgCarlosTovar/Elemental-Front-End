@@ -36,7 +36,6 @@ export class AdminProductsPage implements OnInit {
   expandedProductId = signal<number | null>(null);
   pendingDeleteId   = signal<number | null>(null);
 
-  // Drag-and-drop state
   private dragSrcProductId: number | null = null;
   private dragSrcIndex: number | null     = null;
 
@@ -134,7 +133,6 @@ export class AdminProductsPage implements OnInit {
     });
   }
 
-  // ── Drag-and-drop para reordenar imágenes ────────────────────
   onDragStart(productId: number, index: number): void {
     this.dragSrcProductId = productId;
     this.dragSrcIndex     = index;
@@ -153,12 +151,10 @@ export class AdminProductsPage implements OnInit {
     const [moved] = images.splice(this.dragSrcIndex, 1);
     images.splice(dropIndex, 0, moved);
 
-    // Actualizar señal localmente
     this.products.update(list => list.map(p =>
       p.id === product.id ? { ...p, images, imageUrl: images[0]?.imageUrl } : p
     ));
 
-    // Persistir en backend
     const orderedIds = images.map(i => i.id);
     this.http.patch(`${API}/api/admin/products/${product.id}/images/reorder`, orderedIds).subscribe({
       error: () => this.error.set('Error al reordenar imágenes'),
@@ -168,13 +164,18 @@ export class AdminProductsPage implements OnInit {
     this.dragSrcProductId = null;
   }
 
-  // ── Formulario ───────────────────────────────────────────────
   openForm(): void  { this.editing.set(null); this.form.reset({ stock: 0, price: 0 }); this.showForm.set(true); }
   closeForm(): void { this.showForm.set(false); this.saveError.set(null); }
 
   editProduct(p: Product): void {
     this.editing.set(p);
-    this.form.patchValue({ name: p.name, categoryId: p.categoryId as any, description: p.description ?? '', price: p.price, stock: p.stock });
+    this.form.patchValue({
+      name: p.name,
+      categoryId: p.categoryId != null ? String(p.categoryId) : '',
+      description: p.description ?? '',
+      price: p.price,
+      stock: p.stock,
+    });
     this.showForm.set(true);
   }
 
@@ -193,7 +194,10 @@ export class AdminProductsPage implements OnInit {
     const req = this.editing() ? this.productApi.update(this.editing()!.id, data) : this.productApi.create(data);
     req.subscribe({
       next:  () => { this.saving.set(false); this.closeForm(); this.load(); },
-      error: (e: any) => { this.saving.set(false); this.saveError.set(e?.error?.message ?? 'Error al guardar'); },
+      error: (e: unknown) => {
+        this.saving.set(false);
+        this.saveError.set(this.getErrorMessage(e) ?? 'Error al guardar');
+      },
     });
   }
 
@@ -210,4 +214,25 @@ export class AdminProductsPage implements OnInit {
   }
 
   cancelDelete(): void { this.pendingDeleteId.set(null); }
+
+  onSearchInput(event: Event): void {
+    this.search.set(this.inputValue(event));
+  }
+
+  onCategoryFilterChange(event: Event): void {
+    this.categoryFilter.set(this.inputValue(event));
+  }
+
+  private getErrorMessage(error: unknown): string | null {
+    if (typeof error !== 'object' || error === null || !('error' in error)) return null;
+    const response = error as { error?: { message?: unknown } };
+    return typeof response.error?.message === 'string' ? response.error.message : null;
+  }
+
+  private inputValue(event: Event): string {
+    const target = event.target;
+    return target instanceof HTMLInputElement || target instanceof HTMLSelectElement
+      ? target.value
+      : '';
+  }
 }

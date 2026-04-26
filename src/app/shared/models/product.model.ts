@@ -21,7 +21,7 @@ export interface Product {
 
 export interface Category {
   id: number;
-  parentId?: number;
+  parentId?: number | null;
   name: string;
   description?: string;
   createdAt?: string;

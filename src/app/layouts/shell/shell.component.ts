@@ -10,7 +10,7 @@ import { AuthService }   from '../../core/auth/auth.service';
 import { CartStore }     from '../../core/state/cart.store';
 import { CategoryApi }   from '../../core/api/category.api';
 import { ProductApi }    from '../../core/api/product.api';
-import { Category, Product }      from '../../shared/models/product.model';
+import { Product }      from '../../shared/models/product.model';
 import { environment } from '../../../environments/environment';
 
 interface NavSubcategory {
@@ -68,7 +68,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   constructor() {
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
-    ).subscribe((e: any) => {
+    ).subscribe(e => {
       this.currentUrl.set(e.urlAfterRedirects);
       this.syncSearchFromUrl(e.urlAfterRedirects);
     });
@@ -117,7 +117,6 @@ export class ShellComponent implements OnInit, OnDestroy {
           })),
       }));
 
-      // Añadir VER TODO al final
       nav.push({ label: 'VER TODO', categoryId: 0, subcategories: [] });
 
       this.navCategories.set(nav);
@@ -142,14 +141,12 @@ export class ShellComponent implements OnInit, OnDestroy {
   }
 
   selectCategory(cat: NavCategory): void {
-    // VER TODO — navegar sin filtro
     if (cat.categoryId === 0) {
       this.closeMenu();
       setTimeout(() => this.router.navigate(['/']), 200);
       return;
     }
 
-    // Sin subcategorías — navegar directo a la categoría padre
     if (cat.subcategories.length === 0) {
       this.closeMenu();
       setTimeout(() => {
@@ -158,7 +155,6 @@ export class ShellComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Con subcategorías — mostrar el panel de subcategorías
     if (this.activeCategory()) {
       this.subVisible.set(false);
       setTimeout(() => {

@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { OrderApi } from '../../../../core/api/order.api';
 import { Order } from '../../../../shared/models/order.model';
@@ -39,15 +39,10 @@ export class OrderDetailPage implements OnInit, OnDestroy {
   private cardElement: StripeCardElement | null = null;
   private clientSecret = '';
 
-  private get authHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.orderApi.getMyOrderById(id).subscribe({
-      next:  o  => { this.order.set(o as any); this.loading.set(false); },
+      next:  o  => { this.order.set(o); this.loading.set(false); },
       error: () => { this.error.set('Pedido no encontrado'); this.loading.set(false); },
     });
   }
@@ -123,7 +118,7 @@ export class OrderDetailPage implements OnInit, OnDestroy {
     this.cancelling.set(true);
     this.cancelError.set(null);
 
-    this.http.put<any>(`${API}/my/orders/${order.id}/cancel`, {}, { headers: this.authHeaders })
+    this.http.put<Order>(`${API}/my/orders/${order.id}/cancel`, {})
       .subscribe({
         next: updated => {
           this.order.set(updated);

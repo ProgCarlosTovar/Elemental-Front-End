@@ -33,9 +33,9 @@ export interface OrderRequest {
   postalCode?: string;
   country?: string;
   payMethod: string;
-  items: { productId: number; quantity: number; unitPrice: number }[];
-  total: number;
-  totalAmount: number;
+  items?: { productId: number; quantity: number; unitPrice: number }[];
+  total?: number;
+  totalAmount?: number;
 }
 
 export interface Address {

@@ -54,4 +54,19 @@ export class AdminOrdersPage implements OnInit {
   statusLabel(s: string): string {
     return this.statuses.find(x => x.value === s)?.label ?? s;
   }
+
+  onSearchInput(event: Event): void {
+    this.search.set(this.inputValue(event));
+  }
+
+  onStatusChange(id: number, event: Event): void {
+    this.changeStatus(id, this.inputValue(event));
+  }
+
+  private inputValue(event: Event): string {
+    const target = event.target;
+    return target instanceof HTMLInputElement || target instanceof HTMLSelectElement
+      ? target.value
+      : '';
+  }
 }

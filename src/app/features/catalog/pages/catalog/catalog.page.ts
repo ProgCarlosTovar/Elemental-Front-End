@@ -33,23 +33,19 @@ export class CatalogPage implements OnInit, OnDestroy {
 
   private lastScrollY = 0;
 
-  // Categorías visibles en el sidebar según la selección actual
   sidebarCategories = computed(() => {
     const cat        = this.selectedCat();
     const allCats    = this.categories();
 
-    // Sin selección → mostrar solo categorías raíz
     if (!cat) {
       return allCats.filter(c => !c.parentId);
     }
 
-    // Si la categoría seleccionada tiene hijos → mostrar esos hijos
     const children = allCats.filter(c => c.parentId === cat);
     if (children.length > 0) {
       return children;
     }
 
-    // Si es una subcategoría → mostrar sus hermanas (mismo padre)
     const current = allCats.find(c => c.id === cat);
     if (current?.parentId) {
       return allCats.filter(c => c.parentId === current.parentId);
@@ -58,7 +54,6 @@ export class CatalogPage implements OnInit, OnDestroy {
     return [];
   });
 
-  // Productos filtrados incluyendo los de subcategorías del padre seleccionado
   filtered = computed(() => {
     const cat     = this.selectedCat();
     const allCats = this.categories();

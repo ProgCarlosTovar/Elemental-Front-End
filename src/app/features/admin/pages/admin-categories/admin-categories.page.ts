@@ -4,6 +4,12 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CategoryApi } from '../../../../core/api/category.api';
 import { Category } from '../../../../shared/models/product.model';
 
+interface CategoryFormPayload {
+  name: string;
+  description: string;
+  parentId: number | null;
+}
+
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
@@ -23,7 +29,6 @@ export class AdminCategoriesPage implements OnInit {
   saveError       = signal<string | null>(null);
   pendingDeleteId = signal<number | null>(null);
 
-  // Solo categorías raíz disponibles como padre (sin parentId)
   rootCategories = computed(() =>
     this.categories().filter(c => !c.parentId)
   );
@@ -61,14 +66,14 @@ export class AdminCategoriesPage implements OnInit {
     if (this.form.invalid) return;
     this.saving.set(true);
     const v = this.form.value;
-    const payload = {
-      name:        v.name,
+    const payload: CategoryFormPayload = {
+      name:        v.name ?? '',
       description: v.description ?? '',
       parentId:    v.parentId ? Number(v.parentId) : null,
     };
     const req = this.editing()
-      ? this.categoryApi.update(this.editing()!.id, payload as any)
-      : this.categoryApi.create(payload as any);
+      ? this.categoryApi.update(this.editing()!.id, payload)
+      : this.categoryApi.create(payload);
     req.subscribe({
       next:  () => { this.saving.set(false); this.closeForm(); this.load(); },
       error: e  => { this.saving.set(false); this.saveError.set(e?.error?.message ?? 'Error'); },
@@ -89,8 +94,7 @@ export class AdminCategoriesPage implements OnInit {
 
   cancelDelete(): void { this.pendingDeleteId.set(null); }
 
-  // Nombre del padre para mostrar en la tabla
-  parentName(parentId: number | undefined): string {
+  parentName(parentId: number | null | undefined): string {
     if (!parentId) return '—';
     return this.categories().find(c => c.id === parentId)?.name ?? '—';
   }

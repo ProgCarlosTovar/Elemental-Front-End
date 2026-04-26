@@ -6,6 +6,8 @@ import { CartStore }   from '../../../core/state/cart.store';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Product } from '../../../shared/models/product.model';
 
+type FavoriteProduct = Product & { productId?: number };
+
 @Component({
   standalone: true,
   imports: [CommonModule],
@@ -28,8 +30,11 @@ export class FavoritesPage implements OnInit {
 
   ngOnInit(): void {
     this.favoriteApi.getMyFavorites().subscribe({
-      next: (data: any[]) => {
-        const mapped = data.map(item => ({ ...item, id: item.productId }));
+      next: data => {
+        const mapped = (data as FavoriteProduct[]).map(item => ({
+          ...item,
+          id: item.productId ?? item.id,
+        }));
         this.favorites.set(mapped);
         this.loading.set(false);
       },

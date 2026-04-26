@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { LoginRequest } from '../../../shared/models/user.model';
 
 @Component({
   standalone: true,
@@ -38,7 +39,12 @@ export class LoginPage {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
     this.error.set(null);
-    this.auth.login(this.form.getRawValue() as any).subscribe({
+    const { email, password } = this.form.getRawValue();
+    const payload: LoginRequest = {
+      email: email ?? '',
+      password: password ?? '',
+    };
+    this.auth.login(payload).subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigateByUrl(this.getSafeReturnUrl());

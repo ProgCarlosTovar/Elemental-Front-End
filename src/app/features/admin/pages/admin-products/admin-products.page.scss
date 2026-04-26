@@ -49,6 +49,16 @@
   }
 }
 
+.file-input {
+  display: none;
+}
+
+.modal__confirm-text {
+  margin: 0;
+  color: #3f3f46;
+  font-size: 13px;
+}
+
 .view-toggle {
   display: flex;
   border: 1px solid #e4e4e7;

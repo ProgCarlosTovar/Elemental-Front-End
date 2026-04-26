@@ -694,6 +694,12 @@ $font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     align-items: center;
     gap: 12px;
     flex: 1;
+
+    &--address {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
   }
 
   &__brand {

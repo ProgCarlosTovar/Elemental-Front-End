@@ -14,7 +14,7 @@
       </svg>
       <input class="search-input" type="text" placeholder="Buscar por email o ID..."
         [value]="search()"
-        (input)="search.set($any($event.target).value)" />
+        (input)="onSearchInput($event)" />
     </div>
     <div class="filter-tabs">
       <button class="filter-tab" [class.filter-tab--active]="statusFilter() === ''" (click)="statusFilter.set('')">Todos</button>
@@ -56,7 +56,7 @@
                 </span>
               </td>
               <td class="tbl__td tbl__td--select" data-label="Cambiar estado">
-                <select class="status-select" [value]="o.status" (change)="changeStatus(o.id, $any($event.target).value)">
+                <select class="status-select" [value]="o.status" (change)="onStatusChange(o.id, $event)">
                   @for (s of statuses; track s.value) {
                     <option [value]="s.value" [selected]="s.value === o.status">{{ s.label }}</option>
                   }

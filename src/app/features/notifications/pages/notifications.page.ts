@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { NotificationService } from '../../../core/state/notification.service';
@@ -32,17 +32,12 @@ export class NotificationsPage implements OnInit {
   loading       = signal(true);
   error         = signal<string | null>(null);
 
-  private get headers(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   ngOnInit() {
     this.load();
   }
 
   load() {
-    this.http.get<Notification[]>(`${API}/my/notifications`, { headers: this.headers })
+    this.http.get<Notification[]>(`${API}/my/notifications`)
       .subscribe({
         next: data => {
           this.notifications.set(data);
@@ -57,7 +52,7 @@ export class NotificationsPage implements OnInit {
 
   openNotification(n: Notification) {
     if (!n.read) {
-      this.http.put(`${API}/my/notifications/${n.id}/read`, {}, { headers: this.headers })
+      this.http.put(`${API}/my/notifications/${n.id}/read`, {})
         .subscribe({
           next: () => {
             this.notifications.update(list =>

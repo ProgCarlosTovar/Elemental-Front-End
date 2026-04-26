@@ -52,6 +52,7 @@ $mobile: 767px;
   }
 
   &__logo-img {
+    margin-left: 40px;
     height: 40px;
     width: auto;
     display: block;
@@ -104,17 +105,18 @@ $mobile: 767px;
 }
 
 .sh-hamburger {
+  margin-left: 26px;
   background: none;
   border: none;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 6px;
+  gap: 10px;
+  padding: 4px;
 
   span {
     display: block;
-    width: 40px;
+    width: 55px;
     height: 1.5px;
     background: $black;
     transition: opacity 0.2s, transform 0.2s;

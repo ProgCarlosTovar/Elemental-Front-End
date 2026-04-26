@@ -27,7 +27,7 @@
                   <div class="co-saved-card__radio-dot"></div>
                 }
               </div>
-              <div class="co-saved-card__info" style="flex-direction:column; align-items:flex-start; gap:2px;">
+              <div class="co-saved-card__info co-saved-card__info--address">
                 <span class="co-saved-card__brand">{{ addr.street }}</span>
                 <span class="co-saved-card__number">{{ addr.city }}, {{ addr.postalCode }}</span>
               </div>
@@ -51,7 +51,7 @@
           <input class="co-address-box__input"
                 formControlName="street"
                 placeholder="Calle y número"
-                (input)="onStreetInput($any($event.target).value)"
+                (input)="onStreetInput($event)"
                 [class.is-invalid]="t('street')">
           <div class="co-suggestions" *ngIf="searchResults().length > 0">
             <button class="co-suggestion"

@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../environments/environment';
@@ -45,14 +45,9 @@ export class PaymentPage implements OnInit, OnDestroy {
     this.loadMethods();
   }
 
-  private get headers(): HttpHeaders {
-    const token = localStorage.getItem('token') ?? sessionStorage.getItem('token') ?? '';
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
-  }
-
   loadMethods(): void {
     this.loading.set(true);
-    this.http.get<PaymentMethod[]>(`${API}/my/payment-methods`, { headers: this.headers })
+    this.http.get<PaymentMethod[]>(`${API}/my/payment-methods`)
       .subscribe({
         next:  m  => { this.methods.set(m); this.loading.set(false); },
         error: () => { this.error.set('Error cargando métodos de pago.'); this.loading.set(false); }
@@ -65,7 +60,7 @@ export class PaymentPage implements OnInit, OnDestroy {
     this.cardSuccess.set(false);
 
     this.http.post<{ clientSecret: string }>(
-      `${API}/my/payment-methods/setup-intent`, {}, { headers: this.headers }
+      `${API}/my/payment-methods/setup-intent`, {}
     ).subscribe({
       next: async ({ clientSecret }) => {
         this.clientSecret = clientSecret;
@@ -138,7 +133,7 @@ export class PaymentPage implements OnInit, OnDestroy {
   deleteMethod(id: string): void {
     this.deletingId.set(id);
     this.confirmDeleteId.set(null);
-    this.http.delete(`${API}/my/payment-methods/${id}`, { headers: this.headers })
+    this.http.delete(`${API}/my/payment-methods/${id}`)
       .subscribe({
         next:  () => { this.methods.update(list => list.filter(m => m.id !== id)); this.deletingId.set(null); },
         error: () => this.deletingId.set(null)

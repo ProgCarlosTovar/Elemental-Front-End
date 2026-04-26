@@ -71,7 +71,7 @@
               formControlName="street"
               placeholder="CALLE Y NÚMERO"
               [class.addr__input--invalid]="hasError('street')"
-              (input)="onStreetInput($any($event.target).value)">
+              (input)="onStreetInput($event)">
 
             @if (searchResults().length > 0) {
               <div class="addr__suggestions">

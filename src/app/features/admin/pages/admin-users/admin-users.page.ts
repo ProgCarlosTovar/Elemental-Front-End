@@ -86,6 +86,9 @@ export class AdminUsersPage implements OnInit {
 
   onSearch(value: string): void { this.searchQuery.set(value); }
   setFilter(role: 'ALL' | 'ROLE_USER' | 'ROLE_ADMIN'): void { this.filterRole.set(role); }
+  onSearchInput(event: Event): void { this.onSearch(this.inputValue(event)); }
+  onFormInput(field: keyof EditUserForm, event: Event): void { this.updateForm(field, this.inputValue(event)); }
+  onRoleChange(event: Event): void { this.updateForm('role', this.inputValue(event)); }
 
   openEdit(user: AdminUser): void {
     this.editingUser.set(user);
@@ -134,7 +137,10 @@ export class AdminUsersPage implements OnInit {
     this.editForm.update(f => ({ ...f, [field]: value }));
   }
 
-  onPhoneInput(input: HTMLInputElement): void {
+  onPhoneInput(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+
     const clean = input.value.replaceAll(/\D/g, '').slice(0, 9);
     input.value = clean;
     this.updateForm('phone', clean);
@@ -158,5 +164,12 @@ export class AdminUsersPage implements OnInit {
         },
         error: () => { this.deleteError.set('Error al eliminar. Inténtalo de nuevo.'); this.deleting.set(false); }
       });
+  }
+
+  private inputValue(event: Event): string {
+    const target = event.target;
+    return target instanceof HTMLInputElement || target instanceof HTMLSelectElement
+      ? target.value
+      : '';
   }
 }
