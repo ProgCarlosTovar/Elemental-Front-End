@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { OrderApi } from '../../../../core/api/order.api';
-import { Order } from '../../../../shared/models/order.model';
+import { Address, Order, OrderDetail } from '../../../../shared/models/order.model';
 import { firstValueFrom } from 'rxjs';
 import { loadStripe, Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { environment } from '../../../../../environments/environment';
@@ -30,6 +30,8 @@ export class OrderDetailPage implements OnInit, OnDestroy {
   showPayment    = signal(false);
   loadingPayment = signal(false);
   payError       = signal<string | null>(null);
+  selectedItem   = signal<OrderDetail | null>(null);
+  downloadingTicket = signal(false);
 
   cancelling        = signal(false);
   cancelError       = signal<string | null>(null);
@@ -147,6 +149,70 @@ export class OrderDetailPage implements OnInit, OnDestroy {
       return 'Tarjeta';
     }
     return '—';
+  }
+
+  shippingAddress(address?: Address | null): string[] {
+    if (!address) return ['Dirección de envío no disponible'];
+
+    return [
+      address.street,
+      [address.postalCode, address.city].filter(Boolean).join(', '),
+      address.country,
+    ].filter(Boolean);
+  }
+
+  returnLimit(order: Order): Date | null {
+    const date = new Date(order.createDate || order.createdAt || '');
+    if (Number.isNaN(date.getTime())) return null;
+    date.setDate(date.getDate() + 30);
+    return date;
+  }
+
+  itemImage(item: OrderDetail): string | null {
+    const raw = item.imageUrl || item.product?.imageUrl;
+    if (!raw) return null;
+    if (/^(https?:)?\/\//.test(raw) || raw.startsWith('data:') || raw.startsWith('/assets/')) return raw;
+    if (raw.startsWith('/uploads/')) return `${environment.apiUrl}${raw}`;
+    return `${environment.apiUrl}/uploads/${raw}`;
+  }
+
+  itemSubtotal(item: OrderDetail): number {
+    return item.subtotal ?? item.unitPrice * item.quantity;
+  }
+
+  totalItems(order: Order): number {
+    return order.items.reduce((total, item) => total + item.quantity, 0);
+  }
+
+  openImage(item: OrderDetail): void {
+    if (!this.itemImage(item)) return;
+    this.selectedItem.set(item);
+  }
+
+  closeImage(): void {
+    this.selectedItem.set(null);
+  }
+
+  downloadTicket(): void {
+    const order = this.order();
+    if (!order || this.downloadingTicket()) return;
+
+    this.downloadingTicket.set(true);
+    this.http.get(`${API}/my/orders/${order.id}/invoice`, { responseType: 'blob' }).subscribe({
+      next: blob => {
+        this.downloadingTicket.set(false);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Factura-ELEMENTAL-F${order.id.toString().padStart(4, '0')}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => {
+        this.downloadingTicket.set(false);
+        this.payError.set('No se pudo descargar el ticket.');
+      }
+    });
   }
 
   private brandLabel(brand: string): string {

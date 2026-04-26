@@ -6,6 +6,7 @@ export interface OrderDetail {
   orderId: number;
   productId: number;
   productName?: string;
+  imageUrl?: string;
   product?: Product;
   quantity: number;
   unitPrice: number;
@@ -21,6 +22,7 @@ export interface Order {
   cardLast4?: string;
   totalAmount: number;
   total?: number;
+  address?: Address | null;
   items: OrderDetail[];
   createDate: string;
   createdAt?: string;

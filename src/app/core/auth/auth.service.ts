@@ -53,6 +53,10 @@ name  = computed(() => this.payload()?.name ?? this.payload()?.sub ?? null);
     this.tokenSig.set(null);
   }
 
+  replaceToken(token: string): void {
+    this.save(token);
+  }
+
   private save(token: string): void {
     this.tokens.set(token);
     this.tokenSig.set(token);

@@ -7,116 +7,154 @@
   @if (error()) {
     <div class="od__error">
       <p>{{ error() }}</p>
-      <a class="od__back" routerLink="/my/orders">← Volver a pedidos</a>
+      <a class="od__back" routerLink="/my/orders">Volver a pedidos</a>
     </div>
   }
 
   @if (!loading() && order()) {
 
-    <div class="od__header">
-      <div class="od__header-left">
-        <a class="od__back" routerLink="/my/orders">← Mis pedidos</a>
-        <h1 class="od__title">PEDIDO #{{ order()!.id }}</h1>
-        <p class="od__date">{{ order()!.createDate | date:'dd/MM/yyyy · HH:mm' }}</p>
-      </div>
-      <span class="od__badge" [ngClass]="statusClass(order()!.status)">
-        {{ statusLabel(order()!.status) }}
-      </span>
-    </div>
+    <a class="od__back od__back--top" routerLink="/my/orders">Volver a pedidos</a>
 
-    <div class="od__divider"></div>
+    <section class="od__hero">
+      <div class="od__block">
+        <h1 class="od__title">DETALLE DE PEDIDO</h1>
 
-    <div class="od__section">
-      <h2 class="od__section-title">ARTÍCULOS</h2>
-      <div class="od__items">
-        @for (item of order()!.items; track item.productId) {
-          <div class="od__item">
-            <span class="od__item-name">{{ item.productName ?? 'Producto #' + item.productId }}</span>
-            <span class="od__item-qty">× {{ item.quantity }}</span>
-            <span class="od__item-price">{{ item.unitPrice | number:'1.2-2' }} € / ud</span>
-            <span class="od__item-sub">{{ item.unitPrice * item.quantity | number:'1.2-2' }} €</span>
-          </div>
-        }
-      </div>
-      <div class="od__total">
-        <span>TOTAL</span>
-        <span>{{ order()!.totalAmount | number:'1.2-2' }} €</span>
-      </div>
-    </div>
-
-    <div class="od__divider"></div>
-
-    @if (order()!.status === 'PENDING') {
-      <div class="od__section">
-        <h2 class="od__section-title">PAGO PENDIENTE</h2>
-
-        @if (!showPayment()) {
-          <button class="od__btn" (click)="initPayment()" [disabled]="loadingPayment()">
-            @if (loadingPayment()) {
-              <span class="od__btn-spinner"></span> CARGANDO...
-            } @else {
-              PROCEDER AL PAGO
-            }
-          </button>
-        } @else {
-          <div class="od__stripe-wrap">
-            <div id="stripe-card-element-detail"></div>
-          </div>
-          @if (payError()) {
-            <p class="od__pay-error">{{ payError() }}</p>
+        <div class="od__info-group">
+          <p class="od__eyebrow">DIRECCIÓN DE ENVÍO</p>
+          @for (line of shippingAddress(order()!.address); track line) {
+            <p>{{ line }}</p>
           }
-          <button class="od__btn" (click)="confirmPayment()" [disabled]="loadingPayment()">
-            @if (loadingPayment()) {
-              <span class="od__btn-spinner"></span> PROCESANDO...
-            } @else {
-              PAGAR {{ order()!.totalAmount | number:'1.2-2' }} €
-            }
-          </button>
-        }
+        </div>
 
-        <div class="od__cancel-wrap">
-          @if (!showCancelConfirm()) {
-            <button class="od__btn-cancel" (click)="showCancelConfirm.set(true)">
-              Cancelar pedido
+        <div class="od__purchase-date">
+          <p class="od__eyebrow">COMPRASTE ESTE PEDIDO EL</p>
+          <strong>{{ order()!.createDate | date:'dd/MM/yyyy' }}</strong>
+        </div>
+      </div>
+
+      <div class="od__block od__block--side">
+        <p class="od__eyebrow">INFORMACIÓN DEL PEDIDO</p>
+        <p>NÚMERO DE PEDIDO: {{ order()!.id }}</p>
+        @if (returnLimit(order()!); as limitDate) {
+          <p>FECHA LÍMITE DE DEVOLUCIÓN: {{ limitDate | date:'dd/MM/yyyy' }}</p>
+        }
+        <p>ESTADO: {{ statusLabel(order()!.status) }}</p>
+        <p>MÉTODO DE PAGO: {{ paymentMethodLabel(order()!) }}</p>
+
+        <button class="od__outline-btn" type="button" (click)="downloadTicket()" [disabled]="downloadingTicket()">
+          {{ downloadingTicket() ? 'DESCARGANDO...' : 'DESCARGAR TICKET' }}
+        </button>
+
+        @if (order()!.status === 'PENDING') {
+          @if (!showPayment()) {
+            <button class="od__outline-btn" type="button" (click)="initPayment()" [disabled]="loadingPayment()">
+              {{ loadingPayment() ? 'CARGANDO...' : 'PROCEDER AL PAGO' }}
             </button>
           } @else {
-            <p class="od__cancel-text">¿Estás seguro de que quieres cancelar este pedido? Esta acción no se puede deshacer.</p>
-            @if (cancelError()) {
-              <p class="od__pay-error">{{ cancelError() }}</p>
-            }
-            <div class="od__cancel-actions">
-              <button class="od__btn od__btn--ghost" (click)="showCancelConfirm.set(false)" [disabled]="cancelling()">
-                Mantener pedido
-              </button>
-              <button class="od__btn od__btn--cancel-confirm" (click)="cancelOrder()" [disabled]="cancelling()">
-                @if (cancelling()) {
-                  <span class="od__btn-spinner"></span> Cancelando...
-                } @else {
-                  Confirmar cancelación
-                }
-              </button>
+            <div class="od__stripe-wrap">
+              <div id="stripe-card-element-detail"></div>
             </div>
+            @if (payError()) {
+              <p class="od__pay-error">{{ payError() }}</p>
+            }
+            <button class="od__outline-btn" type="button" (click)="confirmPayment()" [disabled]="loadingPayment()">
+              @if (loadingPayment()) {
+                PROCESANDO...
+              } @else {
+                PAGAR {{ order()!.totalAmount | number:'1.2-2' }} EUR
+              }
+            </button>
           }
-        </div>
 
+          <div class="od__cancel-wrap">
+            @if (!showCancelConfirm()) {
+              <button class="od__outline-btn" type="button" (click)="showCancelConfirm.set(true)">
+                CANCELAR PEDIDO
+              </button>
+            } @else {
+              <p class="od__cancel-text">¿Estás seguro de que quieres cancelar este pedido? Esta acción no se puede deshacer.</p>
+              @if (cancelError()) {
+                <p class="od__pay-error">{{ cancelError() }}</p>
+              }
+              <div class="od__cancel-actions">
+                <button class="od__outline-btn" type="button" (click)="showCancelConfirm.set(false)" [disabled]="cancelling()">
+                  MANTENER PEDIDO
+                </button>
+                <button class="od__outline-btn" type="button" (click)="cancelOrder()" [disabled]="cancelling()">
+                  {{ cancelling() ? 'CANCELANDO...' : 'CONFIRMAR CANCELACIÓN' }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="od__products">
+      @for (item of order()!.items; track item.productId) {
+        <article class="od-product">
+          <button
+            class="od-product__media"
+            type="button"
+            [disabled]="!itemImage(item)"
+            (click)="openImage(item)"
+            [attr.aria-label]="'Ampliar imagen de ' + (item.productName ?? 'producto comprado')">
+            @if (itemImage(item)) {
+              <img [src]="itemImage(item)!" [alt]="item.productName ?? 'Producto comprado'">
+            } @else {
+              <div class="od-product__placeholder">{{ item.productName ?? 'ELEMENTAL' }}</div>
+            }
+          </button>
+
+          <div class="od-product__details">
+            <p class="od-product__name">{{ item.productName ?? 'Producto #' + item.productId }}</p>
+            <p class="od-product__ref">REF {{ item.productId }}</p>
+            <p class="od-product__price">{{ item.unitPrice | number:'1.2-2' }} EUR</p>
+            <p class="od-product__qty">Cantidad: {{ item.quantity }}</p>
+            <p class="od-product__subtotal">{{ itemSubtotal(item) | number:'1.2-2' }} EUR</p>
+          </div>
+        </article>
+      }
+
+      <div class="od__summary">
+        <div>
+          <span>{{ totalItems(order()!) }} ARTÍCULO{{ totalItems(order()!) !== 1 ? 'S' : '' }}</span>
+          <span>{{ order()!.totalAmount | number:'1.2-2' }} EUR</span>
+        </div>
+        <div class="od__summary-total">
+          <span>TOTAL</span>
+          <span>{{ order()!.totalAmount | number:'1.2-2' }} EUR</span>
+        </div>
       </div>
 
-      <div class="od__divider"></div>
+      <p class="od__digital-note">
+        USTED HA SOLICITADO EXPRESAMENTE LA EMISIÓN DIGITAL O JUSTIFICANTE DE COMPRA EN FORMATO
+        DIGITAL. RENUNCIANDO POR TANTO A RECIBIR ÉSTE EN PAPEL
+      </p>
+    </section>
+
+    @if (selectedItem(); as item) {
+      <div class="od-image-modal" role="presentation" (click)="closeImage()">
+        <section
+          class="od-image-modal__dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Imagen del producto"
+          (click)="$event.stopPropagation()">
+          <button
+            class="od-image-modal__close"
+            type="button"
+            aria-label="Cerrar imagen"
+            (click)="closeImage()">
+            ×
+          </button>
+
+          <div class="od-image-modal__media">
+            <img [src]="itemImage(item)!" [alt]="item.productName ?? 'Producto comprado'">
+          </div>
+        </section>
+      </div>
     }
-
-    <div class="od__section">
-      <h2 class="od__section-title">DETALLES</h2>
-      <div class="od__info">
-        <div class="od__info-item">
-          <span class="od__info-label">Método de pago</span>
-          <span class="od__info-value">{{ paymentMethodLabel(order()!) }}</span>
-        </div>
-        <div class="od__info-item">
-          <span class="od__info-label">Email</span>
-          <span class="od__info-value">{{ order()!.customerEmail }}</span>
-        </div>
-      </div>
-    </div>
 
   }
 

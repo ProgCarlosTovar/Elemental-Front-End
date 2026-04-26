@@ -2,7 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { OrderApi } from '../../../../core/api/order.api';
-import { Order } from '../../../../shared/models/order.model';
+import { Address, Order, OrderDetail } from '../../../../shared/models/order.model';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   standalone: true,
@@ -48,5 +49,35 @@ export class OrdersPage implements OnInit {
       CANCELLED:  'or__badge--cancelled',
     };
     return map[s] ?? '';
+  }
+
+  orderDay(order: Order): string {
+    const date = new Date(order.createDate || order.createdAt || '');
+    if (Number.isNaN(date.getTime())) return '';
+    return date.getDate().toString().padStart(2, '0');
+  }
+
+  orderMonth(order: Order): string {
+    const date = new Date(order.createDate || order.createdAt || '');
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '').toUpperCase();
+  }
+
+  shippingAddress(address?: Address | null): string {
+    if (!address) return 'DIRECCIÓN DE ENVÍO NO DISPONIBLE';
+
+    return [
+      address.street,
+      [address.postalCode, address.city].filter(Boolean).join(' '),
+      address.country,
+    ].filter(Boolean).join(', ').toUpperCase();
+  }
+
+  itemImage(item: OrderDetail): string | null {
+    const raw = item.imageUrl || item.product?.imageUrl;
+    if (!raw) return null;
+    if (/^(https?:)?\/\//.test(raw) || raw.startsWith('data:') || raw.startsWith('/assets/')) return raw;
+    if (raw.startsWith('/uploads/')) return `${environment.apiUrl}${raw}`;
+    return `${environment.apiUrl}/uploads/${raw}`;
   }
 }

@@ -2,32 +2,249 @@
 
   <div class="profile-content">
 
-    <h1 class="profile-name">{{ fullName() }}</h1>
+    @if (isDetailsView()) {
+      <h1 class="profile-name">DATOS PERSONALES</h1>
+      <p class="profile-full-name">{{ fullName() }}</p>
 
-    <div class="profile-section">
-      <span class="profile-section__label">DIRECCIONES</span>
-    </div>
+      <button
+        type="button"
+        class="profile-section profile-section--action"
+        (click)="openEmailForm()"
+        aria-label="Cambiar email">
+        <span>
+          <span class="profile-section__label">E-MAIL</span>
+          <span class="profile-section__value">{{ profile()?.email }}</span>
+        </span>
+        <span class="profile-section__arrow" aria-hidden="true">›</span>
+      </button>
 
-    <div class="profile-section">
-      <span class="profile-section__label">EMAIL</span>
-      <span class="profile-section__value">{{ profile()?.email }}</span>
-    </div>
+      <button
+        type="button"
+        class="profile-section profile-section--action"
+        (click)="openPhoneForm()"
+        aria-label="Cambiar teléfono">
+        <span>
+          <span class="profile-section__label">TELÉFONO</span>
+          <span class="profile-section__value" [class.profile-section__value--empty]="!profile()?.phone">
+            {{ profile()?.phone || '—' }}
+          </span>
+        </span>
+        <span class="profile-section__arrow" aria-hidden="true">›</span>
+      </button>
 
-    <div class="profile-section">
-      <span class="profile-section__label">TELÉFONO</span>
-      <span class="profile-section__value" [class.profile-section__value--empty]="!profile()?.phone">
-        {{ profile()?.phone || '—' }}
-      </span>
-    </div>
+      <button
+        type="button"
+        class="profile-section profile-section--action"
+        (click)="openPasswordForm()"
+        aria-label="Cambiar contraseña">
+        <span>
+          <span class="profile-section__label">CONTRASEÑA</span>
+          <span class="profile-section__value">············</span>
+        </span>
+        <span class="profile-section__arrow" aria-hidden="true">›</span>
+      </button>
 
-    <div class="profile-section">
-      <span class="profile-section__label">CONTRASEÑA</span>
-      <span class="profile-section__value">············</span>
-    </div>
+      @if (profileMessage() || passwordSuccess()) {
+        <p class="profile-message profile-message--success">{{ profileMessage() || passwordSuccess() }}</p>
+      }
 
-    <button class="btn-profile" (click)="logout()">CERRAR SESIÓN</button>
+      <button class="btn-profile" (click)="logout()">CERRAR SESIÓN</button>
 
-    <a class="profile-delete" (click)="confirmDelete()">ELIMINAR CUENTA</a>
+      <a class="profile-delete" (click)="confirmDelete()">ELIMINAR CUENTA</a>
+    } @else if (editingEmail()) {
+      <form class="profile-edit-form" (ngSubmit)="updateEmail()">
+        <h1 class="password-form__title">CAMBIAR EMAIL</h1>
+        <p class="profile-edit-form__intro">
+          Tu email de acceso actual es: {{ profile()?.email }}
+        </p>
+
+        <label class="password-field">
+          <span class="password-field__label">CONTRASEÑA ACTUAL</span>
+          <span class="password-field__control">
+            <input
+              class="password-field__input"
+              [type]="showEmailPassword() ? 'text' : 'password'"
+              name="emailCurrentPassword"
+              [(ngModel)]="emailForm.currentPassword"
+              autocomplete="current-password" />
+            <button
+              class="password-field__eye"
+              type="button"
+              (click)="toggleEmailPasswordVisibility()"
+              [attr.aria-label]="showEmailPassword() ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                @if (showEmailPassword()) {
+                  <path d="M4 20 20 4"></path>
+                }
+              </svg>
+            </button>
+          </span>
+        </label>
+
+        <label class="password-field">
+          <span class="password-field__label">NUEVO EMAIL</span>
+          <input
+            class="password-field__input"
+            type="email"
+            name="newEmail"
+            [(ngModel)]="emailForm.newEmail"
+            autocomplete="email" />
+        </label>
+
+        @if (profileError()) {
+          <p class="profile-message profile-message--error">{{ profileError() }}</p>
+        }
+
+        <div class="password-form__actions">
+          <button class="btn-profile" type="submit" [disabled]="savingEmail()">
+            {{ savingEmail() ? 'ACTUALIZANDO...' : 'ACTUALIZAR EMAIL' }}
+          </button>
+          <button class="btn-profile btn-profile--ghost" type="button" (click)="closeEditors()">
+            CANCELAR
+          </button>
+        </div>
+      </form>
+    } @else if (editingPhone()) {
+      <form class="profile-edit-form" (ngSubmit)="updatePhone()">
+        <h1 class="password-form__title">CAMBIAR NÚMERO DE TELÉFONO</h1>
+
+        <div class="phone-fields">
+          <label class="password-field phone-fields__prefix">
+            <span class="password-field__label">PREFIJO</span>
+            <input
+              class="password-field__input"
+              type="text"
+              name="phonePrefix"
+              [(ngModel)]="phoneForm.prefix"
+              autocomplete="tel-country-code" />
+          </label>
+
+          <label class="password-field phone-fields__number">
+            <span class="password-field__label">NUEVO NÚMERO DE TELÉFONO</span>
+            <input
+              class="password-field__input"
+              type="tel"
+              name="newPhone"
+              [(ngModel)]="phoneForm.phone"
+              autocomplete="tel-national" />
+          </label>
+        </div>
+
+        @if (profileError()) {
+          <p class="profile-message profile-message--error">{{ profileError() }}</p>
+        }
+
+        <div class="password-form__actions">
+          <button class="btn-profile" type="submit" [disabled]="savingPhone()">
+            {{ savingPhone() ? 'ACTUALIZANDO...' : 'ACTUALIZAR TELÉFONO' }}
+          </button>
+          <button class="btn-profile btn-profile--ghost" type="button" (click)="closeEditors()">
+            CANCELAR
+          </button>
+        </div>
+
+        <div class="phone-info">
+          <span class="phone-info__icon" aria-hidden="true">i</span>
+          <p>
+            ¿Para qué sirve verificar tu número? Podrás identificarte en las tiendas con tu número de teléfono para guardar tickets en tu cuenta, hacer devoluciones y otras ventajas.
+          </p>
+          <p>
+            Más información en la
+            <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Política de privacidad</a>
+          </p>
+        </div>
+      </form>
+    } @else {
+      <form class="password-form" (ngSubmit)="changePassword()">
+        <h1 class="password-form__title">CAMBIAR CONTRASEÑA</h1>
+        <input
+          class="password-form__username"
+          type="text"
+          name="username"
+          [value]="profile()?.email || ''"
+          autocomplete="username"
+          tabindex="-1"
+          aria-hidden="true" />
+
+        <label class="password-field">
+          <span class="password-field__label">CONTRASEÑA ACTUAL</span>
+          <span class="password-field__control">
+            <input
+              class="password-field__input"
+              [type]="showCurrentPassword() ? 'text' : 'password'"
+              name="currentPassword"
+              [(ngModel)]="passwordForm.currentPassword"
+              autocomplete="current-password" />
+            <button
+              class="password-field__eye"
+              type="button"
+              (click)="toggleCurrentPasswordVisibility()"
+              [attr.aria-label]="showCurrentPassword() ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                @if (showCurrentPassword()) {
+                  <path d="M4 20 20 4"></path>
+                }
+              </svg>
+            </button>
+          </span>
+        </label>
+
+        <label class="password-field" [class.password-field--error]="newPasswordError()">
+          <span class="password-field__label">NUEVA CONTRASEÑA</span>
+          <span class="password-field__control">
+            <input
+              class="password-field__input"
+              [type]="showNewPassword() ? 'text' : 'password'"
+              name="newPassword"
+              [(ngModel)]="passwordForm.newPassword"
+              (focus)="onNewPasswordFocus()"
+              (ngModelChange)="onNewPasswordInput()"
+              autocomplete="new-password" />
+            <button
+              class="password-field__eye"
+              type="button"
+              (click)="toggleNewPasswordVisibility()"
+              [attr.aria-label]="showNewPassword() ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                @if (showNewPassword()) {
+                  <path d="M4 20 20 4"></path>
+                }
+              </svg>
+            </button>
+          </span>
+          @if (newPasswordError()) {
+            <span class="password-field__message password-field__message--error">
+              <span aria-hidden="true">ⓘ</span>
+              {{ newPasswordError() }}
+            </span>
+          } @else if (shouldShowNewPasswordHelp()) {
+            <span class="password-field__message">
+              <span aria-hidden="true">ⓘ</span>
+              Introduce una contraseña segura: al menos 8 caracteres que contengan letras mayúsculas, minúsculas y números.
+            </span>
+          }
+        </label>
+
+        @if (passwordError()) {
+          <p class="profile-message profile-message--error">{{ passwordError() }}</p>
+        }
+
+        <div class="password-form__actions">
+          <button class="btn-profile" type="submit" [disabled]="changingPassword()">
+            {{ changingPassword() ? 'GUARDANDO...' : 'GUARDAR' }}
+          </button>
+          <button class="btn-profile btn-profile--ghost" type="button" (click)="closePasswordForm()">
+            CANCELAR
+          </button>
+        </div>
+      </form>
+    }
 
   </div>
 

@@ -42,7 +42,7 @@
           {{ loading() ? 'INICIANDO...' : 'INICIAR SESIÓN' }}
         </button>
         <a class="btn-login btn-login--secondary" routerLink="/register">REGÍSTRATE</a>
-        <a class="privacy" href="#">Política de Privacidad</a>
+        <button class="privacy" type="button" (click)="openPrivacyModal()">Política de Privacidad</button>
 
       </form>
     </div>
@@ -50,4 +50,70 @@
   <div class="login-split__image">
     <div class="login-split__overlay"></div>
   </div>
+
+  @if (privacyModalOpen()) {
+    <div class="privacy-modal" role="presentation" (click)="closePrivacyModal()">
+      <section
+        class="privacy-modal__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="privacy-modal-title"
+        (click)="$event.stopPropagation()">
+        <button
+          class="privacy-modal__close"
+          type="button"
+          aria-label="Cerrar política de privacidad"
+          (click)="closePrivacyModal()">
+          ×
+        </button>
+
+        <h2 id="privacy-modal-title">INFORMACIÓN BÁSICA SOBRE PROTECCIÓN DE DATOS</h2>
+
+        <div class="privacy-modal__section">
+          <h3>RESPONSABLE</h3>
+          <p>ELEMENTAL STORE, tienda online de moda y complementos.</p>
+          <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Más info</a>
+        </div>
+
+        <div class="privacy-modal__section">
+          <h3>FINALIDAD Y LEGITIMACIÓN</h3>
+          <p>
+            Usamos tus datos para identificarte como usuario, gestionar tu cuenta, tramitar compras,
+            guardar direcciones, pedidos, tickets y ofrecerte una experiencia personalizada en la tienda.
+            La base legal es la ejecución de las condiciones de uso, la relación de compra y, cuando
+            corresponda, tu consentimiento.
+          </p>
+          <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Más info</a>
+        </div>
+
+        <div class="privacy-modal__section">
+          <h3>DESTINATARIOS</h3>
+          <p>
+            Podemos compartir datos con proveedores tecnológicos, servicios de pago, logística y soporte
+            necesarios para que ELEMENTAL funcione correctamente, siempre con garantías de seguridad y
+            confidencialidad.
+          </p>
+          <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Más info</a>
+        </div>
+
+        <div class="privacy-modal__section">
+          <h3>DERECHOS</h3>
+          <p>
+            Puedes acceder, rectificar, suprimir y limitar el uso de tus datos, además de ejercer otros
+            derechos reconocidos por la normativa. También puedes actualizar datos básicos desde la
+            sección de tu cuenta.
+          </p>
+          <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Más info</a>
+        </div>
+
+        <div class="privacy-modal__section">
+          <h3>INFORMACIÓN ADICIONAL</h3>
+          <p>
+            Para más información, consulta nuestra
+            <a href="/elemental-privacy-policy.pdf" download="elemental-privacy-policy.pdf">Política de Privacidad</a>.
+          </p>
+        </div>
+      </section>
+    </div>
+  }
 </div>

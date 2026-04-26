@@ -20,6 +20,7 @@ export class LoginPage {
   loading      = signal(false);
   error        = signal<string | null>(null);
   showPassword = signal(false);
+  privacyModalOpen = signal(false);
 
   form = this.fb.group({
     email:    ['', [Validators.required, Validators.email]],
@@ -33,6 +34,14 @@ export class LoginPage {
 
   togglePassword(): void {
     this.showPassword.update(v => !v);
+  }
+
+  openPrivacyModal(): void {
+    this.privacyModalOpen.set(true);
+  }
+
+  closePrivacyModal(): void {
+    this.privacyModalOpen.set(false);
   }
 
   submit(): void {

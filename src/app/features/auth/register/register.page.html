@@ -75,7 +75,14 @@
         <input type="checkbox" formControlName="terms">
         <span class="checkbox__box"></span>
         <span class="checkbox__label">
-          He leído y acepto las <a class="checkbox__link" href="#">políticas de privacidad y Cookies</a>
+          He leído y acepto las
+          <a
+            class="checkbox__link"
+            href="/elemental-privacy-policy.pdf"
+            download="elemental-privacy-policy.pdf"
+            (click)="$event.stopPropagation()">
+            políticas de privacidad y Cookies
+          </a>
         </span>
       </label>
       <span class="field__error" *ngIf="touched('terms')">
