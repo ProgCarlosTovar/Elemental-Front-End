@@ -119,20 +119,22 @@ $mobile: 767px;
     width: 55px;
     height: 1.5px;
     background: $black;
+    transform-origin: center;
     transition: opacity 0.2s, transform 0.2s;
   }
 
   &--open {
     span:nth-child(1) {
-      transform: translateY(6.5px) rotate(45deg);
+      transform: translateY(11.5px) rotate(45deg);
     }
 
     span:nth-child(2) {
       opacity: 0;
+      transform: scaleX(0);
     }
 
     span:nth-child(3) {
-      transform: translateY(-6.5px) rotate(-45deg);
+      transform: translateY(-11.5px) rotate(-45deg);
     }
   }
 
@@ -142,10 +144,21 @@ $mobile: 767px;
 
   @media (max-width: $mobile) {
     padding: 4px;
+    gap: 7px;
 
     span {
       width: 27px;
       height: 1.5px;
+    }
+
+    &--open {
+      span:nth-child(1) {
+        transform: translateY(8.5px) rotate(45deg);
+      }
+
+      span:nth-child(3) {
+        transform: translateY(-8.5px) rotate(-45deg);
+      }
     }
   }
 }

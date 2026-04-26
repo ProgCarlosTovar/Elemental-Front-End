@@ -1,19 +1,21 @@
 import { Component, OnDestroy, OnInit, signal, computed, inject, HostListener } from '@angular/core';
 import { CommonModule, CurrencyPipe, UpperCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { Product, ProductImage } from '../../../../shared/models/product.model';
 import { CartStore } from '../../../../core/state/cart.store';
 import { FavoriteApi } from '../../../../core/api/favorite.api';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ProductApi } from '../../../../core/api/product.api';
 import { environment } from '../../../../../environments/environment';
-import { finalize } from 'rxjs/operators';
+import { EMPTY, Subject, of } from 'rxjs';
+import { catchError, distinctUntilChanged, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 type AuthModalContext = 'favorite' | 'cart';
 
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 const SHOE_SIZES = Array.from({ length: 8 }, (_, index) => String(index + 37));
 const SHOE_CATEGORY_KEYWORDS = ['zapato', 'calzado', 'zapatilla', 'bota', 'botin'];
+const RECOMMENDATION_LIMIT = 12;
 
 @Component({
   standalone: true,
@@ -24,14 +26,16 @@ const SHOE_CATEGORY_KEYWORDS = ['zapato', 'calzado', 'zapatilla', 'bota', 'botin
 export class ProductDetailPage implements OnInit, OnDestroy {
   private readonly route       = inject(ActivatedRoute);
   private readonly router      = inject(Router);
-  private readonly http        = inject(HttpClient);
+  private readonly productApi  = inject(ProductApi);
   private readonly cartStore   = inject(CartStore);
   private readonly favoriteApi = inject(FavoriteApi);
   private readonly auth        = inject(AuthService);
+  private readonly destroy$    = new Subject<void>();
   private favoriteNoticeTimeoutId: number | null = null;
   private addToCartTimeoutId: number | null = null;
 
   product            = signal<Product | null>(null);
+  recommendations    = signal<Product[]>([]);
   loading            = signal(true);
   selectedSize       = signal<string | null>(null);
   showPopover        = signal(false);
@@ -85,28 +89,59 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
+    this.route.paramMap
+      .pipe(
+        map(params => Number(params.get('id'))),
+        distinctUntilChanged(),
+        tap(() => {
+          this.loading.set(true);
+          this.product.set(null);
+          this.recommendations.set([]);
+          this.selectedSize.set(null);
+          this.addedOk.set(false);
+          this.showPopover.set(false);
+          this.isFav.set(false);
+        }),
+        switchMap(id => {
+          if (!Number.isFinite(id)) {
+            this.loading.set(false);
+            return EMPTY;
+          }
 
-    this.http.get<Product>(`${environment.apiUrl}/api/products/${id}`).subscribe({
-      next: p => {
-        this.product.set(p);
+          return this.productApi.getById(id).pipe(
+            switchMap(product =>
+              this.productApi.getAll().pipe(
+                map(products => ({
+                  product,
+                  recommendations: this.pickRandomRecommendations(products, product),
+                })),
+                catchError(() => of({ product, recommendations: [] }))
+              )
+            ),
+            catchError(() => {
+              this.loading.set(false);
+              return EMPTY;
+            })
+          );
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(({ product, recommendations }) => {
+        this.product.set(product);
+        this.recommendations.set(recommendations);
         this.loading.set(false);
-        if (this.auth.isAuthenticated()) {
-          this.favoriteApi.getMyFavoriteIds().subscribe({
-            next: ids => this.isFav.set(ids.includes(p.id)),
-            error: () => {}
-          });
-        }
-      },
-      error: () => this.loading.set(false),
-    });
+        this.loadFavoriteState(product.id);
+      });
   }
 
   getImageSrc(url: string): string {
     if (!url) return '/assets/placeholder.jpg';
     if (url.startsWith('http')) return url;
     return `${environment.apiUrl}/uploads/${url}`;
+  }
+
+  goToRecommendedProduct(id: number): void {
+    this.router.navigate(['/products', id]);
   }
 
   openZoom(index: number): void {
@@ -294,6 +329,39 @@ export class ProductDetailPage implements OnInit, OnDestroy {
     }, 2500);
   }
 
+  private loadFavoriteState(productId: number): void {
+    if (!this.auth.isAuthenticated()) return;
+
+    this.favoriteApi.getMyFavoriteIds()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: ids => this.isFav.set(ids.includes(productId)),
+        error: () => {}
+      });
+  }
+
+  private pickRandomRecommendations(products: Product[], currentProduct: Product): Product[] {
+    const candidates = products.filter(product => product.id !== currentProduct.id);
+    const differentCategories = candidates.filter(
+      product => product.categoryId !== currentProduct.categoryId
+    );
+    const sameCategory = candidates.filter(
+      product => product.categoryId === currentProduct.categoryId
+    );
+
+    return [
+      ...this.shuffleProducts(differentCategories),
+      ...this.shuffleProducts(sameCategory),
+    ].slice(0, RECOMMENDATION_LIMIT);
+  }
+
+  private shuffleProducts(products: Product[]): Product[] {
+    return [...products]
+      .map(product => ({ product, sort: Math.random() }))
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ product }) => product);
+  }
+
   private clearFavoriteNoticeTimeout(): void {
     if (this.favoriteNoticeTimeoutId !== null) {
       window.clearTimeout(this.favoriteNoticeTimeoutId);
@@ -309,6 +377,8 @@ export class ProductDetailPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     this.clearFavoriteNoticeTimeout();
     this.clearAddToCartTimeout();
     document.body.style.overflow = '';

@@ -154,6 +154,40 @@
     
   </div>
 
+  @if (recommendations().length > 0) {
+    <section class="pd__recommendations" aria-labelledby="pd-recommendations-title">
+      <h2 id="pd-recommendations-title" class="pd__recommendations-title">
+        TE PUEDE INTERESAR
+      </h2>
+
+      <div class="pd__recommendations-grid">
+        @for (item of recommendations(); track item.id) {
+          <article class="pd__recommendation">
+            <button
+              type="button"
+              class="pd__recommendation-link"
+              (click)="goToRecommendedProduct(item.id)"
+              [attr.aria-label]="'Ver producto ' + item.name">
+              <span class="pd__recommendation-img-wrap">
+                <img
+                  class="pd__recommendation-img"
+                  [src]="getImageSrc(item.imageUrl || '')"
+                  [alt]="item.name"
+                  loading="lazy" />
+              </span>
+              <span class="pd__recommendation-info">
+                <span class="pd__recommendation-name">{{ item.name | uppercase }}</span>
+                <span class="pd__recommendation-price">
+                  {{ item.price | currency:'EUR':'symbol':'1.2-2' }}
+                </span>
+              </span>
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
 </div>
 
 @if (showFavoriteNotice()) {

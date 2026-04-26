@@ -4,6 +4,8 @@ $desktop:       1280px;
 $tablet:        1024px;
 $mobile:        767px;
 $sidebar-break: 1360px;
+$shell-offset:  48px;
+$catalog-top:   clamp(104px, 10vw, 136px);
 
 .catalog {
   display: grid;
@@ -27,8 +29,8 @@ $sidebar-break: 1360px;
 
 .catalog__sidebar {
   position: sticky;
-  top: 96px;
-  max-height: calc(100vh - 116px);
+  top: calc(#{$shell-offset} + #{$catalog-top});
+  max-height: calc(100vh - (#{$shell-offset} + #{$catalog-top}) - 20px);
   overflow-y: auto;
   scrollbar-width: none;
   padding-right: 8px;
